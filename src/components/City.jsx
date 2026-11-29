@@ -11,6 +11,7 @@ import { OpenFarol } from './OpenFarol.jsx';
 import { OpenEscola } from './OpenEscola.jsx';
 import { OpenZoo } from './OpenZoo.jsx';
 import { OpenHospital } from './OpenHospital.jsx';
+import { OpenPizza } from './OpenPizza.jsx';
 import { AderecosLugar } from './AderecosLugar.jsx';
 import { BAIRROS } from '../city/bairros.js';
 import { ADERECOS } from '../city/identidade.js';
@@ -102,6 +103,8 @@ export function City() {
               <OpenZoo key={p.slug} floorPos={p.pos} />
             ) : p.slug === 'HOSPITAL' ? (
               <OpenHospital key={p.slug} floorPos={p.pos} />
+            ) : p.slug === 'PIZZA' ? (
+              <OpenPizza key={p.slug} floorPos={p.pos} />
             ) : estiloReal && SLUGS_ESQUINA.includes(p.slug) ? (
               // Piloto da esquina (`?estilo=real`): o desenho chega sob
               // demanda (EsquinaReal, montado pelo Game); aqui fica só o
