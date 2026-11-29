@@ -17,7 +17,7 @@ import { porExtenso } from './missions/por-extenso.js';
 export const TANQUE_LITROS = 10;
 
 // % de combustível abaixo do qual o POSTO abre a interação de abastecimento.
-export const LIMIAR_ABASTECER = 60;
+export const LIMIAR_ABASTECER = 92;
 
 // % que dispara o aviso calmo "a gasolina está baixa" (uma vez por episódio).
 export const LIMIAR_BAIXO = 25;
