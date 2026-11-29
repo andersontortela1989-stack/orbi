@@ -8,6 +8,7 @@ import { OpenEstadio } from './OpenEstadio.jsx';
 import { OpenShopping } from './OpenShopping.jsx';
 import { OpenPorto } from './OpenPorto.jsx';
 import { OpenFarol } from './OpenFarol.jsx';
+import { OpenEscola } from './OpenEscola.jsx';
 import { AderecosLugar } from './AderecosLugar.jsx';
 import { BAIRROS } from '../city/bairros.js';
 import { ADERECOS } from '../city/identidade.js';
@@ -93,6 +94,8 @@ export function City() {
               <OpenPorto key={p.slug} floorPos={p.pos} />
             ) : p.slug === 'FAROL' ? (
               <OpenFarol key={p.slug} floorPos={p.pos} />
+            ) : p.slug === 'ESCOLA' ? (
+              <OpenEscola key={p.slug} floorPos={p.pos} />
             ) : estiloReal && SLUGS_ESQUINA.includes(p.slug) ? (
               // Piloto da esquina (`?estilo=real`): o desenho chega sob
               // demanda (EsquinaReal, montado pelo Game); aqui fica só o
