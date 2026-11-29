@@ -11,10 +11,10 @@ import { TINTAS } from '../brand/paleta3d.js';
 
 // Contêineres em coordenadas locais ao PORTO [-58, 16]
 export const CONTEINERES_PORTO = Object.freeze([
-  // Pilha ao norte do armazém (z local ≈ -11.8 → mundo z ≈ 4.2)
-  { id: 'c1', x: -4.2, y: 0.9,  z: -11.6, w: 4.4, h: 1.6, l: 2.0, cor: TINTAS.coral },
-  { id: 'c2', x:  1.2, y: 0.9,  z: -11.6, w: 4.4, h: 1.6, l: 2.0, cor: TINTAS.sun },
-  { id: 'c3', x: -1.6, y: 2.55, z: -11.6, w: 4.4, h: 1.6, l: 2.0, cor: TINTAS.blue },
+  // Pilha no pátio leste (+X), totalmente visível na câmera 2,5D
+  { id: 'c1', x: 12.6, y: 0.9,  z: -3.2, w: 2.0, h: 1.6, l: 4.4, cor: TINTAS.coral },
+  { id: 'c2', x: 12.6, y: 0.9,  z:  2.0, w: 2.0, h: 1.6, l: 4.4, cor: TINTAS.sun },
+  { id: 'c3', x: 12.6, y: 2.55, z: -0.6, w: 2.0, h: 1.6, l: 4.4, cor: TINTAS.blue },
   // Pilha a oeste do armazém (x local ≈ -13.2 → mundo x ≈ -71.2)
   { id: 'c4', x: -13.4, y: 0.9,  z: -2.2, w: 2.0, h: 1.6, l: 4.4, cor: TINTAS.grass },
   { id: 'c5', x: -13.4, y: 0.9,  z:  3.0, w: 2.0, h: 1.6, l: 4.4, cor: TINTAS.coral },
@@ -43,10 +43,10 @@ export const BAIA_PORTO = Object.freeze({
   l: 8.2,
   caisZ: 7.1,
   pier: Object.freeze({ x: 8.2, z: 10.2, w: 3.2, l: 6.2 }),
-  navio: Object.freeze({ x: -7.8, z: 11.8, w: 11.2, l: 3.2 }),
+  navio: Object.freeze({ x: -6.0, z: 11.8, w: 10.6, l: 3.2 }),
   barcos: Object.freeze([
     { id: 'b1', x: 15.2, z: 11.6, rot:  0.22, cor: TINTAS.coral },
-    { id: 'b2', x:  2.2, z: 13.0, rot: -0.18, cor: TINTAS.sun },
+    { id: 'b2', x:  2.8, z: 13.0, rot: -0.18, cor: TINTAS.sun },
   ]),
   pescadores: Object.freeze([
     { id: 'p1', x: 7.2, z: 12.6, corCamisa: TINTAS.sun,   corChapeu: TINTAS.coral },

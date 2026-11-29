@@ -241,8 +241,8 @@ export function OpenFarol({ floorPos }) {
         <meshStandardMaterial color={TINTAS.sun} roughness={0.5} />
       </mesh>
 
-      {/* Letreiro FAROL voltado para a rua (-Z/+X) */}
-      <group position={[0, 8.6, -2.55]} rotation={[0, Math.PI, 0]}>
+      {/* Letreiro FAROL voltado para a frente (+Z / câmera 2,5D) */}
+      <group position={[0, 8.2, 2.55]}>
         <mesh position={[0, 0, -0.05]}>
           <boxGeometry args={[4.4, 1.35, 0.18]} />
           <meshBasicMaterial color={TINTAS.ink} />
