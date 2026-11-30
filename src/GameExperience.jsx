@@ -51,6 +51,24 @@ if (MEDIR) {
  * Fronteira pesada do aplicativo. Este arquivo concentra Three.js, Rapier e
  * toda a simulação; App.jsx o importa de forma dinâmica somente após JOGAR.
  */
+function ControlsHint() {
+  const painelAberto = useGame((s) =>
+    Boolean(
+      s.chegadaViva ||
+      s.garagemPerto ||
+      s.postoPerto ||
+      s.noPosto ||
+      s.caderninhoAberto
+    )
+  );
+  if (painelAberto) return null;
+  return (
+    <div className="controls-hint">
+      SETAS = DIRIGIR &nbsp;·&nbsp; ESPAÇO = FREIO DE MÃO (DRIFT)
+    </div>
+  );
+}
+
 export default function GameExperience() {
   if (FALHA_SIMULADA) throw new Error('falha de carga simulada (?medir=1&falha=carga)');
   // O canvas ortográfico precisa nascer em paisagem. Uma vez liberado, nunca
