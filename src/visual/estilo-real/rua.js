@@ -5,20 +5,14 @@ import { PALETA_REAL as C } from './paleta.js';
 import { caixa, contorno } from './pecas.js';
 
 /**
- * RUA ENTRE A PADARIA E O MERCADO no ESTILO REAL (V1.3) — o trecho reto do
- * fim do caminho 2 (x ≈ 44 → 58, eixo em z ≈ 31,6): meio-fio dos dois lados,
- * calçada contínua ao norte (a do sul é a calçada do MERCADO), 2 postes,
- * 2 árvores em canteiro e 1 lixeira. Tudo FORA do leito: na rua, só a pintura
- * que já existe (faixa tracejada do RoadNetwork e a travessia do Cenario).
- *
- * Coordenadas do MUNDO (não do lote). Grupos: 'base' (meio-fio, calçadas,
- * postes) e 'extra' (árvores e lixeira — o Modo Tranquilo esconde). Sem
- * colisor: o mobiliário segue a regra das árvores da cidade (atravessar é
- * previsível e inofensivo; parede invisível não).
+ * RUA ENTRE A PADARIA E O MERCADO no ESTILO REAL (V1.3 / Cidade 2.0) —
+ * trecho reto do fim do caminho 1 (x ≈ 68 → 86, eixo em z ≈ 36,5): meio-fio
+ * dos dois lados, calçada contínua ao norte, 2 postes, 2 árvores em canteiro
+ * e 1 lixeira. Tudo FORA do leito.
  */
 
-const X_INICIO = 44;
-const X_FIM = 58;
+const X_INICIO = 68;
+const X_FIM = 86;
 const MEIA_BORDA = LARGURA_RUA_BORDA / 2;
 const MEIO_FIO = Object.freeze({ largura: 0.25, altura: 0.2 });
 const PISO_RUA = 0.15; // calçada da rua (a dos lotes tem 0,16)
@@ -30,7 +24,7 @@ const eixo = new THREE.CatmullRomCurve3(
   TENSAO_RUA
 ).getSpacedPoints(800).map((p) => [p.x, p.z]);
 
-/** z do eixo da rua na altura x (trecho final do caminho 2). */
+/** z do eixo da rua na altura x (trecho final do caminho 1). */
 function zDoEixo(x) {
   return eixo.reduce((a, b) => (Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a))[1];
 }
@@ -43,12 +37,10 @@ function meiosFios() {
     pecas.push(
       caixa(`meio-fio-sul:${i}`, 'chao', [x, MEIO_FIO.altura / 2, z - d], [2.02, MEIO_FIO.altura, MEIO_FIO.largura], C.meioFio, { grupo: 'base' }),
       caixa(`meio-fio-norte:${i}`, 'chao', [x, MEIO_FIO.altura / 2, z + d], [2.02, MEIO_FIO.altura, MEIO_FIO.largura], C.meioFio, { grupo: 'base' }),
-      // ao sul, completa até a calçada do MERCADO (que termina em z 27,2)
       caixa(`calcada-sul:${i}`, 'chao', [x, PISO_RUA / 2, z - MEIA_BORDA - MEIO_FIO.largura - 0.175], [2.02, PISO_RUA, 0.35], C.calcada, { grupo: 'base' })
     );
-    // ao norte: calçada contínua de 2 u até a PADARIA; onde a calçada da
-    // PADARIA já começa (x ≥ 51,8), só a fresta até ela
-    const largura = x < 51.8 ? 2.0 : 0.15;
+    // ao norte: calçada contínua de 2 u até a PADARIA (calçada começa em x ≈ 81,8)
+    const largura = x < 81.8 ? 2.0 : 0.15;
     pecas.push(caixa(`calcada-norte:${i}`, 'chao', [x, PISO_RUA / 2, z + MEIA_BORDA + MEIO_FIO.largura + largura / 2], [2.02, PISO_RUA, largura], C.calcada, { grupo: 'base' }));
   }
   return pecas;
@@ -82,18 +74,15 @@ function lixeira(x, z) {
 
 /** Todas as peças da rua real (coordenadas do mundo). */
 export function pecasDaRua() {
-  const zN = zDoEixo(47) + MEIA_BORDA + MEIO_FIO.largura; // borda interna da calçada norte
+  const zN = zDoEixo(72) + MEIA_BORDA + MEIO_FIO.largura; // borda interna da calçada norte
+  const zS = zDoEixo(84) - MEIA_BORDA - MEIO_FIO.largura; // borda interna da calçada sul
   return [
     ...meiosFios(),
-    // postes: um em cada calçada, a luminária para o lado da rua
-    ...poste(1, 45.6, zN + 0.4, -1),
-    ...poste(2, 60.5, 27.0, 1),
-    // árvores: esquina leste do MERCADO (fora da linha de visão do leito —
-    // na calçada norte, em x 49, escondia até 33% do carro) e calçada dos
-    // fundos da PADARIA
-    ...arvore(1, 60.3, 24.0),
-    ...arvore(2, 56.0, 36.9),
-    ...lixeira(47.0, zN + 0.7),
+    ...poste(1, 70.0, zN + 0.4, -1),
+    ...poste(2, 85.0, zS - 0.4, 1),
+    ...arvore(1, 88.5, 29.0),
+    ...arvore(2, 80.5, zN + 1.2),
+    ...lixeira(71.5, zN + 0.7),
   ];
 }
 

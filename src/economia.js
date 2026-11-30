@@ -25,7 +25,7 @@ export const LIMIAR_BAIXO = 25;
 // % de combustível gasto por METRO andado. Consumo proporcional à distância:
 // parado não gasta; quanto mais e mais rápido anda, mais consome.
 // Tunável: maior = abastece com mais frequência.
-export const CONSUMO_POR_METRO = 0.08;
+export const CONSUMO_POR_METRO = 0.055;
 
 // Velocidade máxima (m/s) no modo RESERVA (tanque vazio): o carro ainda anda
 // devagarinho segurando a seta, pra SEMPRE conseguir chegar ao posto. Sem dead-end.

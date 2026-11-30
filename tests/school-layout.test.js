@@ -9,7 +9,7 @@ const school = TODOS_PREDIOS.find(p => p.slug === 'ESCOLA');
 test('planta usa a escola real sem mudar os dados do destino', () => {
   const before = structuredClone(school);
   const layout = createSchoolLayout(school);
-  assert.deepEqual(layout.origin, [0, 0, 38]);
+  assert.deepEqual(layout.origin, [0, 0, 52]);
   assert.deepEqual(school, before);
   assert.equal(createSchoolLayout({ slug: 'HOSPITAL' }), null);
 });

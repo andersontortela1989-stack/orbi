@@ -18,7 +18,7 @@ const predioEscola = bairroCentro.predios.find((p) => p.slug === 'ESCOLA');
 
 test('Posto aberto: preserva POSTO_POS, POSTO_SIZE e libera corredor central entre as ilhas', () => {
   const [w, h, l] = POSTO_SIZE;
-  assert.deepEqual(POSTO_POS, [-34, 24]);
+  assert.deepEqual(POSTO_POS, [-54, 34]);
   assert.deepEqual(POSTO_LAYOUT.size, POSTO_SIZE);
   assert.ok(LOJA_POSTO.w < w && LOJA_POSTO.h < h, 'loja cabe na pegada');
   assert.ok(LOJA_POSTO.z + LOJA_POSTO.l / 2 < 0, 'loja fica nos fundos (-Z)');

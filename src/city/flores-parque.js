@@ -12,8 +12,8 @@
 // (tests/flores-parque-gramado.test.js). Saíram de onde encostavam: (−10, 81)
 // na borda do gramado, (−21, 66) e (−6, 77) nos bancos, (−17, 80) na placa.
 export const POSICOES_FLORES = Object.freeze([
-  [-22, 67], [-17, 64], [-11, 64], [-7, 67],
-  [-21, 78], [-19, 79.5], [-9, 79.5], [-5, 76],
+  [-26, 101], [-21, 98], [-15, 98], [-11, 101],
+  [-25, 112], [-23, 113.5], [-13, 113.5], [-9, 110],
 ]);
 
 /** Tamanho do botão antes de florescer. */

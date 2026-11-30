@@ -50,8 +50,8 @@ export const ITENS_POR_ETAPA = Object.freeze({
     item: 'semente',
     visual: 'saco',
     posicoes: Object.freeze([
-      [47, 30], [52.5, 30], [58, 30],
-      [44.5, 33.5], [50, 33.5], [55.5, 33.5],
+      [76, 34.5], [80, 34.5], [84, 34.5],
+      [76, 38.5], [80, 38.5], [84, 38.5],
     ]),
   }),
 });
