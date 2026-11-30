@@ -3,6 +3,7 @@ import { ArrivalSensor } from './ArrivalSensor.jsx';
 import { marcar } from '../perf/sonda.js';
 import { useGame } from '../store/useGame.js';
 import { PREDIOS_GPS } from '../missions/destinos.js';
+import { SHOPPING_LAYOUT } from '../city/shopping.js';
 import { temChegadaViva } from '../missions/chegadas-vivas.js';
 import { resolverChegadaSensor } from '../missions/visita-livre.js';
 import { coordenadorAtividade } from '../activity/index.js';
@@ -12,11 +13,10 @@ import {
 } from '../adventure/runtime.js';
 
 /**
- * Monta um sensor de chegada para cada prédio da cidade.
+ * Monta um sensor de chegada para cada prédio da cidade e para a Área Kids.
  * Missões do roteiro e aventuras continuam obedecendo o foco `em_missao`.
- * Lugares de visita livre (ex.: SHOPPING) também podem abrir quando o foco
- * está livre (`explorando` ou `em_missao` sem aventura/celebração), sem
- * interromper outras atividades nem alterar a parada atual do roteiro.
+ * Lugares de visita livre (ex.: SHOPPING, AREA_KIDS) também podem abrir quando
+ * o foco está livre, sem interromper outras atividades nem alterar o roteiro.
  */
 export function MissionSensors() {
   const dentroDaZona = useRef(new Set());
@@ -52,6 +52,14 @@ export function MissionSensors() {
     dentroDaZona.current.delete(slug);
   };
 
+  const shopping = PREDIOS_GPS.find((p) => p.slug === 'SHOPPING');
+  const areaKidsPos = shopping
+    ? [
+        shopping.floorPos[0] + SHOPPING_LAYOUT.areaKids.x,
+        shopping.floorPos[1] + SHOPPING_LAYOUT.areaKids.z,
+      ]
+    : null;
+
   return (
     <>
       {PREDIOS_GPS.map(({ slug, floorPos, size }) => (
@@ -63,6 +71,16 @@ export function MissionSensors() {
           onLeave={() => saiu(slug)}
         />
       ))}
+
+      {areaKidsPos && (
+        <ArrivalSensor
+          key="AREA_KIDS"
+          floorPos={areaKidsPos}
+          size={[SHOPPING_LAYOUT.areaKids.w - 1.5, 4, SHOPPING_LAYOUT.areaKids.l - 1.5]}
+          onArrival={() => chegou('AREA_KIDS')}
+          onLeave={() => saiu('AREA_KIDS')}
+        />
+      )}
     </>
   );
 }

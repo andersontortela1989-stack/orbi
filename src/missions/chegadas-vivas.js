@@ -778,6 +778,52 @@ const sortearPerguntaTrem = criarGeradorFase2('TREM', ELEMENTOS_TREM, 'leituraGl
 const sortearPerguntaMuseu = criarGeradorFase2('MUSEU', ELEMENTOS_MUSEU, 'cienciasVida');
 const sortearPerguntaAeroporto = criarGeradorFase2('AEROPORTO', ELEMENTOS_AEROPORTO, 'leituraGlobal');
 
+// ============================ ÁREA KIDS ================================
+export const ELEMENTOS_AREA_KIDS = Object.freeze([
+  Object.freeze({
+    slug: 'PULA-PULA',
+    emoji: '🤸',
+    tituloAntes: 'ONDE A GENTE',
+    tituloDestaque: 'PULA BEM ALTO',
+    frasePergunta: 'Em qual brinquedo da área kids a gente pula bem alto?',
+    fraseAcerto: 'Isso! No pula-pula a gente salta e dá muita risada!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? Onde a gente pula bem alto?',
+    fraseRevela: 'É o pula-pula! Nele a gente pula bem alto com segurança!',
+  }),
+  Object.freeze({
+    slug: 'BOLINHAS',
+    emoji: '🎈',
+    tituloAntes: 'ONDE MERGULHA',
+    tituloDestaque: 'NAS CORES',
+    frasePergunta: 'Qual brinquedo cheio de bolinhas coloridas a gente mergulha para brincar?',
+    fraseAcerto: 'Boa! A piscina de bolinhas é cheia de cores para mergulhar!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? Qual brinquedo tem um monte de bolinhas?',
+    fraseRevela: 'É a piscina de bolinhas! Cheia de bolinhas coloridas para brincar!',
+  }),
+  Object.freeze({
+    slug: 'ESCORREGADOR',
+    emoji: '🛝',
+    tituloAntes: 'ONDE A GENTE',
+    tituloDestaque: 'ESCORREGA',
+    frasePergunta: 'Por qual brinquedo a gente sobe a escadinha e desce bem rapidinho?',
+    fraseAcerto: 'Isso mesmo! No escorregador a gente sobe e desliza até lá embaixo!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? Onde a gente desliza bem rapidinho?',
+    fraseRevela: 'É o escorregador! A gente sobe a escadinha e desce deslizando!',
+  }),
+  Object.freeze({
+    slug: 'CASTELINHO',
+    emoji: '🏰',
+    tituloAntes: 'ONDE INVENTA',
+    tituloDestaque: 'HISTÓRIAS',
+    frasePergunta: 'Qual brinquedo com torres coloridas parece um reino de faz de conta?',
+    fraseAcerto: 'Uau! No castelinho a gente inventa histórias e aventuras incríveis!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? Qual brinquedo tem torres coloridas?',
+    fraseRevela: 'É o castelinho! Nele a gente brinca de faz de conta!',
+  }),
+]);
+
+const sortearPerguntaAreaKids = criarGeradorFase2('SHOPPING', ELEMENTOS_AREA_KIDS, 'leituraGlobal');
+
 // slug do prédio → gerador de pergunta.
 const GERADORES = {
   ZOO: sortearPerguntaAnimal,
@@ -792,6 +838,7 @@ const GERADORES = {
   TREM: sortearPerguntaTrem,
   MUSEU: sortearPerguntaMuseu,
   AEROPORTO: sortearPerguntaAeroporto,
+  AREA_KIDS: sortearPerguntaAreaKids,
 };
 
 // Invariante de montabilidade do quiz de bandeiras (mesmo espírito do contrato

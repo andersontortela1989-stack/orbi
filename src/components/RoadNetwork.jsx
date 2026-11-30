@@ -26,7 +26,9 @@ function curvaDe(caminho) {
 
 function geometriaFaixa(caminho, largura) {
   const curva = curvaDe(caminho);
-  const pontos = curva.getSpacedPoints(Math.max(18, caminho.length * 8));
+  const comprimento = curva.getLength();
+  const passos = Math.max(48, Math.ceil(comprimento * 1.5));
+  const pontos = curva.getSpacedPoints(passos);
   const posicoes = [];
   const indices = [];
 
@@ -59,11 +61,13 @@ function geometriaFaixa(caminho, largura) {
 function dadosDasFaixas() {
   return CAMINHOS.flatMap((caminho, caminhoId) => {
     const curva = curvaDe(caminho);
-    const quantidade = Math.max(5, caminho.length * 2);
+    const comprimento = curva.getLength();
+    const quantidade = Math.max(2, Math.floor(comprimento / 7.5));
     return Array.from({ length: quantidade }, (_, i) => {
-      const t = (i + 0.65) / quantidade;
-      const ponto = curva.getPointAt(Math.min(0.98, t));
-      const tangente = curva.getTangentAt(Math.min(0.98, t));
+      const t = (i + 0.5) / quantidade;
+      const clamped = Math.min(0.96, Math.max(0.04, t));
+      const ponto = curva.getPointAt(clamped);
+      const tangente = curva.getTangentAt(clamped);
       return {
         id: `${caminhoId}:${i}`,
         pos: [ponto.x, 0.044, ponto.z],
@@ -98,8 +102,8 @@ export function RoadNetwork({ tranquilo = false }) {
               side={THREE.DoubleSide}
             />
           </mesh>
-          {TAMPAS_ARREDONDADAS.filter((tampa) => tampa.caminho === i).map((tampa) => (
-            <group key={`ponta-arredondada-${i}`}>
+          {TAMPAS_ARREDONDADAS.filter((tampa) => tampa.caminho === i).map((tampa, ti) => (
+            <group key={`ponta-arredondada-${i}-${ti}`}>
               <mesh
                 position={[tampa.centro[0], 0.027, tampa.centro[1]]}
                 rotation={[-Math.PI / 2, 0, 0]}
