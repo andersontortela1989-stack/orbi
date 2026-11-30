@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useGame } from './store/useGame.js';
+import { useAdventure } from './adventure/useAdventure.js';
 import { Canvas } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
 import { Stats } from '@react-three/drei';
@@ -52,6 +53,7 @@ if (MEDIR) {
  * toda a simulação; App.jsx o importa de forma dinâmica somente após JOGAR.
  */
 function ControlsHint() {
+  const aventura = useAdventure();
   const painelAberto = useGame((s) =>
     Boolean(
       s.chegadaViva ||
@@ -61,7 +63,7 @@ function ControlsHint() {
       s.caderninhoAberto
     )
   );
-  if (painelAberto) return null;
+  if (painelAberto || (aventura.ativa && aventura.painel)) return null;
   return (
     <div className="controls-hint">
       SETAS = DIRIGIR &nbsp;·&nbsp; ESPAÇO = FREIO DE MÃO (DRIFT)
