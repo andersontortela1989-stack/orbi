@@ -5,6 +5,8 @@ import { useGame } from '../store/useGame.js';
 import { criarAventura } from './adventure-engine.js';
 import { criarEsperaDaFala } from './espera-fala.js';
 import { PARQUE_COM_SEDE } from './parque-com-sede.js';
+import { MALA_DA_VIAGEM } from './mala-da-viagem.js';
+import { FOSSIL_PERDIDO } from './fossil-perdido.js';
 
 const ouvintes = new Set();
 const DONOS_DE_VOZ = new Set(['em_missao', 'historia', 'pergunta', 'resumo']);
@@ -299,6 +301,18 @@ export function iniciarParqueComSede() {
   if (!podeComecar()) return false;
   if (useGame.getState().worldFlags?.parque_florido) return false;
   return comecar(PARQUE_COM_SEDE);
+}
+
+export function iniciarMalaDaViagem() {
+  if (!podeComecar()) return false;
+  if (useGame.getState().worldFlags?.mala_viagem_entregue) return false;
+  return comecar(MALA_DA_VIAGEM);
+}
+
+export function iniciarFossilPerdido() {
+  if (!podeComecar()) return false;
+  if (useGame.getState().worldFlags?.fossil_museu_exposto) return false;
+  return comecar(FOSSIL_PERDIDO);
 }
 
 /**
