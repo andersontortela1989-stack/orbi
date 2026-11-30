@@ -11,7 +11,6 @@ const ARVORES = [
 ];
 const TRACO = 0.22;
 
-// Postes nas bordas das avenidas (sem poste colado na porta da PIZZA)
 const POSTES = [
   [-58, 18], [-58, 50], [-14, -18], [14, -18], [72, -18], [40, 88],
 ];
@@ -20,8 +19,8 @@ const HASTE_H = 3.4;
 const PASSOS = [-2.6, -1.3, 0, 1.3, 2.6];
 const FAIXAS = [
   ...PASSOS.map((off) => ({ pos: [-66 + off, 36], escala: [0.8, 5.5] })),
-  ...PASSOS.map((off) => ({ pos: [78 + off, 44.6], escala: [0.8, 6.5] })),
-  ...PASSOS.map((off) => ({ pos: [6, 83 + off], escala: [6.5, 0.8] })),
+  ...PASSOS.map((off) => ({ pos: [78 + off, 36.5], escala: [0.8, 6.5] })),
+  ...PASSOS.map((off) => ({ pos: [9.5, 83 + off], escala: [6.5, 0.8] })),
 ];
 
 const DEITADO = [-Math.PI / 2, 0, 0];

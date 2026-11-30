@@ -11,12 +11,14 @@ const fileira = ([cx, cz], [dx, dz]) =>
 
 export const MOEDAS = [
   // reta inicial ao norte do spawn (entre PIZZA [-18,20] e HOSPITAL [24,20])
-  ...fileira([3, 14], [0, 1]),
+  ...fileira([3, 18], [0, 1]),
+
+  // alameda oeste do centro (entre POSTO e PIZZA, sem cruzar outras fileiras)
+  ...fileira([-34, 16], [0, 1]),
 
   // reta sul do centro (fora de lotes, sensores e da avenida sudoeste)
   ...fileira([-30, 0], [1, 0]),
   ...fileira([24, -2], [1, 0]),
-  ...fileira([0, 6], [1, 0]),
 
   // corredor oeste (PORTO / POSTO)
   ...fileira([-54, 12], [0, 1]),
@@ -25,8 +27,8 @@ export const MOEDAS = [
   // aproximação do MERCADO
   ...fileira([43, 14], [1, 0]),
 
-  // aproximação do PARQUE
-  ...fileira([14, 72], [0, 1]),
+  // aproximação do PARQUE (sobre a curva leste em x = 17)
+  ...fileira([17, 56], [0, 1]),
 
   // avenidas externas sul / oeste
   ...fileira([76, -16], [1, 0]),
