@@ -42,6 +42,27 @@ const OBJETOS = {
     rotulo: 'BROTO DA ESCOLA',
     fato: 'Este broto nasceu na horta que você plantou na escola!',
   },
+  // Aventuras da Fase 2 (Trem -> Aeroporto e Bombeiros -> Museu)
+  'mala-viagem': {
+    emoji: '🧳',
+    rotulo: 'MALA DE VIAGEM',
+    fato: 'A mala guarda as roupas e objetos para viajar!',
+  },
+  'bilhete-dourado': {
+    emoji: '🎫',
+    rotulo: 'BILHETE DOURADO',
+    fato: 'Você entregou a mala no aeroporto bem a tempo do voo!',
+  },
+  'pedra-antiga': {
+    emoji: '🪨',
+    rotulo: 'PEDRA ANTIGA',
+    fato: 'Essa pedra guarda marcas de muito tempo atrás!',
+  },
+  'fossil-do-museu': {
+    emoji: '🦕',
+    rotulo: 'FÓSSIL DO MUSEU',
+    fato: 'Este fóssil foi levado dos bombeiros até o museu por você!',
+  },
 };
 
 /**
