@@ -79,6 +79,10 @@ export const PALETA3D = {
   chaoEstadio:  '#C89891',
   chaoShopping: '#B4A9D6',
   chaoSitio:    '#A3C68C',
+  chaoBombeiros: '#D3A69E',
+  chaoTrem:      '#B8AE9E',
+  chaoMuseu:     '#C4B5CE',
+  chaoAeroporto: '#9CC0D4',
 
   // sticker dos prédios (Fatia B): contorno navy + placa branca de letreiro
   // com texto navy — TODO letreiro tem a mesma cara (previsibilidade TEA)
@@ -108,7 +112,11 @@ export const PALETA3D = {
     GARAGEM:  TINTAS.blueSoft,  // oficina calma (serviço, como o POSTO)
     'ESTÁDIO': TINTAS.skyDeep,  // arena céu (Frente 6 — única tinta inédita)
     SHOPPING: TINTAS.violet,    // passeio/lojas (expansão Shopping Fatia 1)
-    'SÍTIO':  TINTAS.grassSoft, // campo/pasto (expansão Sítio Fatia 1)
+    'SÍTIO':   TINTAS.grassSoft, // campo/pasto (expansão Sítio Fatia 1)
+    BOMBEIROS: TINTAS.coralDeep, // quartel vermelho clássico (Fase 2)
+    TREM:      TINTAS.sunDeep,   // estação retrô âmbar/madeira (Fase 2)
+    MUSEU:     TINTAS.paper,     // fachada clássica pedra/creme (Fase 2)
+    AEROPORTO: TINTAS.skyDeep,   // terminal azul céu/vidro (Fase 2)
   },
 
   // carro — avatar do Heitor: evolução pro coral oficial, não troca
