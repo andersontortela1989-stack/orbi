@@ -10,7 +10,10 @@ import { coordenadorAtividade } from '../activity/index.js';
 import {
   aventuraAtiva,
   enviarEventoAventura,
+  iniciarMalaDaViagem,
+  iniciarFossilPerdido,
 } from '../adventure/runtime.js';
+import { tentarAventuraFase2 } from '../adventure/convites.js';
 
 /**
  * Monta um sensor de chegada para cada prédio da cidade e para a Área Kids.
@@ -31,6 +34,16 @@ export function MissionSensors() {
       }
     }
     const estado = useGame.getState();
+    if (!aventuraAtiva() && !estado.chegadaViva && !dentroDaZona.current.has(slug)) {
+      const iniciou = tentarAventuraFase2(slug, {
+        iniciarMala: iniciarMalaDaViagem,
+        iniciarFossil: iniciarFossilPerdido,
+      });
+      if (iniciou) {
+        dentroDaZona.current.add(slug);
+        return;
+      }
+    }
     const resultado = resolverChegadaSensor(slug, {
       foco,
       aventuraAtiva: aventuraAtiva(),

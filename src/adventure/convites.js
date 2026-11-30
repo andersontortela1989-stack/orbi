@@ -60,3 +60,19 @@ export const conviteHortaDaSessao = criarConviteHorta(
   faixaDaHorta(typeof location !== 'undefined' ? location.search : ''),
   () => faixaDaHorta(typeof location !== 'undefined' ? location.search : '')
 );
+
+/**
+ * Dispara as aventuras da Fase 2 ao estacionar nos lugares de origem:
+ * - TREM -> A Mala da Viagem
+ * - BOMBEIROS -> O Fóssil Perdido
+ * Retorna true apenas se a aventura efetivamente iniciou.
+ */
+export function tentarAventuraFase2(slug, { iniciarMala, iniciarFossil } = {}) {
+  if (slug === 'TREM' && typeof iniciarMala === 'function') {
+    return Boolean(iniciarMala());
+  }
+  if (slug === 'BOMBEIROS' && typeof iniciarFossil === 'function') {
+    return Boolean(iniciarFossil());
+  }
+  return false;
+}

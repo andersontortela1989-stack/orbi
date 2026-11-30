@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MALA_DA_VIAGEM } from '../src/adventure/mala-da-viagem.js';
 import { FOSSIL_PERDIDO } from '../src/adventure/fossil-perdido.js';
+import { tentarAventuraFase2 } from '../src/adventure/convites.js';
 import { conteudoDescoberta } from '../src/missions/descobertas.js';
 
 test('Fase 2 Aventuras: A Mala da Viagem e O Fóssil Perdido têm estrutura válida e objetos no Caderninho', () => {
@@ -32,4 +33,24 @@ test('Fase 2 Aventuras: nenhuma fala contém algarismos', () => {
       }
     }
   }
+});
+
+test('Fase 2 Aventuras: gatilhos disparam apenas em TREM e BOMBEIROS e permitem fallback se já concluídas', () => {
+  let mala = 0;
+  let fossil = 0;
+  const hooks = {
+    iniciarMala: () => { mala += 1; return true; },
+    iniciarFossil: () => { fossil += 1; return true; },
+  };
+
+  assert.equal(tentarAventuraFase2('TREM', hooks), true);
+  assert.equal(mala, 1);
+  assert.equal(fossil, 0);
+
+  assert.equal(tentarAventuraFase2('BOMBEIROS', hooks), true);
+  assert.equal(fossil, 1);
+
+  assert.equal(tentarAventuraFase2('MUSEU', hooks), false);
+  assert.equal(tentarAventuraFase2('AEROPORTO', hooks), false);
+  assert.equal(tentarAventuraFase2('TREM', { iniciarMala: () => false, iniciarFossil: () => true }), false);
 });
