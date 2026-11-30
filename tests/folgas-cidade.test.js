@@ -158,7 +158,7 @@ test('geometria: distância com sinal entre retângulos e de ponto a retângulo'
 
 test('inventário carregado: nada medido no vazio', () => {
   assert.equal(PREDIOS_COM_BUILDING.length, 15);
-  assert.equal(LOTES_VISUAIS.length, 15);
+  assert.equal(LOTES_VISUAIS.length, 19);
   assert.equal(SENSORES.length, 17);
   assert.equal(MOEDAS.length, 30);
   assert.equal(BICHOS.length, 5);
