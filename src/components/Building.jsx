@@ -29,7 +29,11 @@ const ESTILOS = Object.freeze({
   POSTO:    { telhado: 'posto',    acento: TINTAS.blue,      janela: '#FFF0B0', texto: TINTAS.white },
   GARAGEM:  { telhado: 'plano',    acento: TINTAS.violet,    janela: '#BEEBFF', texto: TINTAS.white },
   'ESTÁDIO': { telhado: 'domo',    acento: TINTAS.sun,       janela: '#E6F8FF', texto: TINTAS.ink },
-  'SHOPPING': { telhado: 'plano',   acento: TINTAS.sun,       janela: '#FFF1C2', texto: TINTAS.ink },
+  'SHOPPING':  { telhado: 'plano',   acento: TINTAS.sun,       janela: '#FFF1C2', texto: TINTAS.ink },
+  'BOMBEIROS': { telhado: 'plano',   acento: TINTAS.sun,       janela: '#FFF1C2', texto: TINTAS.ink },
+  'TREM':      { telhado: 'duas',    acento: TINTAS.coralDeep, janela: '#FFF1C2', texto: TINTAS.ink },
+  'MUSEU':     { telhado: 'duas',    acento: TINTAS.violet,    janela: '#E6F4FA', texto: TINTAS.ink },
+  'AEROPORTO': { telhado: 'plano',   acento: TINTAS.blueDeep,  janela: '#E6F4FA', texto: TINTAS.ink },
 });
 
 function Telhado({ tipo, w, h, l, acento }) {

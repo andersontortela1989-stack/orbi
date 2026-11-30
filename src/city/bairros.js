@@ -157,6 +157,66 @@ export const BAIRROS = [
       },
     ],
   },
+  {
+    slug: 'BOMBEIROS',
+    corChao: PALETA3D.chaoBombeiros,
+    chao: { centro: [-56, -54], tamanho: [36, 30] },
+    predios: [
+      {
+        slug: 'BOMBEIROS',
+        pos: [-56, -56],
+        size: [16, 8, 12],
+        cor: PALETA3D.predios.BOMBEIROS,
+        pedido: 'Onde ficam os caminhões vermelhos que ajudam a cidade? Me leva nos bombeiros?',
+        chegada: 'Chegamos aos bombeiros! Aqui ficam os caminhões, mangueiras e a turma que cuida da segurança!',
+      },
+    ],
+  },
+  {
+    slug: 'TREM',
+    corChao: PALETA3D.chaoTrem,
+    chao: { centro: [46, -64], tamanho: [48, 28] },
+    predios: [
+      {
+        slug: 'TREM',
+        pos: [46, -66],
+        size: [20, 7, 12],
+        cor: PALETA3D.predios.TREM,
+        pedido: 'Piuí! Onde a gente pega o trem nos trilhos? Me leva na estação?',
+        chegada: 'A estação de trem! Olha a plataforma onde os vagões encostam para viajar!',
+      },
+    ],
+  },
+  {
+    slug: 'MUSEU',
+    corChao: PALETA3D.chaoMuseu,
+    chao: { centro: [-78, 98], tamanho: [44, 34] },
+    predios: [
+      {
+        slug: 'MUSEU',
+        pos: [-78, 96],
+        size: [18, 8, 14],
+        cor: PALETA3D.predios.MUSEU,
+        pedido: 'Onde ficam guardadas histórias antigas, fósseis e obras de arte? Me leva no museu?',
+        chegada: 'Olha o museu! Aqui a gente descobre histórias antigas, dinossauros e muita arte!',
+      },
+    ],
+  },
+  {
+    slug: 'AEROPORTO',
+    corChao: PALETA3D.chaoAeroporto,
+    chao: { centro: [86, 102], tamanho: [56, 36] },
+    predios: [
+      {
+        slug: 'AEROPORTO',
+        pos: [86, 100],
+        size: [22, 8, 14],
+        cor: PALETA3D.predios.AEROPORTO,
+        pedido: 'Onde os aviões decolam pro céu? Me leva no aeroporto?',
+        chegada: 'O aeroporto! Olha a torre de controle e a pista de onde os aviões levantam voo!',
+      },
+    ],
+  },
 ];
 
 export const TODOS_PREDIOS = BAIRROS.flatMap((b) =>
