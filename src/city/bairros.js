@@ -1,63 +1,17 @@
-/**
- * FONTE ÚNICA DE VERDADE da cidade (Fatia 7) — bairros temáticos contíguos.
- *
- * Antes (Fatias 4–5): as posições dos prédios viviam DUAS vezes — no City.jsx
- * (render) e no destinos.js (sensores do GPS) — com um comentário avisando do
- * risco de drift. Esta fatia multiplica os prédios, então centralizamos tudo
- * aqui: `City.jsx` desenha a partir de BAIRROS, e `destinos.js` deriva a API do
- * GPS (DESTINOS_GPS / PREDIOS_GPS / FRASE_PEDIDO / FRASE_CHEGADA) também daqui.
- * Mexeu num prédio? Mexe num lugar só.
- *
- * MUNDO CONTÍNUO, SEM MENU: os bairros são regiões de chão coloridas, lado a
- * lado, separadas por faixas do asfalto-base escuro (as "ruas"). O carro
- * simplesmente dirige e entra na região — a cor do chão é que avisa "mudei de
- * bairro", sem texto. Guard-rails TEA+TDAH: paleta calma e distinta por bairro,
- * poucos prédios por região, geometria simples (roda liso no notebook).
- *
- * Layout (visto de cima; spawn do carro em 0,0, olhando para +z):
- *
- *                       [ PARQUE ]  [ ZOO ]            ← bairro PARQUE (norte)
- *                                      [ VET ]
- *
- *              [ ESCOLA ]                              ← CENTRO
- *   [ PORTO ]                                  [ MERCADO ]
- *   [ FAROL ]   [PIZZA] [HOSPITAL]             [ PADARIA ]
- *   bairro PORTO        🚗 spawn               bairro MERCADO
- *   (oeste)                                    (leste)
- *
- *                  [ ESTÁDIO ]              [ SHOPPING ] ← sul / sudeste
- *
- * Cada prédio:
- *   slug   — palavra do letreiro (CAIXA ALTA) E chave da missão de GPS
- *   pos    — [x, z] no plano
- *   size   — [w, h, l]
- *   cor    — cor do prédio (Fatia B: sempre via PALETA3D.predios — uma cor
- *     própria por prédio; é identidade pedagógica do lugar e os chips do
- *     Caderninho herdam daqui)
- *   (Fatia B: rotuloCor/rotuloContorno saíram — o letreiro é padronizado
- *   navy-sobre-placa-branca no Building, igual pra todos)
- *   pedido / chegada — frases pt-BR narradas pelo GPS, no tom do adendo de
- *     narrativa: o PEDIDO é curiosidade do Órbi (ele não conhece nada da
- *     Terra), e a CHEGADA sempre ENSINA de volta — o Órbi "aprende" e repete
- *     o que o lugar é ("então PADARIA é onde faz PÃO!"). Estrutura previsível
- *     ("Uau! Então…") de propósito: previsibilidade acalma (guard-rail TEA).
- *   soCiencias — (opcional, Fatia 8) prédio FORA do sorteio de leitura do GPS:
- *     chegar nele sempre acontece dentro de uma missão temática, que traz as
- *     próprias frases (ex.: VET ← missoes-ciencias.js). Ganha sensor de
- *     chegada e letreiro normalmente.
- */
-
 import { PALETA3D } from '../brand/paleta3d.js';
 
+/**
+ * CIDADE 2.0 — layout espaçado com respiro entre bairros e lotes.
+ */
 export const BAIRROS = [
   {
     slug: 'CENTRO',
-    corChao: PALETA3D.chaoCentro, // paper — centro quente (dia adesivo)
-    chao: { centro: [0, 24], tamanho: [70, 60] },
+    corChao: PALETA3D.chaoCentro,
+    chao: { centro: [0, 30], tamanho: [88, 76] },
     predios: [
       {
         slug: 'PIZZA',
-        pos: [-12, 15],
+        pos: [-18, 20],
         size: [12, 6, 12],
         cor: PALETA3D.predios.PIZZA,
         pedido: 'Que cheiro bom! O que é pizza? Me leva lá?',
@@ -65,79 +19,76 @@ export const BAIRROS = [
       },
       {
         slug: 'HOSPITAL',
-        pos: [20, 15],
+        pos: [24, 20],
         size: [14, 10, 14],
         cor: PALETA3D.predios.HOSPITAL,
-        pedido: 'O que é hospital? Vamos ver?',
-        chegada: 'Uau! Então isso é um hospital! Aqui cuida das pessoas!',
+        pedido: 'Onde a gente vai quando alguém precisa cuidar da saúde?',
+        chegada: 'Aqui é o hospital! Médicos e enfermeiros cuidam das pessoas!',
       },
       {
         slug: 'ESCOLA',
-        pos: [0, 38],
+        pos: [0, 52],
         size: [16, 7, 12],
         cor: PALETA3D.predios.ESCOLA,
-        pedido: 'O que é escola? Me mostra?',
-        chegada: 'Uau! Então isso é uma escola! Aqui a gente aprende!',
+        pedido: 'Onde a gente aprende coisas novas todo dia? Me mostra?',
+        chegada: 'Chegamos na escola! Aqui tem aulas, brincadeiras e amigos!',
       },
     ],
   },
-
   {
     slug: 'MERCADO',
-    corChao: PALETA3D.chaoMercado, // sol-soft (feira/mercado)
-    chao: { centro: [57, 28], tamanho: [42, 58] },
+    corChao: PALETA3D.chaoMercado,
+    chao: { centro: [86, 36], tamanho: [52, 68] },
     predios: [
       {
         slug: 'MERCADO',
-        pos: [52, 18],
+        pos: [80, 22],
         size: [14, 8, 14],
         cor: PALETA3D.predios.MERCADO,
-        pedido: 'O que é mercado? Me leva lá?',
-        chegada: 'Uau! Então isso é um mercado! Aqui a gente compra comida!',
+        pedido: 'Onde compramos frutas e comidas fresquinhas?',
+        chegada: 'Este é o mercado! Tem frutas, verduras e um monte de cores!',
       },
       {
         slug: 'PADARIA',
-        pos: [60, 44],
+        pos: [90, 50],
         size: [12, 6, 12],
         cor: PALETA3D.predios.PADARIA,
-        pedido: 'Que cheirinho! O que é padaria? Vamos ver?',
-        chegada: 'Uau! Então padaria é onde faz pão!',
+        pedido: 'Hum, cheirinho de pão quentinho! Onde é a padaria?',
+        chegada: 'A padaria! Aqui saem pães quentinhos logo cedo!',
       },
     ],
   },
-
   {
     slug: 'PORTO',
-    corChao: PALETA3D.chaoPorto, // céu-soft (água/porto)
-    chao: { centro: [-61, 29], tamanho: [42, 58] },
+    corChao: PALETA3D.chaoPorto,
+    chao: { centro: [-92, 36], tamanho: [52, 68] },
     predios: [
       {
         slug: 'PORTO',
-        pos: [-58, 16],
+        pos: [-88, 22],
         size: [16, 7, 14],
         cor: PALETA3D.predios.PORTO,
-        pedido: 'O que é porto? Me mostra?',
-        chegada: 'Uau! Então isso é um porto! Aqui os barcos param!',
+        pedido: 'Onde os barcos grandes encostam? Me leva no porto?',
+        chegada: 'Olha o porto! Os navios trazem caixas e cargas pelo mar!',
       },
       {
         slug: 'FAROL',
-        pos: [-64, 42],
+        pos: [-96, 52],
         size: [8, 14, 8],
         cor: PALETA3D.predios.FAROL,
-        pedido: 'O que é farol? Vamos ver?',
-        chegada: 'Uau! Então isso é um farol! Ele acende pra guiar os barcos!',
+        pedido: 'Qual torre alta manda luz pros barcos à noite?',
+        chegada: 'O farol! A luz dele ajuda os barcos a navegarem em segurança!',
       },
     ],
   },
-
   {
     slug: 'PARQUE',
-    corChao: PALETA3D.chaoParque, // capim-soft (parque/natureza)
-    chao: { centro: [0, 74], tamanho: [58, 40] },
+    corChao: PALETA3D.chaoParque,
+    chao: { centro: [0, 108], tamanho: [72, 48] },
     predios: [
       {
         slug: 'PARQUE',
-        pos: [-14, 72],
+        pos: [-18, 106],
         size: [12, 5, 12],
         cor: PALETA3D.predios.PARQUE,
         pedido: 'O que é parque? Me leva lá?',
@@ -145,7 +96,7 @@ export const BAIRROS = [
       },
       {
         slug: 'ZOO',
-        pos: [14, 78],
+        pos: [18, 112],
         size: [12, 6, 12],
         cor: PALETA3D.predios.ZOO,
         pedido: 'O que é zoológico? Me mostra?',
@@ -153,77 +104,61 @@ export const BAIRROS = [
       },
       {
         slug: 'VET',
-        pos: [24, 56],
+        pos: [28, 88],
         size: [12, 7, 12],
         cor: PALETA3D.predios.VET,
-        // Sem pedido/chegada próprios: as frases vêm do banco de animais
-        // (missoes-ciencias.js) — chegar aqui sempre tem um bichinho junto.
         soCiencias: true,
-        // `fato` cobre o adesivo do Caderninho (os outros prédios usam a
-        // própria frase de chegada como fato; o VET não tem uma).
         fato: 'Uau! Então o veterinário é o médico dos animais!',
       },
     ],
   },
-
   {
-    // Frente 6 — o 5º bairro, no quadrante sul (era o único virgem).
-    // Conferências de vizinhança: folga 4 (rua) pras fileiras de moedas
-    // A/B/J (z = -10) e folga 11 da zona da GARAGEM (x ≥ 24). O quiz de
-    // bandeiras dispara na chegada (chegadas-vivas.js, gerador ESTÁDIO).
-    // Nenhuma string fala "Copa": o tema é PAÍSES DO MUNDO (guard-rail
-    // de IP em missions/paises.js).
     slug: 'ESTÁDIO',
-    corChao: PALETA3D.chaoEstadio, // coral-soft (festa/torcida)
-    chao: { centro: [-6, -26], tamanho: [38, 24] },
+    corChao: PALETA3D.chaoEstadio,
+    chao: { centro: [-10, -42], tamanho: [46, 30] },
     predios: [
       {
         slug: 'ESTÁDIO',
-        pos: [-6, -27],
-        size: [18, 8, 14], // o MAIOR prédio da cidade — estádio pede porte
-        cor: PALETA3D.predios['ESTÁDIO'],
-        pedido: 'O que é estádio? Me leva lá?',
-        chegada: 'Uau! Então isso é um estádio! Aqui o mundo inteiro joga bola!',
+        pos: [-10, -44],
+        size: [18, 8, 14],
+        cor: PALETA3D.predios.ESTÁDIO,
+        pedido: 'Onde rola jogo e a torcida comemora? Me leva no estádio?',
+        chegada: 'Olha o estádio! Que gramado grande e que torcida animada!',
       },
     ],
   },
-
   {
-    // Expansão Shopping (Fatia 1) — região sudeste conectada por estrada
-    // própria contornando o sul da Garagem até a fachada +Z do Shopping.
     slug: 'SHOPPING',
     corChao: PALETA3D.chaoShopping,
-    chao: { centro: [83, -32], tamanho: [58, 36] },
+    chao: { centro: [112, -46], tamanho: [66, 42] },
     predios: [
       {
         slug: 'SHOPPING',
-        pos: [77, -35],
+        pos: [106, -50],
         size: [24, 8, 16],
         cor: PALETA3D.predios.SHOPPING,
-        pedido: 'O que é shopping? Vamos conhecer?',
-        chegada: 'Uau! Então isso é um shopping! Aqui tem várias lojas juntas!',
+        pedido: 'Onde tem várias lojas e passeios num lugar só? Me leva no shopping?',
+        chegada: 'Uau! Então isso é um shopping! Tem lojas, vitrines e espaços pra passear!',
       },
     ],
   },
-
   {
-    // Expansão Sítio (Fatia 1) — espaço aberto rural no quadrante sudoeste,
-    // com porteira, pasto de cavalos e rio com peixinhos, ligado ao eixo sul.
     slug: 'SÍTIO',
     corChao: PALETA3D.chaoSitio,
-    chao: { centro: [-70, -32], tamanho: [44, 36] },
+    chao: { centro: [-102, -46], tamanho: [52, 42] },
     predios: [
       {
         slug: 'SÍTIO',
-        pos: [-70, -34],
+        pos: [-102, -48],
         size: [18, 5, 14],
-        cor: PALETA3D.predios['SÍTIO'],
-        pedido: 'O que é sítio? Vamos conhecer?',
-        chegada: 'Uau! Então isso é um sítio! Aqui tem cavalos no pasto e peixinhos no rio!',
+        cor: PALETA3D.predios.SÍTIO,
+        pedido: 'Onde tem pasto, bichos e natureza bem tranquila? Me leva no sítio?',
+        chegada: 'Uau! Então isso é um sítio! Aqui o ritmo é calmo, com pasto, rio e bichos!',
       },
     ],
   },
 ];
 
-/** Lista achatada de todos os prédios da cidade (todos os bairros). */
-export const TODOS_PREDIOS = BAIRROS.flatMap((b) => b.predios);
+export const TODOS_PREDIOS = BAIRROS.flatMap((b) =>
+  b.predios.map((p) => ({ ...p, bairro: b.slug }))
+);

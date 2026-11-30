@@ -27,7 +27,7 @@ test('Porto aberto: contêineres e guindaste cabem na ilha do bairro longe da es
     const wz = pz + c.z;
     assert.ok(wx - c.w / 2 >= cx - cw / 2 + 1.0, `contêiner ${c.id} dentro da borda oeste`);
     assert.ok(wz - c.l / 2 >= cz - cl / 2 + 1.0, `contêiner ${c.id} dentro da borda norte`);
-    assert.ok(wz + c.l / 2 <= 23, `contêiner ${c.id} longe da estrada em z ≈ 28`);
+    assert.ok(wz + c.l / 2 <= 30.5, `contêiner ${c.id} longe da estrada em z ≈ 36`);
   }
 
   const gx = px + GUINDASTE_PORTO.x;

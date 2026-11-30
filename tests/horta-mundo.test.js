@@ -64,7 +64,7 @@ test('posição: do lado que a câmera vê (leste) e longe de moedas, bichos e d
 
 test('sensor e física: o sensor da ESCOLA não muda e a horta não tem corpo físico', () => {
   const sensor = PREDIOS_GPS.find((p) => p.slug === 'ESCOLA');
-  assert.deepEqual(sensor.floorPos, [0, 38]);
+  assert.deepEqual(sensor.floorPos, [0, 52]);
   assert.deepEqual(sensor.size, [16, 7, 12]);
   assert.equal(PADDING_CHEGADA, 3.5);
   const fonte = readFileSync(new URL('../src/components/HortaEscola.jsx', import.meta.url), 'utf8');

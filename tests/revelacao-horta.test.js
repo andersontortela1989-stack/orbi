@@ -128,7 +128,7 @@ test('ponto de medição no PARQUE: em frente ao canteiro, só com ?medir=1', ()
   assert.equal(pontoDeMedicao('?ponto=PARQUE'), null);
   const p = pontoDeMedicao('?medir=1&ponto=PARQUE');
   assert.ok(p);
-  assert.deepEqual(p.posicao, [-14, 1, 72 + 6 + 8]);
+  assert.deepEqual(p.posicao, [-18, 1, 106 + 6 + 8]);
 });
 
 test('sem ?medir=1: window.__orbiTeste não existe e nada é registrado', () => {

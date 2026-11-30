@@ -13,7 +13,7 @@ import { TODOS_PREDIOS } from './bairros.js';
 // nenhum lote, sensor de chegada ou zona de serviço — tests/folgas-cidade.test.js
 // confere (cão DEDICADO — não é o CACHORRO da missão de busca, que segue perto
 // da garagem).
-export const CARONA_ESPERA_POS = [-9, 1];
+export const CARONA_ESPERA_POS = [-14, 4];
 
 // Zona de embarque: caixinha em volta do cão + padding generoso (chegar perto).
 export const CARONA_EMBARQUE_SIZE = [2, 2, 2];

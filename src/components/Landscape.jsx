@@ -14,9 +14,9 @@ const MANCHAS = [
 
 // Rochas nas bordas externas da paisagem — fora dos pisos do SÍTIO e SHOPPING.
 export const ROCHAS = [
-  [-99, -24], [-96, -44], [-58, -57], [117, -24], [116, -42],
-  [-103, 24], [-96, 35], [96, 34], [104, 45], [-70, 101],
-  [-55, 109], [56, 108], [72, 102], [-8, 118], [12, 119],
+  [-136, -24], [-134, -58], [-82, -74], [154, -24], [154, -68],
+  [-138, 18], [-134, 48], [152, 24], [152, 56], [-88, 128],
+  [-68, 136], [68, 136], [88, 128], [-12, 142], [14, 142],
 ];
 
 /** Paisagem contínua abaixo da cidade; não participa de sensores ou física. */

@@ -31,7 +31,7 @@ import { TINTAS, PALETA3D } from '../brand/paleta3d.js';
 
 // Asfalto sul, lado leste — simétrico ao POSTO (que guarda o oeste, em
 // [-34, 24]). Mesmo porte baixo e largo do posto: serviços têm a mesma cara.
-export const GARAGEM_POS = [34, -16];
+export const GARAGEM_POS = [48, -24];
 export const GARAGEM_SIZE = [12, 5, 12];
 
 /**
