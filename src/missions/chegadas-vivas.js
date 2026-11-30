@@ -558,6 +558,226 @@ function sortearPerguntaSitio(lugar) {
   };
 }
 
+// =========================== BOMBEIROS =================================
+export const ELEMENTOS_BOMBEIROS = Object.freeze([
+  Object.freeze({
+    slug: 'CAMINHÃO',
+    emoji: '🚒',
+    tituloAntes: 'QUEM LEVA',
+    tituloDestaque: 'OS BOMBEIROS',
+    frasePergunta: 'Qual veículo vermelho leva os bombeiros bem rápido?',
+    fraseAcerto: 'Isso! O caminhão vermelho leva os bombeiros com sirene e escada!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? Qual veículo leva os bombeiros?',
+    fraseRevela: 'É o caminhão! O caminhão vermelho leva os bombeiros bem rápido!',
+  }),
+  Object.freeze({
+    slug: 'MANGUEIRA',
+    emoji: '💦',
+    tituloAntes: 'O QUE JOGA',
+    tituloDestaque: 'ÁGUA NO FOGO',
+    frasePergunta: 'O que os bombeiros usam para jogar água e apagar o fogo?',
+    fraseAcerto: 'Muito bem! A mangueira joga água forte para apagar o fogo!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? O que joga água no fogo?',
+    fraseRevela: 'É a mangueira! Ela joga água para apagar o fogo!',
+  }),
+  Object.freeze({
+    slug: 'CAPACETE',
+    emoji: '⛑️',
+    tituloAntes: 'O QUE PROTEGE',
+    tituloDestaque: 'A CABEÇA',
+    frasePergunta: 'O que o bombeiro coloca na cabeça para se proteger?',
+    fraseAcerto: 'Isso mesmo! O capacete protege a cabeça do bombeiro!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? O que protege a cabeça?',
+    fraseRevela: 'É o capacete! Ele protege a cabeça do bombeiro!',
+  }),
+  Object.freeze({
+    slug: 'ESCADA',
+    emoji: '🪜',
+    tituloAntes: 'O QUE AJUDA',
+    tituloDestaque: 'A SUBIR ALTO',
+    frasePergunta: 'O que ajuda os bombeiros a alcançar lugares bem altos?',
+    fraseAcerto: 'Boa! A escada comprida ajuda os bombeiros a subir bem alto!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? O que ajuda a subir alto?',
+    fraseRevela: 'É a escada! Ela ajuda os bombeiros a subir bem alto!',
+  }),
+]);
+
+// ============================== TREM ===================================
+export const ELEMENTOS_TREM = Object.freeze([
+  Object.freeze({
+    slug: 'TRILHO',
+    emoji: '🛤️',
+    tituloAntes: 'ONDE O TREM',
+    tituloDestaque: 'DESLIZA',
+    frasePergunta: 'Por onde o trem desliza quando sai da estação?',
+    fraseAcerto: 'Isso! O trem desliza certinho sobre os trilhos de ferro!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? Onde o trem anda?',
+    fraseRevela: 'É no trilho! O trem desliza pelos trilhos de ferro!',
+  }),
+  Object.freeze({
+    slug: 'RELÓGIO',
+    emoji: '🕒',
+    tituloAntes: 'O QUE MOSTRA',
+    tituloDestaque: 'A HORA',
+    frasePergunta: 'O que fica na estação mostrando a hora do trem chegar?',
+    fraseAcerto: 'Acertou! O relógio da estação mostra a hora certinha da viagem!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? O que mostra a hora?',
+    fraseRevela: 'É o relógio! Ele mostra a hora do trem chegar!',
+  }),
+  Object.freeze({
+    slug: 'BILHETE',
+    emoji: '🎫',
+    tituloAntes: 'O QUE MOSTRA',
+    tituloDestaque: 'PRA EMBARCAR',
+    frasePergunta: 'O que o passageiro mostra para embarcar no trem?',
+    fraseAcerto: 'Muito bem! O bilhete garante o lugar no vagão do trem!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? O que a gente mostra pra entrar no trem?',
+    fraseRevela: 'É o bilhete! O passageiro mostra o bilhete para embarcar!',
+  }),
+  Object.freeze({
+    slug: 'MALA',
+    emoji: '🧳',
+    tituloAntes: 'ONDE LEVA',
+    tituloDestaque: 'AS ROUPAS',
+    frasePergunta: 'Onde a gente guarda as roupas para viajar de trem?',
+    fraseAcerto: 'Isso mesmo! Na mala a gente guarda roupas e objetos da viagem!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? Onde guardamos as roupas da viagem?',
+    fraseRevela: 'É a mala! Na mala a gente leva as roupas da viagem!',
+  }),
+]);
+
+// ============================== MUSEU ==================================
+export const ELEMENTOS_MUSEU = Object.freeze([
+  Object.freeze({
+    slug: 'DINOSSAURO',
+    emoji: '🦕',
+    tituloAntes: 'QUAL GIGANTE',
+    tituloDestaque: 'ANTIGO TEM AQUI',
+    frasePergunta: 'Qual animal gigante de muito tempo atrás aparece nos fósseis do museu?',
+    fraseAcerto: 'Uau! Os fósseis de dinossauro contam histórias de muito tempo atrás!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? Qual animal gigante aparece nos fósseis?',
+    fraseRevela: 'É o dinossauro! Os fósseis dele ficam guardados no museu!',
+  }),
+  Object.freeze({
+    slug: 'QUADRO',
+    emoji: '🖼️',
+    tituloAntes: 'O QUE FICA',
+    tituloDestaque: 'NA PAREDE',
+    frasePergunta: 'O que o artista pinta para ficar pendurado na parede do museu?',
+    fraseAcerto: 'Isso! Os quadros mostram cores, paisagens e histórias pintadas à mão!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? O que fica pendurado na parede?',
+    fraseRevela: 'É o quadro! Os quadros ficam em exposição nas paredes do museu!',
+  }),
+  Object.freeze({
+    slug: 'ESCULTURA',
+    emoji: '🗿',
+    tituloAntes: 'QUAL OBRA FICA',
+    tituloDestaque: 'NO PEDESTAL',
+    frasePergunta: 'Qual obra de arte moldada em pedra fica em cima do pedestal?',
+    fraseAcerto: 'Muito bem! A escultura pode ser vista de todos os lados no museu!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? Qual obra de arte fica no pedestal?',
+    fraseRevela: 'É a escultura! Ela fica em cima do pedestal no museu!',
+  }),
+  Object.freeze({
+    slug: 'COROA',
+    emoji: '👑',
+    tituloAntes: 'O QUE OS REIS',
+    tituloDestaque: 'USAVAM',
+    frasePergunta: 'Qual objeto antigo e brilhante os reis usavam na cabeça?',
+    fraseAcerto: 'Acertou! A coroa antiga conta histórias de reinos bem distantes!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? O que os reis usavam na cabeça?',
+    fraseRevela: 'É a coroa! Ela fica protegida nas vitrines do museu!',
+  }),
+]);
+
+// ============================ AEROPORTO ================================
+export const ELEMENTOS_AEROPORTO = Object.freeze([
+  Object.freeze({
+    slug: 'AVIÃO',
+    emoji: '✈️',
+    tituloAntes: 'O QUE DECOLA',
+    tituloDestaque: 'PRO CÉU',
+    frasePergunta: 'O que corre pela pista do aeroporto e voa lá no céu?',
+    fraseAcerto: 'Isso! O avião corre pela pista e levanta voo entre as nuvens!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? O que decola da pista pro céu?',
+    fraseRevela: 'É o avião! Ele corre pela pista e voa pelo céu!',
+  }),
+  Object.freeze({
+    slug: 'TORRE',
+    emoji: '🗼',
+    tituloAntes: 'DE ONDE GUIAM',
+    tituloDestaque: 'OS VOOS',
+    frasePergunta: 'Qual prédio bem alto ajuda a guiar os aviões no aeroporto?',
+    fraseAcerto: 'Boa! A torre de controle observa a pista e guia cada avião!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? Qual prédio alto guia os aviões?',
+    fraseRevela: 'É a torre! A torre de controle guia os pousos e decolagens!',
+  }),
+  Object.freeze({
+    slug: 'PASSAPORTE',
+    emoji: '📘',
+    tituloAntes: 'QUAL LIVRINHO',
+    tituloDestaque: 'LEVA NO VOO',
+    frasePergunta: 'Qual livrinho de viagem a gente mostra para voar para outro país?',
+    fraseAcerto: 'Isso mesmo! O passaporte guarda os carimbos de cada viagem!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? Qual livrinho a gente leva pra viajar longe?',
+    fraseRevela: 'É o passaporte! Ele identifica quem viaja para outros países!',
+  }),
+  Object.freeze({
+    slug: 'PILOTO',
+    emoji: '🧑‍✈️',
+    tituloAntes: 'QUEM COMANDA',
+    tituloDestaque: 'O AVIÃO',
+    frasePergunta: 'Quem comanda o avião lá na cabine para a viagem ser segura?',
+    fraseAcerto: 'Muito bem! O piloto comanda o avião do início ao fim do voo!',
+    fraseTenteDeNovo: 'Hmm, vamos pensar de novo? Quem comanda o avião na cabine?',
+    fraseRevela: 'É o piloto! Ele comanda o avião com muita atenção!',
+  }),
+]);
+
+const ULTIMO_FASE2 = { BOMBEIROS: null, TREM: null, MUSEU: null, AEROPORTO: null };
+
+function criarGeradorFase2(idLugar, elementos, habilidade) {
+  return function sortearPerguntaFase2(lugar) {
+    const certo =
+      sortearItem(elementos.filter((e) => e.slug !== ULTIMO_FASE2[idLugar])) ??
+      elementos[0];
+    ULTIMO_FASE2[idLugar] = certo.slug;
+
+    const distratoras = embaralhar(
+      elementos.filter((e) => e.slug !== certo.slug)
+    ).slice(0, 2);
+
+    const opcoes = embaralhar([certo, ...distratoras]).map((e) => ({
+      valor: e.slug,
+      emoji: e.emoji,
+      rotulo: e.slug,
+    }));
+
+    return {
+      lugar,
+      habilidade,
+      resposta: certo.slug,
+      tituloAntes: certo.tituloAntes,
+      tituloDestaque: certo.tituloDestaque,
+      tituloDepois: '?',
+      destaqueNeutro: true,
+      mostra: null,
+      opcoes,
+      dica: 'MOSTRA PRO ÓRBI!',
+      descoberta: { categoria: 'lugares', id: idLugar },
+      frasePergunta: certo.frasePergunta,
+      fraseAcerto: certo.fraseAcerto,
+      fraseTenteDeNovo: certo.fraseTenteDeNovo,
+      fraseRevela: certo.fraseRevela,
+    };
+  };
+}
+
+const sortearPerguntaBombeiros = criarGeradorFase2('BOMBEIROS', ELEMENTOS_BOMBEIROS, 'leituraGlobal');
+const sortearPerguntaTrem = criarGeradorFase2('TREM', ELEMENTOS_TREM, 'leituraGlobal');
+const sortearPerguntaMuseu = criarGeradorFase2('MUSEU', ELEMENTOS_MUSEU, 'cienciasVida');
+const sortearPerguntaAeroporto = criarGeradorFase2('AEROPORTO', ELEMENTOS_AEROPORTO, 'leituraGlobal');
+
 // slug do prédio → gerador de pergunta.
 const GERADORES = {
   ZOO: sortearPerguntaAnimal,
@@ -568,6 +788,10 @@ const GERADORES = {
   ESCOLA: sortearPerguntaEscola,
   SHOPPING: sortearPerguntaShopping,
   'SÍTIO': sortearPerguntaSitio,
+  BOMBEIROS: sortearPerguntaBombeiros,
+  TREM: sortearPerguntaTrem,
+  MUSEU: sortearPerguntaMuseu,
+  AEROPORTO: sortearPerguntaAeroporto,
 };
 
 // Invariante de montabilidade do quiz de bandeiras (mesmo espírito do contrato

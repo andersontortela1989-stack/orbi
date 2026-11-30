@@ -8,7 +8,7 @@
 
 import { criarEsperaDaFala } from '../adventure/espera-fala.js';
 
-export const LUGARES_VISITA_LIVRE = Object.freeze(['SHOPPING', 'SÍTIO']);
+export const LUGARES_VISITA_LIVRE = Object.freeze(['SHOPPING', 'SÍTIO', 'BOMBEIROS', 'TREM', 'MUSEU', 'AEROPORTO']);
 export const FOCOS_VISITA_LIVRE = Object.freeze(['explorando', 'em_missao']);
 
 /** O lugar pode abrir sua chegada viva espontaneamente fora do roteiro? */
