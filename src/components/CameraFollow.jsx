@@ -1,23 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { calcularZoomViewport, aparelhoDeToque } from '../ui/responsive.js';
-import { CAMERA_2_5D } from '../visual/world-style.js';
+import { CAMERA_2_5D, perfilVisual } from '../visual/world-style.js';
+import { avancarFocoCamera, criarEstadoCamera } from '../visual/camera-suave.js';
+import { useGame } from '../store/useGame.js';
 
-// === Enquadramento (zoom da câmera ortográfica da cidade) ===
-// Ortográfica: o "afastar" é o ZOOM (px por unidade de mundo), NÃO a distância.
-// Menor zoom = mais cidade na tela. Forçamos o zoom no useFrame (não só no prop
-// do <Canvas>) de propósito: o R3F só usa aquele prop na MONTAGEM — mexer lá não
-// atualiza a câmera viva e "some" no HMR. Setar camera.zoom no loop garante que o
-// enquadramento sempre vale.
-//
-// RESPONSIVO: largura e altura participam do cálculo. O zoom troca de forma
-// seca somente quando o viewport muda (resize/rotação), sem animação nem efeito
-// de aproximação durante a brincadeira. A matemática pura vive em
-// ui/responsive.js e é coberta por node:test.
-
-// Toque? A detecção mora em ui/responsive.js (a abertura também usa, sem
-// carregar o Three.js no pacote inicial).
 const ehToque = aparelhoDeToque;
 
 /** Zoom inicial do Canvas para o viewport atual. */
@@ -30,22 +18,19 @@ export function zoomDoViewport() {
   });
 }
 
-// OFFSET = posição da câmera relativa ao carro (câmera NÃO gira com o carro —
-// vista tática). Numa ortográfica define só o ÂNGULO (inclinação iso) e qual
-// ponto fica centralizado, não o tamanho na tela. Mais altura vs Z = visão mais
-// "de cima" → placas de telhado mais retas e legíveis.
 const OFFSET = new THREE.Vector3(...CAMERA_2_5D.offset);
-const LERP_SPEED = CAMERA_2_5D.lerp;
 
-// Reutilizados a cada frame (evita alocação no hot path).
-const _targetPos = new THREE.Vector3();
-const _desired = new THREE.Vector3();
+// Reutilizados a cada frame (zero alocação no hot path).
+const _focusPos = new THREE.Vector3();
 
 export function CameraFollow({ targetRef }) {
   const { camera, size } = useThree();
+  const preferencias = useGame((s) => s.preferencias);
+  const tranquilo = perfilVisual(preferencias).tranquilo;
   const tactil = useMemo(() => ehToque(), []);
-  // O R3F atualiza `size` em resize/rotação. O valor muda uma vez por layout e
-  // o useFrame abaixo o aplica imediatamente, sem interpolação.
+  const estadoRef = useRef(null);
+  if (!estadoRef.current) estadoRef.current = criarEstadoCamera();
+
   const zoom = useMemo(
     () =>
       calcularZoomViewport({
@@ -57,8 +42,6 @@ export function CameraFollow({ targetRef }) {
   );
 
   useFrame((_, dt) => {
-    // Garante o zoom de enquadramento mesmo após HMR. Custa nada depois de
-    // assentar: só recalcula a projeção quando o valor realmente muda.
     if (camera.isOrthographicCamera && camera.zoom !== zoom) {
       camera.zoom = zoom;
       camera.updateProjectionMatrix();
@@ -68,13 +51,13 @@ export function CameraFollow({ targetRef }) {
     if (!rb) return;
 
     const t = rb.translation();
-    _targetPos.set(t.x, CAMERA_2_5D.alvoY, t.z);
-    _desired.copy(_targetPos).add(OFFSET);
+    const v = typeof rb.linvel === 'function' ? rb.linvel() : null;
+    const estado = avancarFocoCamera(estadoRef.current, t, v, dt, { tranquilo });
 
-    // Lerp frame-rate independente
-    const alpha = 1 - Math.exp(-LERP_SPEED * dt);
-    camera.position.lerp(_desired, alpha);
-    camera.lookAt(_targetPos);
+    // Posição e lookAt usam o MESMO foco amortecido: ângulo ortográfico 100% estável.
+    _focusPos.set(estado.focoX, CAMERA_2_5D.alvoY, estado.focoZ);
+    camera.position.copy(_focusPos).add(OFFSET);
+    camera.lookAt(_focusPos);
   });
 
   return null;
