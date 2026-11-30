@@ -45,11 +45,16 @@ export const GARAGEM_SIZE = [12, 5, 12];
  * corpo — NUVEM funciona porque a cabine segura, truque do prédio HOSPITAL).
  */
 export const CORES_CARRO = [
-  { id: 'coral', nome: 'CORAL', tinta: TINTAS.coral, preco: 0 }, // de fábrica
-  { id: 'sol',   nome: 'SOL',   tinta: TINTAS.sun,   preco: 10 },
-  { id: 'ceu',   nome: 'CÉU',   tinta: TINTAS.blue,  preco: 15 },
-  { id: 'capim', nome: 'CAPIM', tinta: TINTAS.grass, preco: 20 },
-  { id: 'nuvem', nome: 'NUVEM', tinta: TINTAS.white, preco: 25 },
+  { id: 'coral',   nome: 'CORAL',   tinta: TINTAS.coral,      preco: 0 }, // de fábrica
+  { id: 'sol',     nome: 'SOL',     tinta: TINTAS.sun,        preco: 10 },
+  { id: 'rosa',    nome: 'ROSA',    tinta: TINTAS.magenta,    preco: 10 },
+  { id: 'lilas',   nome: 'LILÁS',   tinta: TINTAS.violetSoft, preco: 10 },
+  { id: 'ceu',     nome: 'CÉU',     tinta: TINTAS.blue,       preco: 15 },
+  { id: 'pessego', nome: 'PÊSSEGO', tinta: TINTAS.coralSoft,  preco: 15 },
+  { id: 'menta',   nome: 'MENTA',   tinta: TINTAS.grassSoft,  preco: 15 },
+  { id: 'capim',   nome: 'CAPIM',   tinta: TINTAS.grass,      preco: 20 },
+  { id: 'violeta', nome: 'VIOLETA', tinta: TINTAS.violet,     preco: 20 },
+  { id: 'nuvem',   nome: 'NUVEM',   tinta: TINTAS.white,      preco: 25 },
 ];
 
 export const COR_POR_ID = Object.fromEntries(

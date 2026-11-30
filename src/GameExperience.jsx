@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useState } from 'react';
+import { useGame } from './store/useGame.js';
 import { Canvas } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
 import { Stats } from '@react-three/drei';
@@ -149,9 +150,7 @@ export default function GameExperience() {
       <Caderninho />
       <SensorySettings variant="game" />
       <TouchControls />
-      <div className="controls-hint">
-        SETAS = DIRIGIR &nbsp;·&nbsp; ESPAÇO = FREIO DE MÃO (DRIFT)
-      </div>
+      <ControlsHint />
       <WelcomeVoice />
       <AdventureController />
       <MissionController />

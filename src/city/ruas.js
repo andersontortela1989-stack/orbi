@@ -24,7 +24,7 @@ export const CAMINHOS = Object.freeze([
   // 9: ramal sul-oeste para o MUSEU [-78, 96] (corredor z = 74 entre Centro e Parque até z = 112)
   [[14, 74], [-30, 74], [-50, 86], [-56, 112], [-78, 112]],
   // 10: ramal sul-leste para o AEROPORTO [86, 100] (descendo em x = 50 entre Centro e Mercado até z = 116)
-  [[50, 34.5], [50, 76], [52, 114], [68, 116], [86, 116]],
+  [[50, 34.5], [50, 72], [52, 98], [60, 112], [74, 116], [86, 116]],
 ]);
 
 export const LARGURA_RUA = 8.5;

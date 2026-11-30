@@ -12,37 +12,47 @@ const TRACO = 0.2;
 function CaminhaoBombeiros({ x, z }) {
   return (
     <group position={[x, 0.02, z]}>
-      {/* Sombra sob o caminhão */}
       <mesh position={[0.3, 0.02, 0.3]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[5.5, 2.7]} />
         <meshBasicMaterial color={SOMBRA_SOLIDA.cor} transparent opacity={SOMBRA_SOLIDA.opacidade} depthWrite={false} />
       </mesh>
-      {/* Carroceria vermelha */}
+      {/* Carroceria + contorno */}
+      <mesh position={[-0.4, 1.05, 0]}>
+        <boxGeometry args={[3.4 + 0.16, 1.5 + 0.16, 2.1 + 0.16]} />
+        <meshBasicMaterial color={PALETA3D.contorno} side={THREE.BackSide} />
+      </mesh>
       <mesh position={[-0.4, 1.05, 0]}>
         <boxGeometry args={[3.4, 1.5, 2.1]} />
         <meshStandardMaterial color={TINTAS.coralDeep} roughness={0.5} />
       </mesh>
-      {/* Cabine */}
+      {/* Cabine + contorno */}
+      <mesh position={[1.85, 1.0, 0]}>
+        <boxGeometry args={[1.35 + 0.16, 1.4 + 0.16, 2.05 + 0.16]} />
+        <meshBasicMaterial color={PALETA3D.contorno} side={THREE.BackSide} />
+      </mesh>
       <mesh position={[1.85, 1.0, 0]}>
         <boxGeometry args={[1.35, 1.4, 2.05]} />
         <meshStandardMaterial color={TINTAS.coral} roughness={0.5} />
       </mesh>
-      {/* Para-brisa */}
       <mesh position={[2.54, 1.15, 0]}>
         <boxGeometry args={[0.08, 0.6, 1.65]} />
         <meshStandardMaterial color="#E6F4FA" roughness={0.35} />
       </mesh>
-      {/* Escada branca no teto */}
+      {/* Faróis */}
+      {[-0.65, 0.65].map((fz) => (
+        <mesh key={fz} position={[2.56, 0.65, fz]}>
+          <boxGeometry args={[0.08, 0.24, 0.34]} />
+          <meshBasicMaterial color={TINTAS.glow} />
+        </mesh>
+      ))}
       <mesh position={[-0.3, 1.95, 0]}>
         <boxGeometry args={[3.6, 0.24, 0.72]} />
         <meshStandardMaterial color={TINTAS.white} roughness={0.55} />
       </mesh>
-      {/* Giroflex */}
       <mesh position={[1.85, 1.82, 0]}>
         <boxGeometry args={[0.35, 0.24, 0.7]} />
         <meshStandardMaterial color={TINTAS.sun} roughness={0.4} />
       </mesh>
-      {/* Rodas */}
       {[-1.4, 1.6].map((rx) =>
         [-1.02, 1.02].map((rz) => (
           <mesh key={`${rx}-${rz}`} position={[rx, 0.42, rz]} rotation={[Math.PI / 2, 0, 0]}>
@@ -61,6 +71,7 @@ export function OpenBombeiros({ floorPos }) {
   const [x, z] = floorPos;
   const [w, h, l] = BOMBEIROS_LAYOUT.size;
   const { torre, caminhao, hidrante } = BOMBEIROS_LAYOUT;
+  const faixas = [-3.3, -2.2, -1.1, 0, 1.1, 2.2, 3.3];
 
   return (
     <group>
@@ -69,19 +80,24 @@ export function OpenBombeiros({ floorPos }) {
       </RigidBody>
 
       <group position={[x, 0, z]}>
-        {/* Sombra sólida */}
         <mesh position={[SOMBRA_SOLIDA.dx, 0.03, SOMBRA_SOLIDA.dz]} rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[w + 0.6, l + 0.6]} />
           <meshBasicMaterial color={SOMBRA_SOLIDA.cor} transparent opacity={SOMBRA_SOLIDA.opacidade} depthWrite={false} />
         </mesh>
 
-        {/* Calçada */}
         <mesh position={[0, 0.08, 0]}>
           <boxGeometry args={[w + CALCADA_EXTRA, 0.16, l + CALCADA_EXTRA]} />
           <meshStandardMaterial color={PALETA3D.calcada} roughness={0.85} />
         </mesh>
 
-        {/* Corpo principal + contorno */}
+        {/* Faixa de saída de emergência (+Z) */}
+        {faixas.map((fx) => (
+          <mesh key={fx} position={[fx, 0.04, l / 2 + 2.4]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[0.55, 2.1]} />
+            <meshBasicMaterial color={TINTAS.sun} />
+          </mesh>
+        ))}
+
         <mesh position={[0, h / 2, 0]}>
           <boxGeometry args={[w + TRACO * 2, h + TRACO * 2, l + TRACO * 2]} />
           <meshBasicMaterial color={PALETA3D.contorno} side={THREE.BackSide} />
@@ -91,7 +107,6 @@ export function OpenBombeiros({ floorPos }) {
           <meshStandardMaterial color={PALETA3D.predios.BOMBEIROS} roughness={0.62} />
         </mesh>
 
-        {/* Faixa creme superior e platibanda */}
         <mesh position={[0, h - 1.1, 0]}>
           <boxGeometry args={[w + 0.12, 1.2, l + 0.12]} />
           <meshStandardMaterial color={TINTAS.paper} roughness={0.65} />
@@ -101,7 +116,6 @@ export function OpenBombeiros({ floorPos }) {
           <meshStandardMaterial color={TINTAS.ink} roughness={0.7} />
         </mesh>
 
-        {/* Dois portões de garagem na frente (+Z) */}
         {[-3.6, 3.6].map((gx) => (
           <group key={gx} position={[gx, 2.2, l / 2 + 0.06]}>
             <mesh>
@@ -119,18 +133,16 @@ export function OpenBombeiros({ floorPos }) {
           </group>
         ))}
 
-        {/* Placa BOMBEIROS */}
         <group position={[0, h - 1.05, l / 2 + 0.16]}>
           <mesh>
-            <boxGeometry args={[8.6, 1.5, 0.16]} />
+            <boxGeometry args={[9.2, 1.6, 0.18]} />
             <meshStandardMaterial color={PALETA3D.placa} roughness={0.5} />
           </mesh>
-          <Text position={[0, 0, 0.11]} fontSize={0.95} color={PALETA3D.letreiro} anchorX="center" anchorY="middle" fontWeight={700}>
+          <Text position={[0, 0, 0.12]} fontSize={1.05} color={PALETA3D.letreiro} anchorX="center" anchorY="middle" fontWeight={700}>
             BOMBEIROS
           </Text>
         </group>
 
-        {/* Torre de vigia */}
         <group position={[torre.x, 0, torre.z]}>
           <mesh position={[0, torre.h / 2, 0]}>
             <boxGeometry args={[torre.w + TRACO * 2, torre.h + TRACO * 2, torre.l + TRACO * 2]} />
@@ -154,7 +166,6 @@ export function OpenBombeiros({ floorPos }) {
           </mesh>
         </group>
 
-        {/* Caminhão e hidrante no pátio externo */}
         <CaminhaoBombeiros x={caminhao.x} z={caminhao.z} />
 
         {visual.detalhes && (
