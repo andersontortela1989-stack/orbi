@@ -1,0 +1,62 @@
+/**
+ * Dinâmica visual e auxiliar de direção do Carro 2.0 (funções puras).
+ * Mantém a física do Rapier estável e previsível (régua TEA) enquanto
+ * entrega resposta visual viva nas curvas, rodas e lanternas.
+ */
+
+export const ESTERCO_MAX = 0.42;      // rad (~24°) nas rodas dianteiras
+export const ROLL_MAX = 0.085;        // inclinação lateral visual nas curvas
+export const PITCH_MAX = 0.055;       // mergulho/empinada leve ao frear/acelerar
+
+/**
+ * Curva progressiva de esterço: mais ágil em baixa velocidade (manobras
+ * no celular) sem perder firmeza em velocidade plena.
+ */
+export function fatorEsterco(vF, vMax) {
+  const vel = Math.abs(vF);
+  if (vel < 0.25 || vMax <= 0) return 0;
+  const norm = Math.min(1, vel / vMax);
+  return Math.min(1, Math.pow(norm, 0.58) * 1.12);
+}
+
+/**
+ * Ângulo alvo (rad) das rodas dianteiras conforme comando de direção.
+ */
+export function anguloRodasDianteiras({ left, right }) {
+  const dir = (left ? 1 : 0) - (right ? 1 : 0);
+  return dir * ESTERCO_MAX;
+}
+
+/**
+ * Inclinação puramente visual da carroceria (roll lateral + pitch longitudinal).
+ * No Modo Tranquilo retorna sempre zero para preservar conforto sensorial.
+ */
+export function suspensaoVisual({ vF, vMax, left, right, up, down, space, tranquilo }) {
+  if (tranquilo) return { roll: 0, pitch: 0 };
+
+  const dir = (left ? 1 : 0) - (right ? 1 : 0);
+  const velFator = vMax > 0 ? Math.min(1, Math.abs(vF) / vMax) : 0;
+  const sgn = Math.sign(vF) || 1;
+
+  // Curva inclina suavemente para fora
+  const roll = -dir * velFator * sgn * ROLL_MAX * (space ? 1.25 : 1);
+
+  // Acelerar levanta levemente a frente; frear/ré mergulha suavemente
+  let pitch = 0;
+  if (up && !down) pitch = -PITCH_MAX * 0.7;
+  else if ((down && vF > 0.5) || (space && velFator > 0.2)) pitch = PITCH_MAX;
+  else if (down) pitch = PITCH_MAX * 0.55;
+
+  return { roll, pitch };
+}
+
+/**
+ * Estado das lanternas traseiras (freio + luz de ré).
+ */
+export function estadoLanternas({ down, space, vF, luzNoiteAtiva }) {
+  const re = Boolean(down && vF <= 0.4);
+  const freio = Boolean((down && vF > 0.4) || space);
+  const emissiveFreio = freio ? 1.55 : luzNoiteAtiva ? 0.75 : 0.12;
+  const emissiveRe = re ? 1.35 : 0.05;
+  return { freio, re, emissiveFreio, emissiveRe };
+}
