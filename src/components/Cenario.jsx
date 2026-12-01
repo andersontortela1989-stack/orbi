@@ -41,26 +41,48 @@ function MaterialSombra() {
   );
 }
 
+function texturaLuzRadial() {
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const grad = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+  grad.addColorStop(0, 'rgba(255, 224, 140, 1)');
+  grad.addColorStop(0.45, 'rgba(255, 217, 120, 0.48)');
+  grad.addColorStop(1, 'rgba(255, 217, 120, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 function texturaPlaca(texto) {
   if (typeof document === 'undefined') return null;
   const canvas = document.createElement('canvas');
   canvas.width = 512;
-  canvas.height = 128;
+  canvas.height = 176;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
   ctx.fillStyle = TINTAS.paper;
-  ctx.fillRect(0, 0, 512, 128);
+  ctx.fillRect(0, 0, 512, 176);
+
+  ctx.fillStyle = TINTAS.sun;
+  ctx.fillRect(10, 10, 492, 22);
 
   ctx.strokeStyle = TINTAS.ink;
-  ctx.lineWidth = 14;
-  ctx.strokeRect(7, 7, 498, 114);
+  ctx.lineWidth = 18;
+  ctx.strokeRect(9, 9, 494, 158);
 
   ctx.fillStyle = TINTAS.ink;
-  ctx.font = '800 36px system-ui, -apple-system, sans-serif';
+  ctx.font = '900 56px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(texto, 256, 66);
+  ctx.fillText(texto, 256, 102);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -75,19 +97,21 @@ function PlacaDirecional({ texto, pos }) {
   return (
     <group position={[pos[0], 0, pos[1]]} rotation={[0, ROTACAO_PLACA_25D, 0]}>
       <mesh position={[0, 1.35, 0]}>
-        <cylinderGeometry args={[0.09, 0.11, 2.7, 8]} />
+        <cylinderGeometry args={[0.11, 0.14, 2.7, 8]} />
         <meshLambertMaterial color={TINTAS.inkSoft} />
       </mesh>
-      <mesh position={[0, 2.55, -0.05]}>
-        <boxGeometry args={[4.4, 1.15, 0.14]} />
-        <meshBasicMaterial color={PALETA3D.contorno} />
-      </mesh>
-      <mesh position={[0, 2.55, 0.04]}>
-        <planeGeometry args={[4.2, 1.02]} />
-        <meshBasicMaterial map={textura} />
-      </mesh>
+      <group position={[0, 2.95, 0]} rotation={[-0.44, 0, 0]}>
+        <mesh position={[0, 0, -0.06]}>
+          <boxGeometry args={[5.5, 1.92, 0.16]} />
+          <meshBasicMaterial color={PALETA3D.contorno} />
+        </mesh>
+        <mesh position={[0, 0, 0.04]}>
+          <planeGeometry args={[5.25, 1.72]} />
+          <meshBasicMaterial map={textura} />
+        </mesh>
+      </group>
       <mesh position={[SOMBRA_SOLIDA.dx * 0.7, 0.03, SOMBRA_SOLIDA.dz * 0.7]} rotation={DEITADO}>
-        <circleGeometry args={[0.45, 12]} />
+        <circleGeometry args={[0.5, 12]} />
         <MaterialSombra />
       </mesh>
     </group>
@@ -98,6 +122,7 @@ export function Cenario() {
   const ceuId = useCeuId();
   const tranquilo = useGame((s) => s.preferencias.modoTranquilo);
   const luzNoite = iluminacaoNoturna(ceuId, { tranquilo });
+  const texLuz = useMemo(texturaLuzRadial, []);
 
   return (
     <>
@@ -138,11 +163,11 @@ export function Cenario() {
 
       {luzNoite.ativa && (
         <Instances limit={POSTES.length}>
-          <circleGeometry args={[4.4, 24]} />
+          <circleGeometry args={[5.6, 24]} />
           <meshBasicMaterial
-            color={TINTAS.glow}
+            map={texLuz}
             transparent
-            opacity={luzNoite.opacidadePoste}
+            opacity={Math.min(1, luzNoite.opacidadePoste * 2.1)}
             depthWrite={false}
           />
           {POSTES.map(([x, z], i) => (
