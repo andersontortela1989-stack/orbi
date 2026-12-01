@@ -1,11 +1,16 @@
 import { CuboidCollider, RigidBody } from '@react-three/rapier';
 import { Text } from '@react-three/drei';
+import { useMemo } from 'react';
 import * as THREE from 'three';
 import { PALETA3D, SOMBRA_SOLIDA, TINTAS } from '../brand/paleta3d.js';
 import { CALCADA_EXTRA } from '../city/geometria.js';
 import { TREM_LAYOUT } from '../city/fase2-open.js';
 import { useGame } from '../store/useGame.js';
 import { perfilVisual } from '../visual/world-style.js';
+import { useCeuId } from '../ceu.js';
+import { iluminacaoNoturna } from '../visual/iluminacao-noturna.js';
+import { obterTexturaLuzRadial } from '../visual/luz-radial.js';
+import { FASE2_LUZES } from '../city/detalhes-lugares.js';
 
 const TRACO = 0.2;
 
@@ -37,7 +42,7 @@ function LinhaFerrea({ w, z, detalhes }) {
   );
 }
 
-function ComposicaoTrem({ x, z }) {
+function ComposicaoTrem({ x, z, luzNoite, texLuz }) {
   return (
     <group position={[x, 0.18, z]}>
       {/* Vagão de passageiros à esquerda (próximo à plataforma) */}
@@ -53,7 +58,7 @@ function ComposicaoTrem({ x, z }) {
         {[-2.4, -0.8, 0.8, 2.4].map((wx) => (
           <mesh key={wx} position={[wx, 1.35, 1.07]}>
             <boxGeometry args={[1.1, 0.72, 0.06]} />
-            <meshStandardMaterial color="#FFF1C2" roughness={0.35} />
+            <meshStandardMaterial color="#FFF1C2" emissive={TINTAS.glow} emissiveIntensity={luzNoite.ativa ? 0.95 : 0.08} roughness={0.35} />
           </mesh>
         ))}
         <mesh position={[0, 2.16, 0]}>
@@ -88,11 +93,17 @@ function ComposicaoTrem({ x, z }) {
           <cylinderGeometry args={[0.42, 0.52, 0.95, 10]} />
           <meshStandardMaterial color={TINTAS.ink} roughness={0.7} />
         </mesh>
-        {/* Farol dianteiro */}
+        {/* Farol dianteiro + poça de luz noturna */}
         <mesh position={[3.65, 1.15, 0]}>
           <boxGeometry args={[0.16, 0.58, 0.58]} />
           <meshBasicMaterial color={TINTAS.glow} />
         </mesh>
+        {luzNoite.ativa && texLuz && (
+          <mesh position={[5.6, -0.12, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[3.4, 20]} />
+            <meshBasicMaterial map={texLuz} transparent opacity={Math.min(0.9, luzNoite.opacidadePoste * 2.0)} depthWrite={false} />
+          </mesh>
+        )}
         {/* Para-choque frontal */}
         <mesh position={[3.72, 0.48, 0]}>
           <boxGeometry args={[0.35, 0.42, 1.9]} />
@@ -106,6 +117,9 @@ function ComposicaoTrem({ x, z }) {
 export function OpenTrem({ floorPos }) {
   const preferencias = useGame((s) => s.preferencias);
   const visual = perfilVisual(preferencias);
+  const ceuId = useCeuId();
+  const luzNoite = iluminacaoNoturna(ceuId, { tranquilo: visual.tranquilo });
+  const texLuz = useMemo(() => obterTexturaLuzRadial('quente'), []);
   const [x, z] = floorPos;
   const [w, h, l] = TREM_LAYOUT.size;
   const faixas = [-2.2, -1.1, 0, 1.1, 2.2];
@@ -173,7 +187,7 @@ export function OpenTrem({ floorPos }) {
         {[-6.5, -3.2, 3.2, 6.5].map((jx) => (
           <mesh key={jx} position={[jx, 3.2, l / 2 + 0.06]}>
             <boxGeometry args={[2.0, 2.3, 0.1]} />
-            <meshStandardMaterial color="#FFF1C2" roughness={0.4} />
+            <meshStandardMaterial color="#FFF1C2" emissive={TINTAS.glow} emissiveIntensity={luzNoite.ativa ? 1.0 : 0.08} roughness={0.4} />
           </mesh>
         ))}
         <mesh position={[0, 2.0, l / 2 + 0.08]}>
@@ -213,7 +227,26 @@ export function OpenTrem({ floorPos }) {
         </group>
 
         <LinhaFerrea w={TREM_LAYOUT.trilhos.w} z={TREM_LAYOUT.trilhos.z} detalhes={visual.detalhes} />
-        <ComposicaoTrem x={TREM_LAYOUT.composicao.x} z={TREM_LAYOUT.composicao.z} />
+        <ComposicaoTrem x={TREM_LAYOUT.composicao.x} z={TREM_LAYOUT.composicao.z} luzNoite={luzNoite} texLuz={texLuz} />
+
+        {FASE2_LUZES.TREM.map(([px, pz], i) => (
+          <group key={'poste-trem-' + i} position={[px, 0, pz]}>
+            <mesh position={[0, 1.4, 0]}>
+              <cylinderGeometry args={[0.09, 0.12, 2.8, 8]} />
+              <meshLambertMaterial color={TINTAS.violetDeep} />
+            </mesh>
+            <mesh position={[0, 3.04, 0]}>
+              <sphereGeometry args={[0.32, 10, 10]} />
+              <meshStandardMaterial color={PALETA3D.luminaria} emissive={PALETA3D.luminaria} emissiveIntensity={luzNoite.emissivePoste} roughness={0.25} />
+            </mesh>
+            {luzNoite.ativa && texLuz && (
+              <mesh position={[0, 0.045, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                <circleGeometry args={[4.8, 22]} />
+                <meshBasicMaterial map={texLuz} transparent opacity={Math.min(1, luzNoite.opacidadePoste * 2.1)} depthWrite={false} />
+              </mesh>
+            )}
+          </group>
+        ))}
       </group>
     </group>
   );

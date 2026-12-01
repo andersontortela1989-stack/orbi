@@ -72,3 +72,25 @@ export const RECOMPENSAS_FASE2_MUNDO = Object.freeze({
     pos: Object.freeze([8.8, 9.4]),
   }),
 });
+
+export const FASE2_LUZES = Object.freeze({
+  BOMBEIROS: Object.freeze([
+    Object.freeze([-8.8, 7.6]),
+    Object.freeze([8.8, 7.6]),
+  ]),
+  TREM: Object.freeze([
+    Object.freeze([-8.2, 7.6]),
+    Object.freeze([8.2, 7.6]),
+  ]),
+  MUSEU: Object.freeze([
+    Object.freeze([-8.4, 9.2]),
+    Object.freeze([4.2, 9.2]),
+  ]),
+  AEROPORTO: Object.freeze({
+    postes: Object.freeze([
+      Object.freeze([-9.2, 8.6]),
+      Object.freeze([4.4, 8.6]),
+    ]),
+    balizadoresPista: Object.freeze([-20, -12, -4, 4, 12, 20]),
+  }),
+});

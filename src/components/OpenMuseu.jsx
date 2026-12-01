@@ -10,7 +10,7 @@ import { perfilVisual } from '../visual/world-style.js';
 import { useCeuId } from '../ceu.js';
 import { iluminacaoNoturna } from '../visual/iluminacao-noturna.js';
 import { obterTexturaLuzRadial } from '../visual/luz-radial.js';
-import { RECOMPENSAS_FASE2_MUNDO } from '../city/detalhes-lugares.js';
+import { FASE2_LUZES, RECOMPENSAS_FASE2_MUNDO } from '../city/detalhes-lugares.js';
 
 const TRACO = 0.2;
 
@@ -186,8 +186,33 @@ export function OpenMuseu({ floorPos }) {
 
         {fossilExposto && <ExposicaoFossilPerdido luzNoite={luzNoite} texLuz={texLuz} />}
 
+        {FASE2_LUZES.MUSEU.map(([px, pz], i) => (
+          <group key={'poste-museu-' + i} position={[px, 0, pz]}>
+            <mesh position={[0, 1.4, 0]}>
+              <cylinderGeometry args={[0.09, 0.12, 2.8, 8]} />
+              <meshLambertMaterial color={TINTAS.violetDeep} />
+            </mesh>
+            <mesh position={[0, 3.04, 0]}>
+              <sphereGeometry args={[0.32, 10, 10]} />
+              <meshStandardMaterial color={PALETA3D.luminaria} emissive={PALETA3D.luminaria} emissiveIntensity={luzNoite.emissivePoste} roughness={0.25} />
+            </mesh>
+            {luzNoite.ativa && texLuz && (
+              <mesh position={[0, 0.045, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                <circleGeometry args={[4.8, 22]} />
+                <meshBasicMaterial map={texLuz} transparent opacity={Math.min(1, luzNoite.opacidadePoste * 2.1)} depthWrite={false} />
+              </mesh>
+            )}
+          </group>
+        ))}
+
         {/* Jardim de esculturas (frente-oeste, 100% visível) */}
         <group position={[esculturaOeste.x, 0.02, esculturaOeste.z]}>
+          {luzNoite.ativa && texLuz && (
+            <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <circleGeometry args={[3.6, 20]} />
+              <meshBasicMaterial map={texLuz} transparent opacity={Math.min(0.85, luzNoite.opacidadePoste * 1.85)} depthWrite={false} />
+            </mesh>
+          )}
           <mesh position={[0, 0.48, 0]}>
             <boxGeometry args={[2.8, 0.96, 2.8]} />
             <meshStandardMaterial color={TINTAS.white} roughness={0.7} />
@@ -204,6 +229,12 @@ export function OpenMuseu({ floorPos }) {
 
         {/* Pátio do dinossauro (leste, mais detalhado) */}
         <group position={[fossilLeste.x, 0.02, fossilLeste.z]}>
+          {luzNoite.ativa && texLuz && (
+            <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <circleGeometry args={[3.8, 20]} />
+              <meshBasicMaterial map={texLuz} transparent opacity={Math.min(0.85, luzNoite.opacidadePoste * 1.85)} depthWrite={false} />
+            </mesh>
+          )}
           <mesh position={[0, 0.48, 0]}>
             <boxGeometry args={[3.2, 0.96, 2.8]} />
             <meshStandardMaterial color={TINTAS.white} roughness={0.7} />
