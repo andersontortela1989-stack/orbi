@@ -17,6 +17,7 @@ import { OpenTrem } from './OpenTrem.jsx';
 import { OpenMuseu } from './OpenMuseu.jsx';
 import { OpenAeroporto } from './OpenAeroporto.jsx';
 import { AderecosLugar } from './AderecosLugar.jsx';
+import { DetalhesLugar } from './DetalhesLugar.jsx';
 import { BAIRROS } from '../city/bairros.js';
 import { ADERECOS } from '../city/identidade.js';
 import { SLUGS_ESQUINA, estiloReal } from '../visual/estilo.js';
@@ -136,6 +137,7 @@ export function City() {
                 {ADERECOS[p.slug] && (
                   <AderecosLugar slug={p.slug} floorPos={p.pos} size={p.size} />
                 )}
+                <DetalhesLugar slug={p.slug} floorPos={p.pos} size={p.size} />
               </Fragment>
             )
           ))}

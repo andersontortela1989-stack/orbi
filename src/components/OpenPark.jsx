@@ -1,14 +1,18 @@
 import { Text } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { PALETA3D, TINTAS } from '../brand/paleta3d.js';
 import { useGame } from '../store/useGame.js';
 import { perfilVisual } from '../visual/world-style.js';
 import { GRAMADO_PARQUE_ESCALA, GRAMADO_PARQUE_RAIO } from '../city/geometria.js';
+import { PARQUE_BALIZADORES } from '../city/detalhes-lugares.js';
+import { useCeuId } from '../ceu.js';
+import { iluminacaoNoturna } from '../visual/iluminacao-noturna.js';
+import { obterTexturaLuzRadial } from '../visual/luz-radial.js';
 
 const DEITADO = [-Math.PI / 2, 0, 0];
 
-function Fonte({ animar, tranquilo }) {
+function Fonte({ animar, tranquilo, luzNoite, texAgua }) {
   const agua = useRef(null);
   useFrame((estado) => {
     if (!animar || !agua.current) return;
@@ -27,7 +31,7 @@ function Fonte({ animar, tranquilo }) {
         <meshStandardMaterial
           color={PALETA3D.agua}
           emissive={PALETA3D.agua}
-          emissiveIntensity={tranquilo ? 0.08 : 0.28}
+          emissiveIntensity={tranquilo ? 0.08 : luzNoite.ativa ? 0.65 : 0.28}
           roughness={0.25}
         />
       </mesh>
@@ -35,12 +39,23 @@ function Fonte({ animar, tranquilo }) {
         <cylinderGeometry args={[0.22, 0.31, 0.92, 14]} />
         <meshStandardMaterial color={TINTAS.white} roughness={0.6} />
       </mesh>
+      {luzNoite.ativa && texAgua && (
+        <mesh position={[0, 0.065, 0]} rotation={DEITADO}>
+          <circleGeometry args={[4.4, 24]} />
+          <meshBasicMaterial
+            map={texAgua}
+            transparent
+            opacity={Math.min(0.9, luzNoite.opacidadePoste * 2.0)}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
       <mesh ref={agua} position={[0, 1.48, 0]}>
         <sphereGeometry args={[0.43, 16, 12]} />
         <meshStandardMaterial
           color={TINTAS.skyHi}
           emissive={PALETA3D.agua}
-          emissiveIntensity={tranquilo ? 0.1 : 0.5}
+          emissiveIntensity={tranquilo ? 0.1 : luzNoite.ativa ? 0.95 : 0.5}
           transparent
           opacity={0.86}
           roughness={0.15}
@@ -140,9 +155,49 @@ function Bancos() {
  * pelos sensores, mas troca o antigo cubo por uma praça-jardim sem colisões
  * invisíveis. Flores, carona e aventura continuam em suas camadas originais.
  */
+
+function BalizadoresParque({ luzNoite, texLuz }) {
+  return (
+    <group>
+      {PARQUE_BALIZADORES.map(([bx, bz], i) => (
+        <group key={i} position={[bx, 0, bz]}>
+          <mesh position={[0, 0.55, 0]}>
+            <cylinderGeometry args={[0.11, 0.14, 1.1, 8]} />
+            <meshStandardMaterial color={TINTAS.violetDeep} roughness={0.7} />
+          </mesh>
+          <mesh position={[0, 1.22, 0]}>
+            <sphereGeometry args={[0.24, 10, 8]} />
+            <meshStandardMaterial
+              color={PALETA3D.luminaria}
+              emissive={PALETA3D.luminaria}
+              emissiveIntensity={luzNoite.emissivePoste}
+              roughness={0.25}
+            />
+          </mesh>
+          {luzNoite.ativa && texLuz && (
+            <mesh position={[0, 0.064, 0]} rotation={DEITADO}>
+              <circleGeometry args={[3.6, 20]} />
+              <meshBasicMaterial
+                map={texLuz}
+                transparent
+                opacity={Math.min(0.95, luzNoite.opacidadePoste * 1.95)}
+                depthWrite={false}
+              />
+            </mesh>
+          )}
+        </group>
+      ))}
+    </group>
+  );
+}
+
 export function OpenPark({ floorPos }) {
   const preferencias = useGame((s) => s.preferencias);
   const visual = perfilVisual(preferencias);
+  const ceuId = useCeuId();
+  const luzNoite = iluminacaoNoturna(ceuId, { tranquilo: visual.tranquilo });
+  const texLuz = useMemo(() => obterTexturaLuzRadial('quente'), []);
+  const texAgua = useMemo(() => obterTexturaLuzRadial('agua'), []);
   const [x, z] = floorPos;
 
   return (
@@ -169,7 +224,8 @@ export function OpenPark({ floorPos }) {
         <meshStandardMaterial color={TINTAS.sunSoft} roughness={0.92} />
       </mesh>
 
-      <Fonte animar={visual.animacoes} tranquilo={visual.tranquilo} />
+      <Fonte animar={visual.animacoes} tranquilo={visual.tranquilo} luzNoite={luzNoite} texAgua={texAgua} />
+      <BalizadoresParque luzNoite={luzNoite} texLuz={texLuz} />
       <PlacaParque />
       {visual.detalhes && (
         <>
