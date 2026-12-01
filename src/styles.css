@@ -1610,8 +1610,8 @@ textarea:focus-visible {
 
 /* Saturno-sticker que já existia — ampliado e estável no canto sup-esquerdo */
 .start-sun-planet {
-  position: absolute; top: 60px; left: 70px;
-  transform: scale(1.35); transform-origin: top left;
+  position: absolute; top: 112px; left: 224px;
+  transform: scale(1.12); transform-origin: top left;
 }
 
 /* planeta grande, estável, lado direito do céu. Gira MUITO devagar (90s):
@@ -2165,8 +2165,9 @@ textarea:focus-visible {
 
   /* Rótulo e ícone recuados pro círculo de 64px: a PALAVRA continua legível
      (ela é letramento, não decoração) e não estoura o botão. */
-  .tc-btn { font-size: 12px; letter-spacing: 0; }
+  .tc-btn { font-size: 12px; letter-spacing: 0; padding: 0 3px; }
   .tc-btn .tc-ico { font-size: 1.6rem; }
+  .tc-go .tc-label { font-size: 10px; letter-spacing: -0.02em; }
 
   .hud {
     padding: var(--space-2) var(--space-3);
@@ -2856,4 +2857,33 @@ html.orbi-modo-tranquilo .sensory-panel {
 
 .orient-btn--sec {
   background: var(--orbi-white, #FFFFFF);
+}
+
+/* ===== Bloco 1: polimento Posto e Tela Inicial ===== */
+.orbi-start {
+  background: linear-gradient(180deg, #C7B5E8 0%, #E7DDF8 62%, #6E5AA0 62%, #6E5AA0 100%);
+}
+.posto-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+.posto-fechar {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display-bold);
+  font-size: 13px;
+  color: var(--orbi-ink);
+  background: var(--orbi-paper);
+  border: 2.5px solid var(--orbi-ink);
+  border-radius: 999px;
+  padding: 6px 12px;
+  min-height: 36px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--orbi-ink);
+}
+.posto-fechar:active {
+  transform: translateY(2px);
+  box-shadow: none;
 }
