@@ -1,7 +1,7 @@
 /**
- * Dinâmica visual e auxiliar de direção do Carro 2.0 (funções puras).
+ * Dinâmica visual e auxiliar de direção do Carro do Órbi (funções puras).
  * Mantém a física do Rapier estável e previsível (régua TEA) enquanto
- * entrega resposta visual viva nas curvas, rodas e lanternas.
+ * entrega resposta visual viva nas curvas, rodas, lanternas e propulsores.
  */
 
 export const ESTERCO_MAX = 0.42;      // rad (~24°) nas rodas dianteiras
@@ -59,4 +59,14 @@ export function estadoLanternas({ down, space, vF, luzNoiteAtiva }) {
   const emissiveFreio = freio ? 1.55 : luzNoiteAtiva ? 0.75 : 0.12;
   const emissiveRe = re ? 1.35 : 0.05;
   return { freio, re, emissiveFreio, emissiveRe };
+}
+
+/**
+ * Brilho suave dos mini-propulsores traseiros ao acelerar.
+ * No Modo Tranquilo fica sempre baixo para evitar estímulo excessivo.
+ */
+export function intensidadePropulsor({ up, vF, tranquilo, luzNoiteAtiva }) {
+  if (tranquilo) return luzNoiteAtiva ? 0.25 : 0.1;
+  if (up && vF > 0.3) return luzNoiteAtiva ? 1.45 : 1.15;
+  return luzNoiteAtiva ? 0.4 : 0.15;
 }

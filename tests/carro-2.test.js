@@ -6,6 +6,7 @@ import {
   anguloRodasDianteiras,
   estadoLanternas,
   fatorEsterco,
+  intensidadePropulsor,
   suspensaoVisual,
 } from '../src/visual/carro-dinamica.js';
 
@@ -47,12 +48,22 @@ test('Carro 2.0: lanternas distinguem freio e ré', () => {
   assert.ok(dandoRe.emissiveRe > 1);
 });
 
-test('Carro 2.0: Car.jsx preserva contorno, rodas vivas, estabilidade e compatibilidade com FuelController', () => {
+test('Carro Herói: mini-propulsores acendem ao acelerar e ficam discretos no Modo Tranquilo', () => {
+  const acelerando = intensidadePropulsor({ up: true, vF: 6, tranquilo: false, luzNoiteAtiva: true });
+  const parado = intensidadePropulsor({ up: false, vF: 0, tranquilo: false, luzNoiteAtiva: true });
+  const calmo = intensidadePropulsor({ up: true, vF: 6, tranquilo: true, luzNoiteAtiva: true });
+  assert.ok(acelerando > 1.2);
+  assert.ok(acelerando > parado);
+  assert.ok(calmo <= 0.3);
+});
+
+test('Carro Herói: Car.jsx preserva contorno, rodas vivas, estabilidade, propulsores e Órbi visível', () => {
   const src = fs.readFileSync('src/components/Car.jsx', 'utf8');
   assert.ok(src.includes('PALETA3D.contorno'));
   assert.ok(src.includes('friction={0.08}'));
   assert.ok(src.includes('rb.setAngvel({ x: 0, y: 0, z: 0 }, true)'));
   assert.ok(src.includes('steerRefs'));
   assert.ok(src.includes('spinRefs'));
+  assert.ok(src.includes('propulsorMatRefs'));
   assert.ok(src.includes('temRegador'));
 });
