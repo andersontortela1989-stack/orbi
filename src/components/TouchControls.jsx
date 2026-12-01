@@ -57,14 +57,11 @@ export function TouchControls() {
   // Mesma decisão do teclado. Posto/garagem continuam dirigíveis porque a
   // saída da zona é o fechamento atual desses painéis; pergunta/caderninho
   // escondem e soltam os controles.
-  const escondido = !TACTIL || !dirigir;
-  // Posto e garagem fecham ao sair da zona, portanto a direção precisa
-  // continuar disponível. Nesses dois painéis mostramos só o essencial:
-  // virar, acelerar e dar ré. Buzina e drift voltam assim que o painel fecha.
   const modoPainel = foco === 'abastecendo' || foco === 'garagem';
-  const botoesVisiveis = modoPainel
-    ? BOTOES.filter((b) => b.code !== 'KeyB' && b.code !== 'Space')
-    : BOTOES;
+  // Posto e garagem têm botão explícito de voltar; esconder os controles
+  // tácteis evita sobreposição nos painéis no celular.
+  const escondido = !TACTIL || !dirigir || modoPainel;
+  const botoesVisiveis = BOTOES;
 
   // Perdeu a direção → solta as teclas seguradas, senão o carro continua
   // andando atrás do painel.

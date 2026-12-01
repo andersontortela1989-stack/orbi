@@ -94,3 +94,9 @@ export const FASE2_LUZES = Object.freeze({
     balizadoresPista: Object.freeze([-20, -12, -4, 4, 12, 20]),
   }),
 });
+
+export const SHOPPING_LUZES = Object.freeze([
+  Object.freeze([-13.2, 8.6]),
+  Object.freeze([13.2, 8.6]),
+  Object.freeze([13.2, -5.2]),
+]);

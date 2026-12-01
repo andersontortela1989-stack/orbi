@@ -207,7 +207,7 @@ export function GaragemPanel() {
             <div className="garagem-neutro">AINDA NÃO DÁ... VAMOS BUSCAR?</div>
           )
         ) : (
-          <div className="garagem-dica">CLIQUE NUMA COR PARA EXPERIMENTAR</div>
+          <div className="garagem-dica">TOQUE NUMA COR PARA EXPERIMENTAR</div>
         )}
       </div>
     </div>

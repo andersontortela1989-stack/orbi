@@ -1,11 +1,16 @@
 import { CuboidCollider, RigidBody } from '@react-three/rapier';
 import { Text } from '@react-three/drei';
+import { useMemo } from 'react';
 import * as THREE from 'three';
 import { PALETA3D, SOMBRA_SOLIDA, TINTAS } from '../brand/paleta3d.js';
 import { CALCADA_EXTRA } from '../city/geometria.js';
 import { SHOPPING_LAYOUT } from '../city/shopping.js';
 import { useGame } from '../store/useGame.js';
 import { perfilVisual } from '../visual/world-style.js';
+import { useCeuId } from '../ceu.js';
+import { iluminacaoNoturna } from '../visual/iluminacao-noturna.js';
+import { obterTexturaLuzRadial } from '../visual/luz-radial.js';
+import { SHOPPING_LUZES } from '../city/detalhes-lugares.js';
 
 const TRACO = 0.2;
 
@@ -534,6 +539,10 @@ export function OpenShopping({ floorPos }) {
   const [w, h, l] = SHOPPING_LAYOUT.size;
   const preferencias = useGame((s) => s.preferencias);
   const visual = perfilVisual(preferencias);
+  const ceuId = useCeuId();
+  const luzNoite = iluminacaoNoturna(ceuId, { tranquilo: visual.tranquilo });
+  const texLuz = useMemo(() => obterTexturaLuzRadial('quente'), []);
+  const brilhoNoite = Math.max(visual.brilhoJanela, luzNoite.ativa ? 0.85 : 0);
   const corParede = PALETA3D.predios.SHOPPING;
 
   return (
@@ -580,11 +589,29 @@ export function OpenShopping({ floorPos }) {
         </mesh>
       </group>
 
-      <Claraboia w={w} l={l} brilho={visual.brilhoJanela} />
-      <FachadasLojas w={w} l={l} brilho={visual.brilhoJanela} />
+      <Claraboia w={w} l={l} brilho={brilhoNoite} />
+      <FachadasLojas w={w} l={l} brilho={brilhoNoite} />
       <AreaKids detalhes={visual.detalhes} />
       <EstacionamentoShopping />
       <PracaExterna detalhes={visual.detalhes} />
+      {SHOPPING_LUZES.map(([px, pz], i) => (
+        <group key={'poste-shop-' + i} position={[px, 0, pz]}>
+          <mesh position={[0, 1.4, 0]}>
+            <cylinderGeometry args={[0.09, 0.12, 2.8, 8]} />
+            <meshLambertMaterial color={TINTAS.violetDeep} />
+          </mesh>
+          <mesh position={[0, 3.04, 0]}>
+            <sphereGeometry args={[0.32, 10, 10]} />
+            <meshStandardMaterial color={PALETA3D.luminaria} emissive={PALETA3D.luminaria} emissiveIntensity={luzNoite.emissivePoste} roughness={0.25} />
+          </mesh>
+          {luzNoite.ativa && texLuz && (
+            <mesh position={[0, 0.045, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <circleGeometry args={[5.0, 22]} />
+              <meshBasicMaterial map={texLuz} transparent opacity={Math.min(1, luzNoite.opacidadePoste * 2.1)} depthWrite={false} />
+            </mesh>
+          )}
+        </group>
+      ))}
     </group>
   );
 }

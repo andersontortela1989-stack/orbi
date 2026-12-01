@@ -35,9 +35,14 @@ export function RefuelPanel() {
   // espera (uma coisa por vez) — senão o listener de ENTER dele contaria
   // litros invisíveis por baixo do álbum. Ao fechar o caderninho parado
   // no posto, o painel abre normal (e congela o N nesse momento).
-  const aberto = useGame(
-    (s) => postoAtivo(s.combustivel, s.postoPerto) && !s.caderninhoAberto
-  );
+  const postoPerto = useGame((s) => s.postoPerto);
+  const [dispensado, setDispensado] = useState(false);
+  useEffect(() => {
+    if (!postoPerto) setDispensado(false);
+  }, [postoPerto]);
+  const aberto =
+    useGame((s) => postoAtivo(s.combustivel, s.postoPerto) && !s.caderninhoAberto) &&
+    !dispensado;
   const encherTanque = useGame((s) => s.encherTanque);
   const registrarHabilidade = useGame((s) => s.registrarHabilidade);
   useRegistrarAtividade('abastecendo', aberto);
@@ -103,8 +108,21 @@ export function RefuelPanel() {
   return (
     <div className="posto-overlay">
       <div className="posto-painel" role="dialog" aria-label="abastecer">
-        <div className="posto-titulo">
-          FALTAM <span className="posto-n">{meta}</span> LITROS
+        <div className="posto-topo">
+          <div className="posto-titulo">
+            FALTAM <span className="posto-n">{meta}</span> LITROS
+          </div>
+          <button
+            type="button"
+            className="posto-fechar"
+            tabIndex={-1}
+            onClick={(e) => {
+              setDispensado(true);
+              e.currentTarget.blur();
+            }}
+          >
+            VOLTAR
+          </button>
         </div>
 
         <div className="posto-pips" aria-hidden="true">
@@ -136,7 +154,7 @@ export function RefuelPanel() {
           ⛽ +1 LITRO
         </button>
 
-        <div className="posto-dica">CLIQUE PARA CONTAR ATÉ {meta}</div>
+        <div className="posto-dica">TOQUE PARA CONTAR ATÉ {meta}</div>
       </div>
     </div>
   );
