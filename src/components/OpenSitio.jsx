@@ -5,6 +5,10 @@ import * as THREE from 'three';
 import { PALETA3D, SOMBRA_SOLIDA, TINTAS } from '../brand/paleta3d.js';
 import { useGame } from '../store/useGame.js';
 import { perfilVisual } from '../visual/world-style.js';
+import { useCeuId } from '../ceu.js';
+import { iluminacaoNoturna } from '../visual/iluminacao-noturna.js';
+import { obterTexturaLuzRadial } from '../visual/luz-radial.js';
+import { SITIO_CELEIRO, SITIO_FENOS, SITIO_LAMPIOES } from '../city/detalhes-lugares.js';
 import {
   CAVALOS_SITIO,
   MARGEM_TRAMOS_RIO,
@@ -273,9 +277,102 @@ function RioSitio({ animar, tranquilo, mostrarPedras }) {
  * Espaço aberto do SÍTIO no quadrante sudoeste (padrão OpenPark):
  * sem colisores invisíveis, com porteira legível, pasto de cavalos e rio.
  */
+
+/** Celeiro rural com janelas quentes acesas no entardecer/noite e fardos de feno. */
+function CeleiroEFeno({ detalhes, luzNoite }) {
+  const [cx, cz] = SITIO_CELEIRO.pos;
+  const [w, h, l] = SITIO_CELEIRO.size;
+  const brilhoJanela = luzNoite.ativa ? 1.05 : 0.12;
+
+  return (
+    <group>
+      <group position={[cx, 0, cz]}>
+        <mesh position={[0, h / 2, 0]}>
+          <boxGeometry args={[w, h, l]} />
+          <meshLambertMaterial color={TINTAS.coral} />
+        </mesh>
+        <mesh position={[0, h + 1.15, 0]} rotation={[0, Math.PI / 4, 0]}>
+          <coneGeometry args={[Math.max(w, l) * 0.78, 2.35, 4]} />
+          <meshLambertMaterial color={PALETA3D.sitio.madeira} />
+        </mesh>
+        {/* Porta do celeiro */}
+        <mesh position={[0, 1.15, l / 2 + 0.06]}>
+          <boxGeometry args={[2.1, 2.3, 0.12]} />
+          <meshLambertMaterial color={PALETA3D.sitio.cerca} />
+        </mesh>
+        {/* Janelas que acendem à noite */}
+        {[-1.85, 1.85].map((jx) => (
+          <mesh key={jx} position={[jx, 2.55, l / 2 + 0.06]}>
+            <boxGeometry args={[0.95, 0.95, 0.12]} />
+            <meshStandardMaterial
+              color={TINTAS.sunSoft}
+              emissive={TINTAS.glow}
+              emissiveIntensity={brilhoJanela}
+            />
+          </mesh>
+        ))}
+        <mesh position={[w / 2 + 0.06, 2.4, 0]}>
+          <boxGeometry args={[0.12, 0.95, 1.25]} />
+          <meshStandardMaterial
+            color={TINTAS.sunSoft}
+            emissive={TINTAS.glow}
+            emissiveIntensity={brilhoJanela}
+          />
+        </mesh>
+      </group>
+
+      {detalhes && SITIO_FENOS.map(([fx, fz], i) => (
+        <mesh key={i} position={[fx, 0.55, fz]} rotation={[0, i * 0.6, Math.PI / 2]}>
+          <cylinderGeometry args={[0.55, 0.55, 1.15, 12]} />
+          <meshLambertMaterial color={TINTAS.sun} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Lampiões de madeira com poça de luz radial quente no entardecer e na noite. */
+function LampioesSitio({ luzNoite, texLuz }) {
+  return (
+    <group>
+      {SITIO_LAMPIOES.map(([lx, lz], i) => (
+        <group key={i} position={[lx, 0, lz]}>
+          <mesh position={[0, 1.35, 0]}>
+            <cylinderGeometry args={[0.1, 0.13, 2.7, 8]} />
+            <meshLambertMaterial color={PALETA3D.sitio.madeira} />
+          </mesh>
+          <mesh position={[0, 2.85, 0]}>
+            <sphereGeometry args={[0.34, 10, 10]} />
+            <meshStandardMaterial
+              color={PALETA3D.luminaria}
+              emissive={PALETA3D.luminaria}
+              emissiveIntensity={luzNoite.emissivePoste}
+              roughness={0.25}
+            />
+          </mesh>
+          {luzNoite.ativa && texLuz && (
+            <mesh position={[0, 0.04, 0]} rotation={DEITADO}>
+              <circleGeometry args={[5.2, 22]} />
+              <meshBasicMaterial
+                map={texLuz}
+                transparent
+                opacity={Math.min(1, luzNoite.opacidadePoste * 2.1)}
+                depthWrite={false}
+              />
+            </mesh>
+          )}
+        </group>
+      ))}
+    </group>
+  );
+}
+
 export function OpenSitio({ floorPos }) {
   const preferencias = useGame((s) => s.preferencias);
   const visual = perfilVisual(preferencias);
+  const ceuId = useCeuId();
+  const luzNoite = iluminacaoNoturna(ceuId, { tranquilo: visual.tranquilo });
+  const texLuz = useMemo(() => obterTexturaLuzRadial('quente'), []);
   const [x, z] = floorPos;
 
   return (
@@ -294,6 +391,8 @@ export function OpenSitio({ floorPos }) {
       </group>
 
       <PorteiraSitio />
+      <CeleiroEFeno detalhes={visual.detalhes} luzNoite={luzNoite} />
+      <LampioesSitio luzNoite={luzNoite} texLuz={texLuz} />
       <CercadoPasto />
       <RioSitio
         animar={visual.animacoes}
