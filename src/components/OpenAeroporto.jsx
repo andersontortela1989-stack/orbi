@@ -1,11 +1,16 @@
 import { CuboidCollider, RigidBody } from '@react-three/rapier';
 import { Text } from '@react-three/drei';
+import { useMemo } from 'react';
 import * as THREE from 'three';
 import { PALETA3D, SOMBRA_SOLIDA, TINTAS } from '../brand/paleta3d.js';
 import { CALCADA_EXTRA } from '../city/geometria.js';
 import { AEROPORTO_LAYOUT } from '../city/fase2-open.js';
 import { useGame } from '../store/useGame.js';
 import { perfilVisual } from '../visual/world-style.js';
+import { useCeuId } from '../ceu.js';
+import { iluminacaoNoturna } from '../visual/iluminacao-noturna.js';
+import { obterTexturaLuzRadial } from '../visual/luz-radial.js';
+import { RECOMPENSAS_FASE2_MUNDO } from '../city/detalhes-lugares.js';
 
 const TRACO = 0.2;
 
@@ -63,9 +68,85 @@ function AviaoPatio({ x, z }) {
   );
 }
 
+
+function CarrinhoMalaEntregue({ luzNoite, texLuz }) {
+  const [mx, mz] = RECOMPENSAS_FASE2_MUNDO.AEROPORTO.pos;
+  return (
+    <group position={[mx, 0.02, mz]} rotation={[0, -0.35, 0]}>
+      <mesh position={[SOMBRA_SOLIDA.dx * 0.6, 0.02, SOMBRA_SOLIDA.dz * 0.6]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[1.65, 16]} />
+        <meshBasicMaterial color={SOMBRA_SOLIDA.cor} transparent opacity={SOMBRA_SOLIDA.opacidade} depthWrite={false} />
+      </mesh>
+      {/* Base do carrinho de bagagem + rodinhas */}
+      <mesh position={[0, 0.34, 0]}>
+        <boxGeometry args={[2.2, 0.16, 1.35]} />
+        <meshStandardMaterial color={TINTAS.inkSoft} roughness={0.6} />
+      </mesh>
+      {[-0.8, 0.8].flatMap((rx) => [-0.48, 0.48].map((rz) => (
+        <mesh key={rx + ':' + rz} position={[rx, 0.16, rz]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.16, 0.16, 0.12, 10]} />
+          <meshBasicMaterial color={PALETA3D.contorno} />
+        </mesh>
+      )))}
+      {/* Alça metálica do carrinho */}
+      <mesh position={[-1.02, 0.95, 0]}>
+        <boxGeometry args={[0.1, 1.2, 1.1]} />
+        <meshStandardMaterial color={TINTAS.sun} roughness={0.45} />
+      </mesh>
+      {/* Mala azul da viagem + contorno + etiqueta dourada */}
+      <group position={[0.12, 1.02, 0]}>
+        <mesh>
+          <boxGeometry args={[1.56, 1.18, 0.92]} />
+          <meshBasicMaterial color={PALETA3D.contorno} side={THREE.BackSide} />
+        </mesh>
+        <mesh>
+          <boxGeometry args={[1.4, 1.02, 0.78]} />
+          <meshStandardMaterial color={TINTAS.blue} roughness={0.45} />
+        </mesh>
+        {/* Faixas e alça da mala */}
+        {[-0.36, 0.36].map((fx) => (
+          <mesh key={fx} position={[fx, 0, 0]}>
+            <boxGeometry args={[0.14, 1.05, 0.82]} />
+            <meshStandardMaterial color={TINTAS.sun} roughness={0.45} />
+          </mesh>
+        ))}
+        <mesh position={[0, 0.62, 0]}>
+          <boxGeometry args={[0.52, 0.22, 0.16]} />
+          <meshStandardMaterial color={TINTAS.ink} roughness={0.5} />
+        </mesh>
+        {/* Etiqueta bilhete dourado */}
+        <mesh position={[0.58, 0.22, 0.42]} rotation={[0, 0, -0.2]}>
+          <boxGeometry args={[0.32, 0.42, 0.06]} />
+          <meshStandardMaterial
+            color={TINTAS.sun}
+            emissive={TINTAS.glow}
+            emissiveIntensity={luzNoite.ativa ? 0.65 : 0.15}
+          />
+        </mesh>
+      </group>
+      {/* Ponto de luz radial suave à noite */}
+      {luzNoite.ativa && texLuz && (
+        <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[3.6, 20]} />
+          <meshBasicMaterial
+            map={texLuz}
+            transparent
+            opacity={Math.min(0.9, luzNoite.opacidadePoste * 2.0)}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
+    </group>
+  );
+}
+
 export function OpenAeroporto({ floorPos }) {
   const preferencias = useGame((s) => s.preferencias);
+  const malaEntregue = useGame((s) => !!s.worldFlags?.[RECOMPENSAS_FASE2_MUNDO.AEROPORTO.flag]);
+  const ceuId = useCeuId();
+  const texLuz = useMemo(() => obterTexturaLuzRadial('quente'), []);
   const visual = perfilVisual(preferencias);
+  const luzNoite = iluminacaoNoturna(ceuId, { tranquilo: visual.tranquilo });
   const [x, z] = floorPos;
   const [w, h, l] = AEROPORTO_LAYOUT.size;
   const { torre, pista, aviao, biruta } = AEROPORTO_LAYOUT;
@@ -209,6 +290,7 @@ export function OpenAeroporto({ floorPos }) {
         </group>
 
         <AviaoPatio x={aviao.x} z={aviao.z} />
+        {malaEntregue && <CarrinhoMalaEntregue luzNoite={luzNoite} texLuz={texLuz} />}
 
         {visual.detalhes && (
           <group position={[biruta.x, 0.02, biruta.z]}>

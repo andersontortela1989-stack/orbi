@@ -1,17 +1,87 @@
 import { CuboidCollider, RigidBody } from '@react-three/rapier';
 import { Text } from '@react-three/drei';
+import { useMemo } from 'react';
 import * as THREE from 'three';
 import { PALETA3D, SOMBRA_SOLIDA, TINTAS } from '../brand/paleta3d.js';
 import { CALCADA_EXTRA } from '../city/geometria.js';
 import { MUSEU_LAYOUT } from '../city/fase2-open.js';
 import { useGame } from '../store/useGame.js';
 import { perfilVisual } from '../visual/world-style.js';
+import { useCeuId } from '../ceu.js';
+import { iluminacaoNoturna } from '../visual/iluminacao-noturna.js';
+import { obterTexturaLuzRadial } from '../visual/luz-radial.js';
+import { RECOMPENSAS_FASE2_MUNDO } from '../city/detalhes-lugares.js';
 
 const TRACO = 0.2;
 
+
+function ExposicaoFossilPerdido({ luzNoite, texLuz }) {
+  const [fx, fz] = RECOMPENSAS_FASE2_MUNDO.MUSEU.pos;
+  return (
+    <group position={[fx, 0.02, fz]}>
+      <mesh position={[SOMBRA_SOLIDA.dx * 0.7, 0.02, SOMBRA_SOLIDA.dz * 0.7]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[1.9, 18]} />
+        <meshBasicMaterial color={SOMBRA_SOLIDA.cor} transparent opacity={SOMBRA_SOLIDA.opacidade} depthWrite={false} />
+      </mesh>
+      {/* Pedestal de exposição */}
+      <mesh position={[0, 0.48, 0]}>
+        <boxGeometry args={[2.6, 0.96, 2.2]} />
+        <meshStandardMaterial color={TINTAS.white} roughness={0.68} />
+      </mesh>
+      <mesh position={[0, 0.98, 0]}>
+        <boxGeometry args={[2.8, 0.14, 2.4]} />
+        <meshStandardMaterial color={TINTAS.violetSoft} roughness={0.6} />
+      </mesh>
+      {/* Placa dourada frontal */}
+      <mesh position={[0, 0.52, 1.14]}>
+        <boxGeometry args={[1.15, 0.36, 0.08]} />
+        <meshStandardMaterial color={TINTAS.sun} roughness={0.4} />
+      </mesh>
+      {/* Pedra fóssil inclinada para a câmera com pegada em relevo */}
+      <group position={[0, 1.72, 0]} rotation={[-0.25, 0, 0]}>
+        <mesh>
+          <boxGeometry args={[1.82, 1.38, 0.56]} />
+          <meshBasicMaterial color={PALETA3D.contorno} side={THREE.BackSide} />
+        </mesh>
+        <mesh>
+          <boxGeometry args={[1.64, 1.2, 0.44]} />
+          <meshStandardMaterial color={TINTAS.sunSoft} roughness={0.78} />
+        </mesh>
+        {/* Pegada de dinossauro (almofada + 3 dedos) */}
+        <mesh position={[0, -0.14, 0.25]}>
+          <cylinderGeometry args={[0.26, 0.3, 0.08, 12]} />
+          <meshStandardMaterial color={PALETA3D.sitio.madeira} roughness={0.7} />
+        </mesh>
+        {[-0.3, 0, 0.3].map((dx, i) => (
+          <mesh key={dx} position={[dx, i === 1 ? 0.28 : 0.2, 0.25]} rotation={[Math.PI / 2, 0, (i - 1) * -0.25]}>
+            <cylinderGeometry args={[0.09, 0.12, 0.1, 10]} />
+            <meshStandardMaterial color={PALETA3D.sitio.madeira} roughness={0.7} />
+          </mesh>
+        ))}
+      </group>
+      {/* Holofote suave no chão à noite */}
+      {luzNoite.ativa && texLuz && (
+        <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[3.8, 22]} />
+          <meshBasicMaterial
+            map={texLuz}
+            transparent
+            opacity={Math.min(0.9, luzNoite.opacidadePoste * 2.0)}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
+    </group>
+  );
+}
+
 export function OpenMuseu({ floorPos }) {
   const preferencias = useGame((s) => s.preferencias);
+  const fossilExposto = useGame((s) => !!s.worldFlags?.[RECOMPENSAS_FASE2_MUNDO.MUSEU.flag]);
+  const ceuId = useCeuId();
+  const texLuz = useMemo(() => obterTexturaLuzRadial('quente'), []);
   const visual = perfilVisual(preferencias);
+  const luzNoite = iluminacaoNoturna(ceuId, { tranquilo: visual.tranquilo });
   const [x, z] = floorPos;
   const [w, h, l] = MUSEU_LAYOUT.size;
   const { cupula, esculturaOeste, fossilLeste } = MUSEU_LAYOUT;
@@ -113,6 +183,8 @@ export function OpenMuseu({ floorPos }) {
             MUSEU
           </Text>
         </group>
+
+        {fossilExposto && <ExposicaoFossilPerdido luzNoite={luzNoite} texLuz={texLuz} />}
 
         {/* Jardim de esculturas (frente-oeste, 100% visível) */}
         <group position={[esculturaOeste.x, 0.02, esculturaOeste.z]}>

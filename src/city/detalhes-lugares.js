@@ -61,3 +61,14 @@ export const VET_DETALHES = Object.freeze({
 });
 
 export const SLUGS_DETALHES_LUGAR = Object.freeze(['MERCADO', 'PADARIA', 'VET']);
+
+export const RECOMPENSAS_FASE2_MUNDO = Object.freeze({
+  MUSEU: Object.freeze({
+    flag: 'fossil_museu_exposto',
+    pos: Object.freeze([9.5, 9.6]),
+  }),
+  AEROPORTO: Object.freeze({
+    flag: 'mala_viagem_entregue',
+    pos: Object.freeze([8.8, 9.4]),
+  }),
+});
