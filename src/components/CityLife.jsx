@@ -2,6 +2,9 @@ import { useMemo, useRef } from 'react';
 import { Instance, Instances } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { PALETA3D, TINTAS } from '../brand/paleta3d.js';
+import { useCeuId } from '../ceu.js';
+import { useGame } from '../store/useGame.js';
+import { iluminacaoNoturna } from '../visual/iluminacao-noturna.js';
 
 const LUZES = [
   [-9, 4], [9, 5], [-10, 28], [12, 28], [-8, 62], [10, 62],
@@ -30,6 +33,10 @@ const PASSAROS = [
 const DEITADO = [-Math.PI / 2, 0, 0];
 
 function PostesMagicos() {
+  const ceuId = useCeuId();
+  const tranquilo = useGame((s) => s.preferencias.modoTranquilo);
+  const luzNoite = iluminacaoNoturna(ceuId, { tranquilo });
+
   return (
     <>
       <Instances limit={LUZES.length}>
@@ -44,13 +51,27 @@ function PostesMagicos() {
         <meshStandardMaterial
           color={PALETA3D.luminaria}
           emissive={PALETA3D.luminaria}
-          emissiveIntensity={1.25}
+          emissiveIntensity={luzNoite.emissivePoste}
           roughness={0.25}
         />
         {LUZES.map(([x, z], i) => (
           <Instance key={i} position={[x, 3.35, z]} />
         ))}
       </Instances>
+      {luzNoite.ativa && (
+        <Instances limit={LUZES.length}>
+          <circleGeometry args={[4.2, 24]} />
+          <meshBasicMaterial
+            color={TINTAS.glow}
+            transparent
+            opacity={luzNoite.opacidadePoste}
+            depthWrite={false}
+          />
+          {LUZES.map(([x, z], i) => (
+            <Instance key={i} position={[x, 0.036, z]} rotation={DEITADO} />
+          ))}
+        </Instances>
+      )}
     </>
   );
 }
