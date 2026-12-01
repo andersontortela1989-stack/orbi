@@ -1,12 +1,14 @@
 /**
  * Dinâmica visual e auxiliar de direção do Carro do Órbi (funções puras).
  * Mantém a física do Rapier estável e previsível (régua TEA) enquanto
- * entrega resposta visual viva nas curvas, rodas, lanternas e propulsores.
+ * entrega resposta visual viva nas curvas, rodas, lanternas, propulsores e Órbi.
  */
 
 export const ESTERCO_MAX = 0.42;      // rad (~24°) nas rodas dianteiras
 export const ROLL_MAX = 0.085;        // inclinação lateral visual nas curvas
 export const PITCH_MAX = 0.055;       // mergulho/empinada leve ao frear/acelerar
+export const CABECA_CURVA_MAX = 0.36; // rad (~20°) que o Órbi vira o olhar na curva
+export const ANTENA_BALANCO_MAX = 0.24;
 
 /**
  * Curva progressiva de esterço: mais ágil em baixa velocidade (manobras
@@ -69,4 +71,33 @@ export function intensidadePropulsor({ up, vF, tranquilo, luzNoiteAtiva }) {
   if (tranquilo) return luzNoiteAtiva ? 0.25 : 0.1;
   if (up && vF > 0.3) return luzNoiteAtiva ? 1.45 : 1.15;
   return luzNoiteAtiva ? 0.4 : 0.15;
+}
+
+/**
+ * Animação sutil do Órbi no volante: vira a cabeça para a curva e balança
+ * levemente a anteninha ao acelerar. Desligada no Modo Tranquilo.
+ */
+export function animacaoOrbiNoVolante({ left, right, up, vF, vMax, tempo, tranquilo }) {
+  if (tranquilo) return { cabecaYaw: 0, antenaPitch: 0 };
+
+  const dir = (left ? 1 : 0) - (right ? 1 : 0);
+  const velFator = vMax > 0 ? Math.min(1, Math.abs(vF) / vMax) : 0;
+  const cabecaYaw = dir * CABECA_CURVA_MAX * Math.max(0.35, velFator);
+
+  const onda = Math.sin((tempo || 0) * 14) * 0.25;
+  const acelerando = up && vF > 0.4 ? 1 : 0;
+  const antenaPitch = acelerando * (ANTENA_BALANCO_MAX * 0.65 + onda * 0.25);
+
+  return { cabecaYaw, antenaPitch };
+}
+
+/**
+ * Decide se pequenas nuvenzinhas discretas de curva/drift aparecem atrás das rodas.
+ * Sempre desligadas no Modo Tranquilo.
+ */
+export function mostrarPoeiraCurva({ left, right, space, vF, tranquilo }) {
+  if (tranquilo) return false;
+  const virando = Boolean(left || right);
+  const vel = Math.abs(vF);
+  return vel > 3.5 && (space || (virando && vel > 7.5));
 }

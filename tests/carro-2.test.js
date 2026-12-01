@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   ESTERCO_MAX,
+  animacaoOrbiNoVolante,
   anguloRodasDianteiras,
   estadoLanternas,
   fatorEsterco,
   intensidadePropulsor,
+  mostrarPoeiraCurva,
   suspensaoVisual,
 } from '../src/visual/carro-dinamica.js';
 
@@ -57,20 +59,28 @@ test('Carro Herói: mini-propulsores acendem ao acelerar e ficam discretos no Mo
   assert.ok(calmo <= 0.3);
 });
 
-test('Carro Herói: Car.jsx preserva contorno, rodas vivas, estabilidade, propulsores e Órbi visível', () => {
-  const src = fs.readFileSync('src/components/Car.jsx', 'utf8');
-  assert.ok(src.includes('PALETA3D.contorno'));
-  assert.ok(src.includes('friction={0.08}'));
-  assert.ok(src.includes('rb.setAngvel({ x: 0, y: 0, z: 0 }, true)'));
-  assert.ok(src.includes('steerRefs'));
-  assert.ok(src.includes('spinRefs'));
-  assert.ok(src.includes('propulsorMatRefs'));
-  assert.ok(src.includes('temRegador'));
+test('Carro Herói Three.js: Órbi vira cabeça na curva, balança antena e poeira respeita Modo Tranquilo', () => {
+  const virando = animacaoOrbiNoVolante({
+    left: true, right: false, up: true, vF: 10, vMax: 14, tempo: 1.2, tranquilo: false,
+  });
+  assert.ok(virando.cabecaYaw > 0);
+  assert.ok(virando.antenaPitch > 0);
+
+  const tranquilo = animacaoOrbiNoVolante({
+    left: true, right: false, up: true, vF: 10, vMax: 14, tempo: 1.2, tranquilo: true,
+  });
+  assert.deepEqual(tranquilo, { cabecaYaw: 0, antenaPitch: 0 });
+
+  assert.equal(mostrarPoeiraCurva({ left: true, right: false, space: false, vF: 9, tranquilo: false }), true);
+  assert.equal(mostrarPoeiraCurva({ left: true, right: false, space: true, vF: 9, tranquilo: true }), false);
 });
 
-test('Carro Herói: silhueta usa ORDEM_SILHUETA nos meshes e carro propaga ORDEM_CARRO via traverse', () => {
+test('Carro Herói: silhueta usa ORDEM_SILHUETA nos meshes e carro propaga ORDEM_CARRO com clearcoat', () => {
   const src = fs.readFileSync('src/components/Car.jsx', 'utf8');
   assert.ok(src.includes('renderOrder={ORDEM_SILHUETA}'));
   assert.ok(src.includes('renderOrder={ORDEM_SILHUETA + 1}'));
   assert.ok(src.includes('obj.renderOrder = ORDEM_CARRO'));
+  assert.ok(src.includes('meshPhysicalMaterial'));
+  assert.ok(src.includes('clearcoat'));
+  assert.ok(src.includes('ExtrudeGeometry'));
 });

@@ -12,10 +12,12 @@ import { coordenadorAtividade } from '../activity/index.js';
 import { pontoDeMedicao } from '../perf/medidor.js';
 import { geometriaDe } from '../visual/geometria-mesclada.js';
 import {
+  animacaoOrbiNoVolante,
   anguloRodasDianteiras,
   estadoLanternas,
   fatorEsterco,
   intensidadePropulsor,
+  mostrarPoeiraCurva,
   suspensaoVisual,
 } from '../visual/carro-dinamica.js';
 import {
@@ -47,9 +49,8 @@ const FREIO_MAO_GRIP  = 0.6;   // grip reduzido com ESPAÇO (handbrake = derrapa
 const CAR_W = 1.85;
 const CAR_H = 0.78;
 const CAR_L = 3.55;
-const WHEEL_R = 0.40;
-const WHEEL_T = 0.36;
-const TRACO = 0.075;
+const WHEEL_R = 0.41;
+const WHEEL_T = 0.37;
 
 // Objetos reutilizados (evita alocação no useFrame)
 const _q = new THREE.Quaternion();
@@ -62,8 +63,44 @@ const POS_RODAS = [
   { pos: [-CAR_W / 2 - WHEEL_T * 0.34, -CAR_H / 2 + WHEEL_R * 0.5, -CAR_L * 0.31], dianteira: false, lado: -1 },
 ];
 
+/**
+ * Cria geometria retangular arredondada/chanfrada no plano XY e extrudada em Z,
+ * centralizada na origem para dar visual de brinquedo premium com luz suave.
+ */
+function criarChassiArredondado(largura, altura, comprimento, raio = 0.24, chanfro = 0.06) {
+  const w = Math.max(0.2, largura - chanfro * 2);
+  const h = Math.max(0.2, altura - chanfro * 2);
+  const r = Math.min(raio, w * 0.45, h * 0.45);
+  const x0 = -w / 2;
+  const y0 = -h / 2;
+
+  const shape = new THREE.Shape();
+  shape.moveTo(x0 + r, y0);
+  shape.lineTo(x0 + w - r, y0);
+  shape.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + r);
+  shape.lineTo(x0 + w, y0 + h - r);
+  shape.quadraticCurveTo(x0 + w, y0 + h, x0 + w - r, y0 + h);
+  shape.lineTo(x0 + r, y0 + h);
+  shape.quadraticCurveTo(x0, y0 + h, x0, y0 + h - r);
+  shape.lineTo(x0, y0 + r);
+  shape.quadraticCurveTo(x0, y0, x0 + r, y0);
+
+  const depth = Math.max(0.2, comprimento - chanfro * 2);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelSegments: 3,
+    steps: 1,
+    bevelSize: chanfro,
+    bevelThickness: chanfro,
+  });
+  geo.center();
+  return geo;
+}
+
 export function Car({ rigidBodyRef }) {
   const heading = useRef(RUMO_INICIAL); // ângulo Y em radianos
+  const tempoRelogio = useRef(0);
   const input = useKeyboard();
   const localRef = useRef(null);
   const ref = rigidBodyRef ?? localRef;
@@ -71,6 +108,9 @@ export function Car({ rigidBodyRef }) {
   // Refs visuais (animados no useFrame sem re-render React)
   const carroGroupRef = useRef(null);
   const bodyRef = useRef(null);
+  const cabecaOrbiRef = useRef(null);
+  const antenaRef = useRef(null);
+  const poeiraRefs = useRef([null, null]);
   const steerRefs = useRef([null, null]);
   const spinRefs = useRef([null, null, null, null]);
   const freioMatRefs = useRef([null, null]);
@@ -80,6 +120,8 @@ export function Car({ rigidBodyRef }) {
   const spinAtual = useRef(0);
   const rollAtual = useRef(0);
   const pitchAtual = useRef(0);
+  const cabecaYawAtual = useRef(0);
+  const antenaPitchAtual = useRef(0);
 
   // Cor do chassi via store (frente "Garagem") — edição VISUAL apenas.
   const corCorpo = useGame((s) => tintaDoCarro(s.corPreview ?? s.corCarro));
@@ -87,6 +129,20 @@ export function Car({ rigidBodyRef }) {
   const ceuId = useCeuId();
   const tranquilo = useGame((s) => s.preferencias.modoTranquilo);
   const luzNoite = iluminacaoNoturna(ceuId, { tranquilo });
+
+  // Geometria chanfrada do chassi + material de brinquedo com verniz (clearcoat)
+  const geoChassi = useMemo(
+    () => criarChassiArredondado(CAR_W, CAR_H, CAR_L, 0.28, 0.065),
+    []
+  );
+  const geoCapo = useMemo(
+    () => criarChassiArredondado(CAR_W * 0.86, 0.18, CAR_L * 0.36, 0.14, 0.03),
+    []
+  );
+  useEffect(() => () => {
+    geoChassi.dispose();
+    geoCapo.dispose();
+  }, [geoChassi, geoCapo]);
 
   // S1 — silhueta atrás de obstáculos (visual/silhueta.js)
   const geoSilhueta = useMemo(() => {
@@ -127,6 +183,7 @@ export function Car({ rigidBodyRef }) {
     }
 
     const dt = Math.min(deltaRaw, 1 / 30);
+    tempoRelogio.current += dt;
     const v = rb.linvel();
     const h = heading.current;
 
@@ -179,7 +236,7 @@ export function Car({ rigidBodyRef }) {
     _q.setFromAxisAngle(_yAxis, heading.current);
     rb.setRotation(_q, true);
 
-    // --- Animações puramente visuais (rodas, suspensão, lanternas e propulsores) ---
+    // --- Animações puramente visuais (rodas, suspensão, Órbi, luzes e poeira) ---
     const lerp = Math.min(1, dt * 10);
 
     // 1. Esterço suave das rodas dianteiras
@@ -217,7 +274,26 @@ export function Car({ rigidBodyRef }) {
       bodyRef.current.rotation.x = pitchAtual.current;
     }
 
-    // 4. Lanternas traseiras de freio e ré + mini-propulsores
+    // 4. Órbi no volante: vira o olhar na curva + balanço suave da antena
+    const orbiAnim = animacaoOrbiNoVolante({
+      left: input.current.left,
+      right: input.current.right,
+      up: input.current.up,
+      vF,
+      vMax: V_MAX,
+      tempo: tempoRelogio.current,
+      tranquilo,
+    });
+    cabecaYawAtual.current += (orbiAnim.cabecaYaw - cabecaYawAtual.current) * lerp;
+    antenaPitchAtual.current += (orbiAnim.antenaPitch - antenaPitchAtual.current) * lerp;
+    if (cabecaOrbiRef.current) {
+      cabecaOrbiRef.current.rotation.y = cabecaYawAtual.current;
+    }
+    if (antenaRef.current) {
+      antenaRef.current.rotation.x = antenaPitchAtual.current;
+    }
+
+    // 5. Lanternas traseiras de freio e ré + mini-propulsores
     const lant = estadoLanternas({
       down: input.current.down,
       space: input.current.space,
@@ -239,6 +315,24 @@ export function Car({ rigidBodyRef }) {
       }
       if (propulsorMatRefs.current[i]) {
         propulsorMatRefs.current[i].emissiveIntensity = brilhoProp;
+      }
+    }
+
+    // 6. Nuvenzinhas discretas em curvas fechadas/drift (nunca no Modo Tranquilo)
+    const poeiraAtiva = mostrarPoeiraCurva({
+      left: input.current.left,
+      right: input.current.right,
+      space: input.current.space,
+      vF,
+      tranquilo,
+    });
+    for (let i = 0; i < 2; i++) {
+      const p = poeiraRefs.current[i];
+      if (!p) continue;
+      p.visible = poeiraAtiva;
+      if (poeiraAtiva) {
+        const pulo = 1 + Math.sin(tempoRelogio.current * 18 + i * 2) * 0.18;
+        p.scale.setScalar(pulo);
       }
     }
   });
@@ -263,83 +357,104 @@ export function Car({ rigidBodyRef }) {
         <mesh geometry={geoSilhueta.preenchimento} material={matSilhueta.preenchimento} renderOrder={ORDEM_SILHUETA + 1} />
       </group>
 
-      {/* Carro do Órbi (Nível Herói) — conversível pensado para visão de cima */}
+      {/* Carro do Órbi — acabamento premium Three.js (chanfro, clearcoat e Órbi vivo) */}
       <group ref={carroGroupRef}>
+        {/* Sombra de contato colada embaixo do chassi para firmar no asfalto */}
+        <mesh position={[0, -CAR_H / 2 + 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[CAR_W * 1.16, CAR_L * 1.12]} />
+          <meshBasicMaterial
+            color={PALETA3D.contorno}
+            transparent
+            opacity={0.28}
+            depthWrite={false}
+          />
+        </mesh>
+
         <group ref={bodyRef}>
-          {/* Base principal na cor escolhida na Garagem + contorno adesivo limpo */}
-          <mesh>
-            <boxGeometry args={[CAR_W + TRACO * 2, CAR_H + TRACO * 2, CAR_L + TRACO * 2]} />
-            <meshBasicMaterial color={PALETA3D.contorno} side={THREE.BackSide} />
-          </mesh>
-          <mesh>
-            <boxGeometry args={[CAR_W, CAR_H, CAR_L]} />
-            <meshStandardMaterial color={corCorpo} roughness={0.44} />
-          </mesh>
-
-          {/* Capô suavemente elevado e inclinado (dá leitura frontal imediata de cima) */}
-          <mesh position={[0, CAR_H * 0.48, CAR_L * 0.27]} rotation={[0.09, 0, 0]}>
-            <boxGeometry args={[CAR_W * 0.88, 0.2, CAR_L * 0.38]} />
-            <meshStandardMaterial color={corCorpo} roughness={0.42} />
+          {/* Chassi chanfrado com verniz de brinquedo (clearcoat) */}
+          <mesh geometry={geoChassi}>
+            <meshPhysicalMaterial
+              color={corCorpo}
+              roughness={0.34}
+              metalness={0.04}
+              clearcoat={0.55}
+              clearcoatRoughness={0.25}
+            />
           </mesh>
 
-          {/* Deck traseiro (porta-malas) na cor do carro */}
-          <mesh position={[0, CAR_H * 0.48, -CAR_L * 0.34]}>
-            <boxGeometry args={[CAR_W * 0.88, 0.18, CAR_L * 0.24]} />
-            <meshStandardMaterial color={corCorpo} roughness={0.44} />
-          </mesh>
-
-          {/* Faixa esportiva central (creme suave no capô e traseira) */}
-          <mesh position={[0, CAR_H * 0.59, CAR_L * 0.27]} rotation={[0.09, 0, 0]}>
-            <boxGeometry args={[0.38, 0.025, CAR_L * 0.36]} />
-            <meshStandardMaterial color={TINTAS.paper} roughness={0.5} />
-          </mesh>
-          <mesh position={[0, CAR_H * 0.58, -CAR_L * 0.34]}>
-            <boxGeometry args={[0.38, 0.025, CAR_L * 0.22]} />
-            <meshStandardMaterial color={TINTAS.paper} roughness={0.5} />
-          </mesh>
-
-          {/* Emblema de planetinha do Órbi no capô */}
-          <group position={[0, CAR_H * 0.62, CAR_L * 0.31]}>
-            <mesh>
-              <sphereGeometry args={[0.13, 10, 10]} />
-              <meshStandardMaterial color={TINTAS.sun} roughness={0.35} />
+          {/* Capô curvo com faixa esportiva creme e emblema de planetinha */}
+          <group position={[0, CAR_H * 0.44, CAR_L * 0.25]} rotation={[0.08, 0, 0]}>
+            <mesh geometry={geoCapo}>
+              <meshPhysicalMaterial
+                color={corCorpo}
+                roughness={0.32}
+                clearcoat={0.6}
+                clearcoatRoughness={0.22}
+              />
             </mesh>
-            <mesh rotation={[Math.PI / 2 - 0.25, 0, 0.2]}>
-              <torusGeometry args={[0.2, 0.026, 6, 16]} />
-              <meshBasicMaterial color={PALETA3D.contorno} />
+            <mesh position={[0, 0.115, 0]}>
+              <boxGeometry args={[0.36, 0.025, CAR_L * 0.32]} />
+              <meshStandardMaterial color={TINTAS.paper} roughness={0.48} />
+            </mesh>
+            <group position={[0, 0.16, CAR_L * 0.04]}>
+              <mesh>
+                <sphereGeometry args={[0.135, 12, 12]} />
+                <meshStandardMaterial color={TINTAS.sun} roughness={0.35} />
+              </mesh>
+              <mesh rotation={[Math.PI / 2 - 0.25, 0, 0.2]}>
+                <torusGeometry args={[0.21, 0.026, 8, 18]} />
+                <meshBasicMaterial color={PALETA3D.contorno} />
+              </mesh>
+            </group>
+          </group>
+
+          {/* Deck traseiro com faixa creme */}
+          <group position={[0, CAR_H * 0.44, -CAR_L * 0.34]}>
+            <mesh>
+              <boxGeometry args={[CAR_W * 0.86, 0.18, CAR_L * 0.24]} />
+              <meshPhysicalMaterial
+                color={corCorpo}
+                roughness={0.36}
+                clearcoat={0.5}
+                clearcoatRoughness={0.28}
+              />
+            </mesh>
+            <mesh position={[0, 0.096, 0]}>
+              <boxGeometry args={[0.36, 0.025, CAR_L * 0.2]} />
+              <meshStandardMaterial color={TINTAS.paper} roughness={0.48} />
             </mesh>
           </group>
 
-          {/* Para-lamas arredondados emoldurando as 4 rodas (na cor do carro) */}
+          {/* Para-lamas arredondados emoldurando as 4 rodas */}
           {POS_RODAS.map((r, i) => (
             <mesh
               key={'plama-' + i}
-              position={[r.lado * (CAR_W * 0.5 + 0.05), 0.06, r.pos[2]]}
+              position={[r.lado * (CAR_W * 0.5 + 0.04), 0.06, r.pos[2]]}
             >
               <boxGeometry args={[0.22, 0.26, WHEEL_R * 2.15]} />
-              <meshStandardMaterial color={corCorpo} roughness={0.45} />
+              <meshPhysicalMaterial color={corCorpo} roughness={0.36} clearcoat={0.45} />
             </mesh>
           ))}
 
-          {/* Para-choques dianteiro e traseiro limpos (claros com friso) */}
-          <mesh position={[0, -CAR_H * 0.26, CAR_L / 2 + 0.08]}>
-            <boxGeometry args={[CAR_W * 0.92, 0.22, 0.16]} />
-            <meshStandardMaterial color={TINTAS.paper} roughness={0.5} />
+          {/* Para-choques dianteiro e traseiro limpos */}
+          <mesh position={[0, -CAR_H * 0.25, CAR_L / 2 + 0.08]}>
+            <boxGeometry args={[CAR_W * 0.9, 0.22, 0.16]} />
+            <meshStandardMaterial color={TINTAS.paper} roughness={0.48} />
           </mesh>
-          <mesh position={[0, -CAR_H * 0.26, -CAR_L / 2 - 0.08]}>
-            <boxGeometry args={[CAR_W * 0.92, 0.22, 0.16]} />
-            <meshStandardMaterial color={TINTAS.paper} roughness={0.5} />
+          <mesh position={[0, -CAR_H * 0.25, -CAR_L / 2 - 0.08]}>
+            <boxGeometry args={[CAR_W * 0.9, 0.22, 0.16]} />
+            <meshStandardMaterial color={TINTAS.paper} roughness={0.48} />
           </mesh>
 
-          {/* Faróis dianteiros redondos (olhinhos amigáveis de brinquedo) */}
+          {/* Faróis dianteiros redondos */}
           {[-0.6, 0.6].map((fx) => (
             <group key={'farol-' + fx} position={[fx, 0.14, CAR_L / 2 + 0.04]}>
               <mesh rotation={[Math.PI / 2, 0, 0]}>
-                <cylinderGeometry args={[0.23, 0.23, 0.08, 14]} />
+                <cylinderGeometry args={[0.23, 0.23, 0.08, 16]} />
                 <meshBasicMaterial color={PALETA3D.contorno} />
               </mesh>
               <mesh position={[0, 0, 0.03]} rotation={[Math.PI / 2, 0, 0]}>
-                <cylinderGeometry args={[0.18, 0.18, 0.06, 14]} />
+                <cylinderGeometry args={[0.18, 0.18, 0.06, 16]} />
                 <meshStandardMaterial
                   color={PALETA3D.carro.farol}
                   emissive={PALETA3D.carro.farol}
@@ -349,62 +464,58 @@ export function Car({ rigidBodyRef }) {
             </group>
           ))}
 
-          {/* Grade frontal simpática (sorriso discreto) */}
+          {/* Grade frontal */}
           <mesh position={[0, 0.02, CAR_L / 2 + 0.04]}>
             <boxGeometry args={[0.62, 0.14, 0.06]} />
             <meshStandardMaterial color={PALETA3D.carro.cabine} roughness={0.55} />
           </mesh>
 
-          {/* Cockpit aberto (conversível) */}
+          {/* Cockpit conversível */}
           <group position={[0, CAR_H * 0.45, -0.18]}>
-            {/* Interior escuro acolhedor */}
             <mesh position={[0, 0.04, 0]}>
               <boxGeometry args={[CAR_W * 0.78, 0.12, CAR_L * 0.40]} />
-              <meshStandardMaterial color={PALETA3D.carro.cabine} roughness={0.75} />
+              <meshStandardMaterial color={PALETA3D.carro.cabine} roughness={0.72} />
             </mesh>
-            {/* Banco / encosto */}
             <mesh position={[0, 0.24, -0.52]}>
               <boxGeometry args={[CAR_W * 0.72, 0.34, 0.2]} />
-              <meshStandardMaterial color={TINTAS.violetDeep} roughness={0.65} />
+              <meshStandardMaterial color={TINTAS.violetDeep} roughness={0.62} />
             </mesh>
-
-            {/* Painel + Volante */}
             <mesh position={[0, 0.24, 0.62]}>
               <boxGeometry args={[CAR_W * 0.76, 0.22, 0.24]} />
-              <meshStandardMaterial color={PALETA3D.carro.cabine} roughness={0.6} />
+              <meshStandardMaterial color={PALETA3D.carro.cabine} roughness={0.58} />
             </mesh>
             <mesh position={[0, 0.38, 0.44]} rotation={[0.6, 0, 0]}>
               <torusGeometry args={[0.18, 0.042, 8, 16]} />
               <meshStandardMaterial color={TINTAS.ink} roughness={0.5} />
             </mesh>
 
-            {/* Para-brisa inclinado com moldura fina e vidro translúcido */}
+            {/* Para-brisa inclinado com vidro translúcido */}
             <group position={[0, 0.48, 0.64]} rotation={[-0.45, 0, 0]}>
               <mesh>
-                <boxGeometry args={[CAR_W * 0.84, 0.46, 0.06]} />
+                <boxGeometry args={[CAR_W * 0.82, 0.44, 0.05]} />
                 <meshBasicMaterial color={PALETA3D.contorno} />
               </mesh>
               <mesh position={[0, 0, 0.01]}>
-                <boxGeometry args={[CAR_W * 0.74, 0.36, 0.07]} />
+                <boxGeometry args={[CAR_W * 0.73, 0.35, 0.06]} />
                 <meshStandardMaterial
                   color="#D9F4FF"
                   transparent
-                  opacity={0.62}
-                  roughness={0.18}
+                  opacity={0.64}
+                  roughness={0.16}
                 />
               </mesh>
             </group>
 
-            {/* Retrovisores laterais redondinhos na cor do carro */}
+            {/* Retrovisores laterais redondinhos */}
             {[-1, 1].map((lado) => (
               <group key={'retro-' + lado} position={[lado * (CAR_W * 0.54), 0.36, 0.56]}>
                 <mesh>
-                  <sphereGeometry args={[0.13, 10, 10]} />
+                  <sphereGeometry args={[0.13, 12, 12]} />
                   <meshBasicMaterial color={PALETA3D.contorno} side={THREE.BackSide} />
                 </mesh>
                 <mesh>
-                  <sphereGeometry args={[0.105, 10, 10]} />
-                  <meshStandardMaterial color={corCorpo} roughness={0.45} />
+                  <sphereGeometry args={[0.105, 12, 12]} />
+                  <meshPhysicalMaterial color={corCorpo} roughness={0.35} clearcoat={0.5} />
                 </mesh>
               </group>
             ))}
@@ -412,57 +523,54 @@ export function Car({ rigidBodyRef }) {
             {/* Arco traseiro (santo-antônio) na cor do carro */}
             <mesh position={[0, 0.34, -0.64]}>
               <torusGeometry args={[CAR_W * 0.38, 0.095, 8, 18, Math.PI]} />
-              <meshStandardMaterial color={corCorpo} roughness={0.42} />
+              <meshPhysicalMaterial color={corCorpo} roughness={0.36} clearcoat={0.5} />
             </mesh>
 
-            {/* ÓRBI DIRIGINDO — bem visível de cima! */}
+            {/* ÓRBI DIRIGINDO — vira o olhar nas curvas e balança a antena */}
             <group position={[0, 0.24, -0.06]}>
-              {/* Tronco branco + medalhão amarelo */}
               <mesh position={[0, 0.14, 0]}>
                 <cylinderGeometry args={[0.24, 0.28, 0.34, 12]} />
-                <meshStandardMaterial color={TINTAS.white} roughness={0.4} />
+                <meshStandardMaterial color={TINTAS.white} roughness={0.38} />
               </mesh>
-              {/* Capacete branco com contorno adesivo */}
-              <group position={[0, 0.52, 0.02]}>
+              <group ref={cabecaOrbiRef} position={[0, 0.52, 0.02]}>
                 <mesh>
-                  <sphereGeometry args={[0.37, 14, 12]} />
+                  <sphereGeometry args={[0.37, 16, 14]} />
                   <meshBasicMaterial color={PALETA3D.contorno} side={THREE.BackSide} />
                 </mesh>
                 <mesh>
-                  <sphereGeometry args={[0.33, 14, 12]} />
-                  <meshStandardMaterial color={TINTAS.white} roughness={0.35} />
+                  <sphereGeometry args={[0.33, 16, 14]} />
+                  <meshStandardMaterial color={TINTAS.white} roughness={0.32} />
                 </mesh>
-                {/* Visor azul-céu */}
                 <mesh position={[0, 0.02, 0.22]}>
                   <boxGeometry args={[0.42, 0.24, 0.18]} />
                   <meshStandardMaterial color={TINTAS.blueSoft} roughness={0.2} />
                 </mesh>
-                {/* Olhinhos simpáticos */}
                 {[-0.1, 0.1].map((ox) => (
                   <mesh key={'olho-' + ox} position={[ox, 0.03, 0.32]}>
                     <sphereGeometry args={[0.04, 8, 8]} />
                     <meshBasicMaterial color={PALETA3D.contorno} />
                   </mesh>
                 ))}
-                {/* Haste + bolinha amarela da antena (brilha à noite) */}
-                <mesh position={[0, 0.38, 0]}>
-                  <cylinderGeometry args={[0.028, 0.028, 0.16, 8]} />
-                  <meshBasicMaterial color={PALETA3D.contorno} />
-                </mesh>
-                <mesh position={[0, 0.49, 0]}>
-                  <sphereGeometry args={[0.085, 10, 10]} />
-                  <meshStandardMaterial
-                    color={TINTAS.sun}
-                    emissive={TINTAS.sun}
-                    emissiveIntensity={luzNoite.ativa ? 1.15 : 0.25}
-                    roughness={0.3}
-                  />
-                </mesh>
+                <group ref={antenaRef} position={[0, 0.33, 0]}>
+                  <mesh position={[0, 0.06, 0]}>
+                    <cylinderGeometry args={[0.028, 0.028, 0.14, 8]} />
+                    <meshBasicMaterial color={PALETA3D.contorno} />
+                  </mesh>
+                  <mesh position={[0, 0.16, 0]}>
+                    <sphereGeometry args={[0.085, 12, 12]} />
+                    <meshStandardMaterial
+                      color={TINTAS.sun}
+                      emissive={TINTAS.sun}
+                      emissiveIntensity={luzNoite.ativa ? 1.15 : 0.25}
+                      roughness={0.3}
+                    />
+                  </mesh>
+                </group>
               </group>
             </group>
           </group>
 
-          {/* Recompensa permanente da aventura do parque — encaixada atrás do arco */}
+          {/* Recompensa permanente da aventura do parque — no teto traseiro */}
           {temRegador && (
             <group position={[0, CAR_H * 1.15, -0.95]} scale={0.5}>
               <mesh rotation={[0, 0, Math.PI / 2]}>
@@ -484,7 +592,7 @@ export function Car({ rigidBodyRef }) {
           {[-0.64, 0.64].map((lx, idx) => (
             <group key={'lant-' + lx} position={[lx, 0.14, -CAR_L / 2 - 0.03]}>
               <mesh rotation={[Math.PI / 2, 0, 0]}>
-                <cylinderGeometry args={[0.17, 0.17, 0.07, 12]} />
+                <cylinderGeometry args={[0.17, 0.17, 0.07, 14]} />
                 <meshStandardMaterial
                   ref={(el) => { freioMatRefs.current[idx] = el; }}
                   color={TINTAS.coralDeep}
@@ -493,7 +601,7 @@ export function Car({ rigidBodyRef }) {
                 />
               </mesh>
               <mesh position={[idx === 0 ? 0.24 : -0.24, 0, 0]} rotation={[Math.PI / 2, 0, 0]}>
-                <cylinderGeometry args={[0.09, 0.09, 0.07, 10]} />
+                <cylinderGeometry args={[0.09, 0.09, 0.07, 12]} />
                 <meshStandardMaterial
                   ref={(el) => { reMatRefs.current[idx] = el; }}
                   color={TINTAS.white}
@@ -504,7 +612,7 @@ export function Car({ rigidBodyRef }) {
             </group>
           ))}
 
-          {/* Mini-propulsores traseiros espaciais (brilho suave ao acelerar) */}
+          {/* Mini-propulsores traseiros espaciais */}
           {[-0.26, 0.26].map((px, idx) => (
             <group key={'prop-' + px} position={[px, -0.08, -CAR_L / 2 - 0.09]}>
               <mesh rotation={[Math.PI / 2, 0, 0]}>
@@ -523,6 +631,19 @@ export function Car({ rigidBodyRef }) {
             </group>
           ))}
         </group>
+
+        {/* Nuvenzinhas discretas atrás das rodas traseiras em curvas fechadas/drift */}
+        {[-0.68, 0.68].map((px, idx) => (
+          <mesh
+            key={'poeira-' + idx}
+            ref={(el) => { poeiraRefs.current[idx] = el; }}
+            visible={false}
+            position={[px, -CAR_H / 2 + 0.16, -CAR_L * 0.48]}
+          >
+            <sphereGeometry args={[0.24, 10, 10]} />
+            <meshBasicMaterial color={TINTAS.white} transparent opacity={0.55} depthWrite={false} />
+          </mesh>
+        ))}
 
         {/* Feixes suaves dos faróis no asfalto durante entardecer e noite */}
         {luzNoite.ativa && (
