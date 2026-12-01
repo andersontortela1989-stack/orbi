@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { Instance, Instances } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
 import { PALETA3D, TINTAS } from '../brand/paleta3d.js';
 import { useCeuId } from '../ceu.js';
 import { useGame } from '../store/useGame.js';
@@ -32,10 +33,30 @@ const PASSAROS = [
 
 const DEITADO = [-Math.PI / 2, 0, 0];
 
+function texturaLuzRadial() {
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const grad = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+  grad.addColorStop(0, 'rgba(255, 224, 140, 1)');
+  grad.addColorStop(0.45, 'rgba(255, 217, 120, 0.48)');
+  grad.addColorStop(1, 'rgba(255, 217, 120, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 function PostesMagicos() {
   const ceuId = useCeuId();
   const tranquilo = useGame((s) => s.preferencias.modoTranquilo);
   const luzNoite = iluminacaoNoturna(ceuId, { tranquilo });
+  const texLuz = useMemo(texturaLuzRadial, []);
 
   return (
     <>
@@ -60,11 +81,11 @@ function PostesMagicos() {
       </Instances>
       {luzNoite.ativa && (
         <Instances limit={LUZES.length}>
-          <circleGeometry args={[4.2, 24]} />
+          <circleGeometry args={[5.4, 24]} />
           <meshBasicMaterial
-            color={TINTAS.glow}
+            map={texLuz}
             transparent
-            opacity={luzNoite.opacidadePoste}
+            opacity={Math.min(1, luzNoite.opacidadePoste * 2.1)}
             depthWrite={false}
           />
           {LUZES.map(([x, z], i) => (
