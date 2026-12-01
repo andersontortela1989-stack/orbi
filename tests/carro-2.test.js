@@ -1,0 +1,58 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {
+  ESTERCO_MAX,
+  anguloRodasDianteiras,
+  estadoLanternas,
+  fatorEsterco,
+  suspensaoVisual,
+} from '../src/visual/carro-dinamica.js';
+
+test('Carro 2.0: esterço progressivo zera parado e facilita manobra em baixa velocidade', () => {
+  assert.equal(fatorEsterco(0, 14), 0);
+  const lento = fatorEsterco(3.5, 14);
+  const rapido = fatorEsterco(14, 14);
+  assert.ok(lento > 0.4 && lento < 0.8, 'baixa velocidade deve ser ágil para manobrar');
+  assert.equal(rapido, 1);
+});
+
+test('Carro 2.0: rodas dianteiras esterçam conforme left/right e respeitam limite', () => {
+  assert.equal(anguloRodasDianteiras({ left: true, right: false }), ESTERCO_MAX);
+  assert.equal(anguloRodasDianteiras({ left: false, right: true }), -ESTERCO_MAX);
+  assert.equal(anguloRodasDianteiras({ left: false, right: false }), 0);
+});
+
+test('Carro 2.0: suspensão visual responde a curva/freio e zera no Modo Tranquilo', () => {
+  const normal = suspensaoVisual({
+    vF: 10, vMax: 14, left: true, right: false, up: false, down: true, space: false, tranquilo: false,
+  });
+  assert.ok(Math.abs(normal.roll) > 0);
+  assert.ok(normal.pitch > 0);
+
+  const calmo = suspensaoVisual({
+    vF: 10, vMax: 14, left: true, right: false, up: false, down: true, space: true, tranquilo: true,
+  });
+  assert.deepEqual(calmo, { roll: 0, pitch: 0 });
+});
+
+test('Carro 2.0: lanternas distinguem freio e ré', () => {
+  const freando = estadoLanternas({ down: true, space: false, vF: 6, luzNoiteAtiva: false });
+  assert.equal(freando.freio, true);
+  assert.equal(freando.re, false);
+  assert.ok(freando.emissiveFreio > 1);
+
+  const dandoRe = estadoLanternas({ down: true, space: false, vF: -2, luzNoiteAtiva: false });
+  assert.equal(dandoRe.re, true);
+  assert.ok(dandoRe.emissiveRe > 1);
+});
+
+test('Carro 2.0: Car.jsx preserva contorno, rodas vivas, estabilidade e compatibilidade com FuelController', () => {
+  const src = fs.readFileSync('src/components/Car.jsx', 'utf8');
+  assert.ok(src.includes('PALETA3D.contorno'));
+  assert.ok(src.includes('friction={0.08}'));
+  assert.ok(src.includes('rb.setAngvel({ x: 0, y: 0, z: 0 }, true)'));
+  assert.ok(src.includes('steerRefs'));
+  assert.ok(src.includes('spinRefs'));
+  assert.ok(src.includes('temRegador'));
+});
