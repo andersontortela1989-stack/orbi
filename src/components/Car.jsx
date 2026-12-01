@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RigidBody, CuboidCollider } from '@react-three/rapier';
 import * as THREE from 'three';
@@ -69,6 +69,7 @@ export function Car({ rigidBodyRef }) {
   const ref = rigidBodyRef ?? localRef;
 
   // Refs visuais (animados no useFrame sem re-render React)
+  const carroGroupRef = useRef(null);
   const bodyRef = useRef(null);
   const steerRefs = useRef([null, null]);
   const spinRefs = useRef([null, null, null, null]);
@@ -101,6 +102,17 @@ export function Car({ rigidBodyRef }) {
     matSilhueta.preenchimento.dispose();
     matSilhueta.contorno.dispose();
   }, [matSilhueta]);
+
+  // No Three.js, renderOrder não é herdado de <group> para <mesh>.
+  // Propagamos ORDEM_CARRO para cada mesh do carro para que ele sempre
+  // desenhe DEPOIS da silhueta (10/11) e cubra o bloco dela.
+  useLayoutEffect(() => {
+    const g = carroGroupRef.current;
+    if (!g) return;
+    g.traverse((obj) => {
+      if (obj.isMesh) obj.renderOrder = ORDEM_CARRO;
+    });
+  }, [temRegador, luzNoite.ativa]);
 
   useFrame((_, deltaRaw) => {
     const rb = ref.current;
@@ -245,14 +257,14 @@ export function Car({ rigidBodyRef }) {
       {/* Um único collider com atrito baixo: desliza suavemente ao raspar em quinas */}
       <CuboidCollider args={[CAR_W / 2, CAR_H / 2, CAR_L / 2]} friction={0.08} />
 
-      {/* S1 — silhueta atrás de obstáculos */}
-      <group renderOrder={ORDEM_SILHUETA}>
-        <mesh geometry={geoSilhueta.contorno} material={matSilhueta.contorno} />
-        <mesh geometry={geoSilhueta.preenchimento} material={matSilhueta.preenchimento} renderOrder={1} />
+      {/* S1 — silhueta atrás de obstáculos (renderOrder direto nos meshes) */}
+      <group>
+        <mesh geometry={geoSilhueta.contorno} material={matSilhueta.contorno} renderOrder={ORDEM_SILHUETA} />
+        <mesh geometry={geoSilhueta.preenchimento} material={matSilhueta.preenchimento} renderOrder={ORDEM_SILHUETA + 1} />
       </group>
 
       {/* Carro do Órbi (Nível Herói) — conversível pensado para visão de cima */}
-      <group renderOrder={ORDEM_CARRO}>
+      <group ref={carroGroupRef}>
         <group ref={bodyRef}>
           {/* Base principal na cor escolhida na Garagem + contorno adesivo limpo */}
           <mesh>
