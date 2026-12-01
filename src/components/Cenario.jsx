@@ -1,8 +1,12 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Instances, Instance } from '@react-three/drei';
 import * as THREE from 'three';
-import { PALETA3D, SOMBRA_SOLIDA } from '../brand/paleta3d.js';
+import { PALETA3D, SOMBRA_SOLIDA, TINTAS } from '../brand/paleta3d.js';
+import { PLACAS_ESTRADA } from '../city/placas-estrada.js';
+import { useCeuId } from '../ceu.js';
+import { useGame } from '../store/useGame.js';
+import { iluminacaoNoturna } from '../visual/iluminacao-noturna.js';
 import { Arvores } from './Arvores.jsx';
 
 const ARVORES = [
@@ -12,7 +16,7 @@ const ARVORES = [
 const TRACO = 0.22;
 
 const POSTES = [
-  [-58, 18], [-58, 50], [-14, -18], [14, -18], [72, -18], [40, 88],
+  [-58, 18], [-58, 50], [-14, -18], [30, -30], [72, -18], [40, 88],
 ];
 const HASTE_H = 3.4;
 
@@ -24,6 +28,7 @@ const FAIXAS = [
 ];
 
 const DEITADO = [-Math.PI / 2, 0, 0];
+const ROTACAO_PLACA_25D = Math.atan2(28, 30);
 
 function MaterialSombra() {
   return (
@@ -36,7 +41,64 @@ function MaterialSombra() {
   );
 }
 
+function texturaPlaca(texto) {
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  ctx.fillStyle = TINTAS.paper;
+  ctx.fillRect(0, 0, 512, 128);
+
+  ctx.strokeStyle = TINTAS.ink;
+  ctx.lineWidth = 14;
+  ctx.strokeRect(7, 7, 498, 114);
+
+  ctx.fillStyle = TINTAS.ink;
+  ctx.font = '800 36px system-ui, -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(texto, 256, 66);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function PlacaDirecional({ texto, pos }) {
+  const textura = useMemo(() => texturaPlaca(texto), [texto]);
+  if (!textura) return null;
+
+  return (
+    <group position={[pos[0], 0, pos[1]]} rotation={[0, ROTACAO_PLACA_25D, 0]}>
+      <mesh position={[0, 1.35, 0]}>
+        <cylinderGeometry args={[0.09, 0.11, 2.7, 8]} />
+        <meshLambertMaterial color={TINTAS.inkSoft} />
+      </mesh>
+      <mesh position={[0, 2.55, -0.05]}>
+        <boxGeometry args={[4.4, 1.15, 0.14]} />
+        <meshBasicMaterial color={PALETA3D.contorno} />
+      </mesh>
+      <mesh position={[0, 2.55, 0.04]}>
+        <planeGeometry args={[4.2, 1.02]} />
+        <meshBasicMaterial map={textura} />
+      </mesh>
+      <mesh position={[SOMBRA_SOLIDA.dx * 0.7, 0.03, SOMBRA_SOLIDA.dz * 0.7]} rotation={DEITADO}>
+        <circleGeometry args={[0.45, 12]} />
+        <MaterialSombra />
+      </mesh>
+    </group>
+  );
+}
+
 export function Cenario() {
+  const ceuId = useCeuId();
+  const tranquilo = useGame((s) => s.preferencias.modoTranquilo);
+  const luzNoite = iluminacaoNoturna(ceuId, { tranquilo });
+
   return (
     <>
       <Arvores posicoes={ARVORES} />
@@ -74,13 +136,32 @@ export function Cenario() {
         ))}
       </Instances>
 
+      {luzNoite.ativa && (
+        <Instances limit={POSTES.length}>
+          <circleGeometry args={[4.4, 24]} />
+          <meshBasicMaterial
+            color={TINTAS.glow}
+            transparent
+            opacity={luzNoite.opacidadePoste}
+            depthWrite={false}
+          />
+          {POSTES.map(([x, z], i) => (
+            <Instance key={i} position={[x, 0.036, z]} rotation={DEITADO} />
+          ))}
+        </Instances>
+      )}
+
+      {!tranquilo && PLACAS_ESTRADA.map((placa) => (
+        <PlacaDirecional key={placa.id} texto={placa.texto} pos={placa.pos} />
+      ))}
+
       <Instances limit={FAIXAS.length}>
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial color={PALETA3D.faixa} />
         {FAIXAS.map((f, i) => (
           <Instance
             key={i}
-            position={[f.pos[0], 0.016, f.pos[1]]}
+            position={[f.pos[0], 0.039, f.pos[1]]}
             rotation={DEITADO}
             scale={[f.escala[0], f.escala[1], 1]}
           />

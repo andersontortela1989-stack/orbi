@@ -4,6 +4,8 @@ import { RigidBody, CuboidCollider } from '@react-three/rapier';
 import * as THREE from 'three';
 import { useKeyboard } from '../hooks/useKeyboard.js';
 import { PALETA3D } from '../brand/paleta3d.js';
+import { useCeuId } from '../ceu.js';
+import { iluminacaoNoturna } from '../visual/iluminacao-noturna.js';
 import { useGame } from '../store/useGame.js';
 import { tintaDoCarro } from '../city/garagem.js';
 import { coordenadorAtividade } from '../activity/index.js';
@@ -57,6 +59,9 @@ export function Car({ rigidBodyRef }) {
   // não muda. corPreview (experimentando na garagem) vence corCarro.
   const corCorpo = useGame((s) => tintaDoCarro(s.corPreview ?? s.corCarro));
   const temRegador = useGame((s) => s.recompensas.includes('regador-no-teto'));
+  const ceuId = useCeuId();
+  const tranquilo = useGame((s) => s.preferencias.modoTranquilo);
+  const luzNoite = iluminacaoNoturna(ceuId, { tranquilo });
 
   // S1 — silhueta atrás de obstáculos (visual/silhueta.js): geometria fixa,
   // material refeito só quando a pintura muda (inclusive a prévia da garagem).
@@ -204,9 +209,33 @@ export function Car({ rigidBodyRef }) {
         <meshStandardMaterial
           color={PALETA3D.carro.farol}
           emissive={PALETA3D.carro.farol}
-          emissiveIntensity={0.4}
+          emissiveIntensity={luzNoite.emissiveFarol}
         />
       </mesh>
+
+      {/* Feixes suaves dos faróis no asfalto durante entardecer e noite */}
+      {luzNoite.ativa && (
+        <group position={[0, -CAR_H / 2 + 0.08, CAR_L / 2 + 2.7]}>
+          <mesh position={[-0.52, 0, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <coneGeometry args={[1.15, 5.4, 3]} />
+            <meshBasicMaterial
+              color={PALETA3D.carro.farol}
+              transparent
+              opacity={luzNoite.opacidadeFarol}
+              depthWrite={false}
+            />
+          </mesh>
+          <mesh position={[0.52, 0, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <coneGeometry args={[1.15, 5.4, 3]} />
+            <meshBasicMaterial
+              color={PALETA3D.carro.farol}
+              transparent
+              opacity={luzNoite.opacidadeFarol}
+              depthWrite={false}
+            />
+          </mesh>
+        </group>
+      )}
 
       {/* Rodas (visual apenas) */}
       {[
