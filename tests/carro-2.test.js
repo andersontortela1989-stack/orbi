@@ -67,3 +67,10 @@ test('Carro Herói: Car.jsx preserva contorno, rodas vivas, estabilidade, propul
   assert.ok(src.includes('propulsorMatRefs'));
   assert.ok(src.includes('temRegador'));
 });
+
+test('Carro Herói: silhueta usa ORDEM_SILHUETA nos meshes e carro propaga ORDEM_CARRO via traverse', () => {
+  const src = fs.readFileSync('src/components/Car.jsx', 'utf8');
+  assert.ok(src.includes('renderOrder={ORDEM_SILHUETA}'));
+  assert.ok(src.includes('renderOrder={ORDEM_SILHUETA + 1}'));
+  assert.ok(src.includes('obj.renderOrder = ORDEM_CARRO'));
+});
