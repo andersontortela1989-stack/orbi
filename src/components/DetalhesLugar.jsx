@@ -159,22 +159,30 @@ function DetalhesVet({ size, detalhes, luzNoite, texLuz }) {
 
   return (
     <group>
-      {/* Cruz veterinária iluminada acima da fachada */}
-      <group position={[0, 5.15, halfZ + 0.14]}>
-        <mesh>
-          <boxGeometry args={[1.35, 0.42, 0.12]} />
-          <meshStandardMaterial
-            color={TINTAS.white}
-            emissive={TINTAS.white}
-            emissiveIntensity={luzNoite.ativa ? 0.9 : 0.15}
-          />
+      {/* Totem da cruz veterinária no topo da fachada (livre do letreiro VET) */}
+      <group position={[0, size[1] + 1.15, halfZ - 0.35]}>
+        <mesh position={[0, 0, -0.04]}>
+          <boxGeometry args={[2.35, 2.35, 0.24]} />
+          <meshBasicMaterial color={PALETA3D.contorno} />
         </mesh>
         <mesh>
-          <boxGeometry args={[0.42, 1.35, 0.12]} />
+          <boxGeometry args={[2.08, 2.08, 0.26]} />
+          <meshStandardMaterial color={TINTAS.coral} roughness={0.48} />
+        </mesh>
+        <mesh position={[0, 0, 0.16]}>
+          <boxGeometry args={[1.32, 0.42, 0.1]} />
           <meshStandardMaterial
             color={TINTAS.white}
             emissive={TINTAS.white}
-            emissiveIntensity={luzNoite.ativa ? 0.9 : 0.15}
+            emissiveIntensity={luzNoite.ativa ? 0.95 : 0.18}
+          />
+        </mesh>
+        <mesh position={[0, 0, 0.16]}>
+          <boxGeometry args={[0.42, 1.32, 0.1]} />
+          <meshStandardMaterial
+            color={TINTAS.white}
+            emissive={TINTAS.white}
+            emissiveIntensity={luzNoite.ativa ? 0.95 : 0.18}
           />
         </mesh>
       </group>
