@@ -371,29 +371,113 @@ function sortearPerguntaEstadio(lugar) {
 // (2 de um lado, 3 do outro), cartas 4, 5 e 6, pista e revelação por extenso
 // (sem algarismos nas falas). Ativa apenas esta pergunta na ESCOLA.
 
-function sortearPerguntaEscola(lugar) {
-  const opcoes = embaralhar([4, 5, 6]).map((v) => ({
-    valor: String(v),
-    emoji: null, // sem emoji → número grande (padrão PADARIA/PARQUE)
-    rotulo: String(v),
-  }));
+export const ATIVIDADES_ESCOLA = Object.freeze([
+  function atividadeMacas(lugar) {
+    const opcoes = embaralhar([4, 5, 6]).map((v) => ({
+      valor: String(v),
+      emoji: null,
+      rotulo: String(v),
+    }));
+    return {
+      idAtividade: 'escola-macas',
+      lugar,
+      habilidade: 'contagem',
+      resposta: '5',
+      tituloAntes: 'HAVIA 2 MAÇÃS E CHEGARAM MAIS 3. QUANTAS FICARAM?',
+      tituloDestaque: '',
+      tituloDepois: '',
+      mostra: { emoji: '🍎', grupos: [2, 3] },
+      opcoes,
+      dica: 'CONTE AS DUAS E CONTINUE CONTANDO AS QUE CHEGARAM.',
+      descoberta: { categoria: 'contagens', id: '5' },
+      frasePergunta: 'Havia duas maçãs. Chegaram mais três. Quantas ficaram?',
+      fraseAcerto: 'Isso! Duas e mais três são cinco maçãs!',
+      fraseTenteDeNovo: 'Conte as duas e continue contando as que chegaram.',
+      fraseRevela: 'Duas e mais três são cinco maçãs.',
+    };
+  },
+  function atividadeQuadra(lugar) {
+    const opcoes = embaralhar([3, 4, 5]).map((v) => ({
+      valor: String(v),
+      emoji: null,
+      rotulo: String(v),
+    }));
+    return {
+      idAtividade: 'escola-quadra',
+      lugar,
+      habilidade: 'contagem',
+      resposta: '4',
+      tituloAntes: 'NA QUADRA HAVIA 3 BOLAS E CHEGOU MAIS 1. QUANTAS FICARAM?',
+      tituloDestaque: '',
+      tituloDepois: '',
+      mostra: { emoji: '⚽', grupos: [3, 1] },
+      opcoes,
+      dica: 'CONTE AS TRÊS BOLAS E SOME A QUE CHEGOU.',
+      descoberta: { categoria: 'contagens', id: '4' },
+      frasePergunta: 'Na quadra havia três bolas e chegou mais uma. Quantas ficaram?',
+      fraseAcerto: 'Isso! Três e mais uma são quatro bolas!',
+      fraseTenteDeNovo: 'Conte as três bolas e continue contando a que chegou.',
+      fraseRevela: 'Três e mais uma são quatro bolas.',
+    };
+  },
+  function atividadeArtes(lugar) {
+    const opcoes = embaralhar([
+      { valor: 'SOL', emoji: '☀️', rotulo: 'SOL' },
+      { valor: 'LIVRO', emoji: '📘', rotulo: 'LIVRO' },
+      { valor: 'RÉGUA', emoji: '📏', rotulo: 'RÉGUA' },
+    ]);
+    return {
+      idAtividade: 'escola-artes',
+      lugar,
+      habilidade: 'cores',
+      resposta: 'SOL',
+      tituloAntes: 'NA AULA DE ARTES, QUAL DESSES É',
+      tituloDestaque: 'REDONDO',
+      tituloDepois: '?',
+      destaqueNeutro: true,
+      mostra: null,
+      opcoes,
+      dica: 'OLHE BEM A FORMA DE CADA DESENHO!',
+      descoberta: { categoria: 'lugares', id: 'ESCOLA' },
+      frasePergunta: 'Na aula de artes, qual desses desenhos é redondo?',
+      fraseAcerto: 'Isso! O sol é redondo!',
+      fraseTenteDeNovo: 'Olhe bem a forma de cada desenho. Qual é redondinho?',
+      fraseRevela: 'O sol é redondo.',
+    };
+  },
+  function atividadeLetras(lugar) {
+    const opcoes = embaralhar([
+      { valor: 'LÁPIS', emoji: '✏️', rotulo: 'LÁPIS' },
+      { valor: 'MOCHILA', emoji: '🎒', rotulo: 'MOCHILA' },
+      { valor: 'CADERNO', emoji: '📓', rotulo: 'CADERNO' },
+    ]);
+    return {
+      idAtividade: 'escola-letras',
+      lugar,
+      habilidade: 'leituraGlobal',
+      resposta: 'LÁPIS',
+      tituloAntes: 'QUAL MATERIAL COMEÇA COM A LETRA',
+      tituloDestaque: 'L',
+      tituloDepois: '?',
+      destaqueNeutro: true,
+      mostra: null,
+      opcoes,
+      dica: 'FALE O NOME BEM DEVAGAR!',
+      descoberta: { categoria: 'lugares', id: 'ESCOLA' },
+      frasePergunta: 'Qual material da escola começa com a letra l?',
+      fraseAcerto: 'Isso! Lápis começa com a letra l!',
+      fraseTenteDeNovo: 'Fale o nome de cada um bem devagar. Qual começa com l?',
+      fraseRevela: 'Lápis começa com a letra l.',
+    };
+  },
+]);
 
-  return {
-    lugar,
-    habilidade: 'contagem',
-    resposta: '5',
-    tituloAntes: 'HAVIA 2 MAÇÃS E CHEGARAM MAIS 3. QUANTAS FICARAM?',
-    tituloDestaque: '',
-    tituloDepois: '',
-    mostra: { emoji: '🍎', grupos: [2, 3] },
-    opcoes,
-    dica: 'CONTE AS DUAS E CONTINUE CONTANDO AS QUE CHEGARAM.',
-    descoberta: { categoria: 'contagens', id: '5' },
-    frasePergunta: 'Havia duas maçãs. Chegaram mais três. Quantas ficaram?',
-    fraseAcerto: 'Isso! Duas e mais três são cinco maçãs!',
-    fraseTenteDeNovo: 'Conte as duas e continue contando as que chegaram.',
-    fraseRevela: 'Duas e mais três são cinco maçãs.',
-  };
+let proximoIndiceEscola = 0;
+
+function sortearPerguntaEscola(lugar) {
+  const gerar = ATIVIDADES_ESCOLA[proximoIndiceEscola];
+  proximoIndiceEscola = (proximoIndiceEscola + 1) % ATIVIDADES_ESCOLA.length;
+  return gerar(lugar);
 }
 
 // ============================ SHOPPING =================================
