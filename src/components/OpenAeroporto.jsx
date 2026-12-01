@@ -10,7 +10,7 @@ import { perfilVisual } from '../visual/world-style.js';
 import { useCeuId } from '../ceu.js';
 import { iluminacaoNoturna } from '../visual/iluminacao-noturna.js';
 import { obterTexturaLuzRadial } from '../visual/luz-radial.js';
-import { RECOMPENSAS_FASE2_MUNDO } from '../city/detalhes-lugares.js';
+import { FASE2_LUZES, RECOMPENSAS_FASE2_MUNDO } from '../city/detalhes-lugares.js';
 
 const TRACO = 0.2;
 
@@ -219,7 +219,7 @@ export function OpenAeroporto({ floorPos }) {
         {/* Fachada envidraçada e marquise (+Z) */}
         <mesh position={[0, 3.6, l / 2 + 0.06]}>
           <boxGeometry args={[w - 2.4, 3.2, 0.1]} />
-          <meshStandardMaterial color="#E6F4FA" roughness={0.3} />
+          <meshStandardMaterial color="#E6F4FA" emissive="#FFF1C2" emissiveIntensity={luzNoite.ativa ? 0.65 : 0.06} roughness={0.3} />
         </mesh>
         <mesh position={[0, 2.6, l / 2 + 0.9]}>
           <boxGeometry args={[8.4, 0.28, 1.7]} />
@@ -249,7 +249,7 @@ export function OpenAeroporto({ floorPos }) {
           </mesh>
           <mesh position={[0, torre.h - 1.6, 0]}>
             <cylinderGeometry args={[2.1, 1.75, 2.2, 12]} />
-            <meshStandardMaterial color="#E6F4FA" roughness={0.35} />
+            <meshStandardMaterial color="#E6F4FA" emissive="#FFF1C2" emissiveIntensity={luzNoite.ativa ? 0.75 : 0.08} roughness={0.35} />
           </mesh>
           <mesh position={[0, torre.h - 0.35, 0]}>
             <cylinderGeometry args={[2.35, 2.35, 0.38, 12]} />
@@ -257,7 +257,7 @@ export function OpenAeroporto({ floorPos }) {
           </mesh>
           <mesh position={[0, torre.h + 0.45, 0]}>
             <boxGeometry args={[1.9, 0.45, 0.38]} />
-            <meshStandardMaterial color={TINTAS.sun} roughness={0.45} />
+            <meshStandardMaterial color={TINTAS.sun} emissive={TINTAS.glow} emissiveIntensity={luzNoite.ativa ? 1.0 : 0.12} roughness={0.35} />
           </mesh>
         </group>
 
@@ -288,6 +288,36 @@ export function OpenAeroporto({ floorPos }) {
             ))
           )}
         </group>
+
+        {/* Balizadores noturnos ao longo da pista */}
+        {FASE2_LUZES.AEROPORTO.balizadoresPista.map((bx) =>
+          [-pista.l / 2 - 0.35, pista.l / 2 + 0.35].map((bz, j) => (
+            <mesh key={'bal-' + bx + '-' + j} position={[pista.x + bx, 0.18, pista.z + bz]}>
+              <sphereGeometry args={[0.18, 8, 8]} />
+              <meshStandardMaterial color={PALETA3D.luminaria} emissive={PALETA3D.luminaria} emissiveIntensity={luzNoite.emissivePoste} />
+            </mesh>
+          ))
+        )}
+
+        {/* Postes radiais no pátio do terminal */}
+        {FASE2_LUZES.AEROPORTO.postes.map(([px, pz], i) => (
+          <group key={'poste-aero-' + i} position={[px, 0, pz]}>
+            <mesh position={[0, 1.4, 0]}>
+              <cylinderGeometry args={[0.09, 0.12, 2.8, 8]} />
+              <meshLambertMaterial color={TINTAS.violetDeep} />
+            </mesh>
+            <mesh position={[0, 3.04, 0]}>
+              <sphereGeometry args={[0.32, 10, 10]} />
+              <meshStandardMaterial color={PALETA3D.luminaria} emissive={PALETA3D.luminaria} emissiveIntensity={luzNoite.emissivePoste} roughness={0.25} />
+            </mesh>
+            {luzNoite.ativa && texLuz && (
+              <mesh position={[0, 0.045, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                <circleGeometry args={[4.8, 22]} />
+                <meshBasicMaterial map={texLuz} transparent opacity={Math.min(1, luzNoite.opacidadePoste * 2.1)} depthWrite={false} />
+              </mesh>
+            )}
+          </group>
+        ))}
 
         <AviaoPatio x={aviao.x} z={aviao.z} />
         {malaEntregue && <CarrinhoMalaEntregue luzNoite={luzNoite} texLuz={texLuz} />}

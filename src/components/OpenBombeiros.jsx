@@ -1,15 +1,20 @@
 import { CuboidCollider, RigidBody } from '@react-three/rapier';
 import { Text } from '@react-three/drei';
+import { useMemo } from 'react';
 import * as THREE from 'three';
 import { PALETA3D, SOMBRA_SOLIDA, TINTAS } from '../brand/paleta3d.js';
 import { CALCADA_EXTRA } from '../city/geometria.js';
 import { BOMBEIROS_LAYOUT } from '../city/fase2-open.js';
 import { useGame } from '../store/useGame.js';
 import { perfilVisual } from '../visual/world-style.js';
+import { useCeuId } from '../ceu.js';
+import { iluminacaoNoturna } from '../visual/iluminacao-noturna.js';
+import { obterTexturaLuzRadial } from '../visual/luz-radial.js';
+import { FASE2_LUZES } from '../city/detalhes-lugares.js';
 
 const TRACO = 0.2;
 
-function CaminhaoBombeiros({ x, z }) {
+function CaminhaoBombeiros({ x, z, luzNoite }) {
   return (
     <group position={[x, 0.02, z]}>
       <mesh position={[0.3, 0.02, 0.3]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -51,7 +56,7 @@ function CaminhaoBombeiros({ x, z }) {
       </mesh>
       <mesh position={[1.85, 1.82, 0]}>
         <boxGeometry args={[0.35, 0.24, 0.7]} />
-        <meshStandardMaterial color={TINTAS.sun} roughness={0.4} />
+        <meshStandardMaterial color={TINTAS.sun} emissive={TINTAS.glow} emissiveIntensity={luzNoite.ativa ? 1.0 : 0.12} roughness={0.35} />
       </mesh>
       {[-1.4, 1.6].map((rx) =>
         [-1.02, 1.02].map((rz) => (
@@ -68,6 +73,9 @@ function CaminhaoBombeiros({ x, z }) {
 export function OpenBombeiros({ floorPos }) {
   const preferencias = useGame((s) => s.preferencias);
   const visual = perfilVisual(preferencias);
+  const ceuId = useCeuId();
+  const luzNoite = iluminacaoNoturna(ceuId, { tranquilo: visual.tranquilo });
+  const texLuz = useMemo(() => obterTexturaLuzRadial('quente'), []);
   const [x, z] = floorPos;
   const [w, h, l] = BOMBEIROS_LAYOUT.size;
   const { torre, caminhao, hidrante } = BOMBEIROS_LAYOUT;
@@ -124,7 +132,7 @@ export function OpenBombeiros({ floorPos }) {
             </mesh>
             <mesh position={[0, 1.5, 0.06]}>
               <boxGeometry args={[4.6, 0.75, 0.08]} />
-              <meshStandardMaterial color="#FFF1C2" roughness={0.4} />
+              <meshStandardMaterial color="#FFF1C2" emissive={TINTAS.glow} emissiveIntensity={luzNoite.ativa ? 0.95 : 0.08} roughness={0.4} />
             </mesh>
             <mesh position={[0, -1.85, 0.06]}>
               <boxGeometry args={[5.2, 0.35, 0.08]} />
@@ -154,7 +162,7 @@ export function OpenBombeiros({ floorPos }) {
           </mesh>
           <mesh position={[0, torre.h - 1.2, 0]}>
             <boxGeometry args={[torre.w + 0.12, 1.1, torre.l + 0.12]} />
-            <meshStandardMaterial color="#FFF1C2" roughness={0.4} />
+            <meshStandardMaterial color="#FFF1C2" emissive={TINTAS.glow} emissiveIntensity={luzNoite.ativa ? 0.95 : 0.08} roughness={0.4} />
           </mesh>
           <mesh position={[0, torre.h + 0.25, 0]}>
             <boxGeometry args={[torre.w + 0.5, 0.5, torre.l + 0.5]} />
@@ -162,11 +170,30 @@ export function OpenBombeiros({ floorPos }) {
           </mesh>
           <mesh position={[0, torre.h + 0.85, 0]}>
             <cylinderGeometry args={[0.45, 0.55, 0.7, 12]} />
-            <meshStandardMaterial color={TINTAS.sun} roughness={0.4} />
+            <meshStandardMaterial color={TINTAS.sun} emissive={TINTAS.glow} emissiveIntensity={luzNoite.ativa ? 1.05 : 0.12} roughness={0.35} />
           </mesh>
         </group>
 
-        <CaminhaoBombeiros x={caminhao.x} z={caminhao.z} />
+        <CaminhaoBombeiros x={caminhao.x} z={caminhao.z} luzNoite={luzNoite} />
+
+        {FASE2_LUZES.BOMBEIROS.map(([px, pz], i) => (
+          <group key={'poste-bomb-' + i} position={[px, 0, pz]}>
+            <mesh position={[0, 1.4, 0]}>
+              <cylinderGeometry args={[0.09, 0.12, 2.8, 8]} />
+              <meshLambertMaterial color={TINTAS.violetDeep} />
+            </mesh>
+            <mesh position={[0, 3.04, 0]}>
+              <sphereGeometry args={[0.32, 10, 10]} />
+              <meshStandardMaterial color={PALETA3D.luminaria} emissive={PALETA3D.luminaria} emissiveIntensity={luzNoite.emissivePoste} roughness={0.25} />
+            </mesh>
+            {luzNoite.ativa && texLuz && (
+              <mesh position={[0, 0.045, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                <circleGeometry args={[4.8, 22]} />
+                <meshBasicMaterial map={texLuz} transparent opacity={Math.min(1, luzNoite.opacidadePoste * 2.1)} depthWrite={false} />
+              </mesh>
+            )}
+          </group>
+        ))}
 
         {visual.detalhes && (
           <group position={[hidrante.x, 0.08, hidrante.z]}>
