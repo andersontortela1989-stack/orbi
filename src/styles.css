@@ -2891,8 +2891,8 @@ html.orbi-modo-tranquilo .sensory-panel {
 .intro-carro-svg {
   position: absolute;
   left: 50%;
-  bottom: 18%;
-  width: min(220px, 52vw);
+  top: 22%;
+  width: min(260px, 54vw);
   transform: translateX(-50%);
   z-index: 2;
 }
@@ -2900,7 +2900,8 @@ html.orbi-modo-tranquilo .sensory-panel {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 .cad-historia-btn {
   min-height: 44px;
