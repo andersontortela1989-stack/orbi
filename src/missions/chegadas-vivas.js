@@ -2431,6 +2431,467 @@ export const ELEMENTOS_AREA_KIDS = Object.freeze([
 
 const sortearPerguntaAreaKids = criarGeradorFase2('SHOPPING', ELEMENTOS_AREA_KIDS, 'leituraGlobal');
 
+
+// ==================== HOSPITAL · PORTO · FAROL =========================
+// Bloco 9 — fecha 100% dos prédios exploráveis da cidade em 3 faixas.
+
+const BANCOS_BLOCO9 = Object.freeze({
+  HOSPITAL: {
+    '3-5': [
+      {
+        id: 'hosp-35-esteto',
+        resposta: 'ESTETOSCÓPIO',
+        tituloAntes: 'O QUE O MÉDICO USA PRA OUVIR O',
+        tituloDestaque: 'CORAÇÃO',
+        opcoes: [
+          { valor: 'ESTETOSCÓPIO', emoji: '🩺', rotulo: 'ESTETOSCÓPIO' },
+          { valor: 'MARTELO',      emoji: '🔨', rotulo: 'MARTELO' },
+          { valor: 'COLHER',       emoji: '🥄', rotulo: 'COLHER' },
+        ],
+        frasePergunta: 'O que o médico usa no hospital para ouvir o coração batendo?',
+        fraseAcerto: 'Isso! Com o estetoscópio o médico ouve o coração tum-tum!',
+        fraseTenteDeNovo: 'Qual objeto o médico coloca no peito pra ouvir o coração?',
+        fraseRevela: 'É o estetoscópio! Ele ajuda a ouvir o coração.',
+      },
+      {
+        id: 'hosp-35-curativo',
+        resposta: 'CURATIVO',
+        tituloAntes: 'QUANDO A GENTE RALA O JOELHO, O QUE',
+        tituloDestaque: 'PROTEGE',
+        opcoes: [
+          { valor: 'CURATIVO', emoji: '🩹', rotulo: 'CURATIVO' },
+          { valor: 'LÁPIS',    emoji: '✏️', rotulo: 'LÁPIS' },
+          { valor: 'CHAVE',    emoji: '🔑', rotulo: 'CHAVE' },
+        ],
+        frasePergunta: 'Quando a gente rala o joelho, o que a gente coloca depois de limpar para proteger?',
+        fraseAcerto: 'Muito bem! O curativo protege o machucado enquanto ele sara!',
+        fraseTenteDeNovo: 'O que gruda direitinho pra proteger um ralado?',
+        fraseRevela: 'É o curativo! Ele protege o machucado.',
+      },
+      {
+        id: 'hosp-35-escova',
+        resposta: 'ESCOVA DE DENTES',
+        tituloAntes: 'O QUE DEIXA OS DENTES BEM',
+        tituloDestaque: 'LIMPINHOS',
+        opcoes: [
+          { valor: 'ESCOVA DE DENTES', emoji: '🪥', rotulo: 'ESCOVA DE DENTES' },
+          { valor: 'PENTE',            emoji: '🪮', rotulo: 'PENTE' },
+          { valor: 'SAPATO',           emoji: '👟', rotulo: 'SAPATO' },
+        ],
+        frasePergunta: 'O que a gente usa depois de comer para deixar os dentes bem limpinhos?',
+        fraseAcerto: 'Isso! A escova de dentes deixa o sorriso saudável e brilhando!',
+        fraseTenteDeNovo: 'O que a gente usa pra cuidar dos dentes todo dia?',
+        fraseRevela: 'É a escova de dentes!',
+      },
+    ],
+    '6-7': [
+      {
+        id: 'hosp-67-maos',
+        resposta: 'LAVAR AS MÃOS',
+        tituloAntes: 'ANTES DE COMER, QUAL HÁBITO ESPANTA OS',
+        tituloDestaque: 'BICHINHOS INVISÍVEIS',
+        opcoes: [
+          { valor: 'LAVAR AS MÃOS', emoji: '🧼', rotulo: 'LAVAR AS MÃOS' },
+          { valor: 'PULAR CORDA',   emoji: '🤸', rotulo: 'PULAR CORDA' },
+          { valor: 'ASSISTIR TV',   emoji: '📺', rotulo: 'ASSISTIR TV' },
+        ],
+        frasePergunta: 'Antes de comer e depois de brincar, qual hábito com água e sabão protege nossa saúde?',
+        fraseAcerto: 'Isso! Lavar as mãos com água e sabão espanta os germes!',
+        fraseTenteDeNovo: 'O que fazemos na pia com sabonete antes de comer?',
+        fraseRevela: 'É lavar as mãos com água e sabão.',
+      },
+      {
+        id: 'hosp-67-agua',
+        resposta: 'BEBER ÁGUA',
+        tituloAntes: 'PARA MANTER O CORPO HIDRATADO, A GENTE PRECISA',
+        tituloDestaque: 'FAZER O QUÊ',
+        opcoes: [
+          { valor: 'BEBER ÁGUA',    emoji: '💧', rotulo: 'BEBER ÁGUA' },
+          { valor: 'COMER BALA',    emoji: '🍬', rotulo: 'COMER BALA' },
+          { valor: 'FICAR SEM DORMIR', emoji: '🦉', rotulo: 'FICAR SEM DORMIR' },
+        ],
+        frasePergunta: 'Para o corpo funcionar bem e ficar hidratado o dia inteiro, o que precisamos fazer sempre?',
+        fraseAcerto: 'Muito bem! Beber água ao longo do dia dá energia e cuida do corpo!',
+        fraseTenteDeNovo: 'O que mata a sede e hidrata o corpo de verdade?',
+        fraseRevela: 'Precisamos beber água todos os dias.',
+      },
+      {
+        id: 'hosp-67-sono',
+        resposta: 'DORMIR BEM',
+        tituloAntes: 'O QUE RECARREGA A ENERGIA DO CORPO À',
+        tituloDestaque: 'NOITE',
+        opcoes: [
+          { valor: 'DORMIR BEM',     emoji: '😴', rotulo: 'DORMIR BEM' },
+          { valor: 'CORRER NA SALA', emoji: '🏃', rotulo: 'CORRER NA SALA' },
+          { valor: 'VER TELAS',      emoji: '📱', rotulo: 'VER TELAS' },
+        ],
+        frasePergunta: 'À noite, o que ajuda o corpo a crescer e recarregar toda a energia para o dia seguinte?',
+        fraseAcerto: 'Isso mesmo! Uma boa noite de sono recarrega o corpo e a mente!',
+        fraseTenteDeNovo: 'O que a gente faz na cama à noite para descansar?',
+        fraseRevela: 'É dormir bem todas as noites.',
+      },
+    ],
+    '8-10': [
+      {
+        id: 'hosp-810-pulmoes',
+        resposta: 'PULMÕES',
+        tituloAntes: 'QUAIS ÓRGÃOS ENCHEM DE AR QUANDO A GENTE',
+        tituloDestaque: 'RESPIRA',
+        opcoes: [
+          { valor: 'PULMÕES',  emoji: '🫁', rotulo: 'PULMÕES' },
+          { valor: 'ESTÔMAGO', emoji: '🍽️', rotulo: 'ESTÔMAGO' },
+          { valor: 'OSSOS',    emoji: '🦴', rotulo: 'OSSOS' },
+        ],
+        frasePergunta: 'Quais órgãos dentro do peito se enchem de ar toda vez que a gente respira?',
+        fraseAcerto: 'Acertou! Os pulmões levam oxigênio pro corpo a cada respiração!',
+        fraseTenteDeNovo: 'Quais órgãos trabalham quando puxamos e soltamos o ar?',
+        fraseRevela: 'São os pulmões!',
+      },
+      {
+        id: 'hosp-810-coracao',
+        resposta: 'CORAÇÃO',
+        tituloAntes: 'QUAL ÓRGÃO BOMBEIA O SANGUE PRO',
+        tituloDestaque: 'CORPO TODO',
+        opcoes: [
+          { valor: 'CORAÇÃO', emoji: '❤️', rotulo: 'CORAÇÃO' },
+          { valor: 'ORELHA',  emoji: '👂', rotulo: 'ORELHA' },
+          { valor: 'PELE',    emoji: '✋', rotulo: 'PELE' },
+        ],
+        frasePergunta: 'Qual órgão funciona como uma bomba levando sangue para todas as partes do corpo?',
+        fraseAcerto: 'Muito bem! O coração bate sem parar bombeando sangue pro corpo inteiro!',
+        fraseTenteDeNovo: 'Qual órgão bate forte no peito levando sangue pro corpo?',
+        fraseRevela: 'É o coração!',
+      },
+      {
+        id: 'hosp-810-ossos',
+        resposta: 'ESQUELETO',
+        tituloAntes: 'O CONJUNTO DE OSSOS QUE SUSTENTA O CORPO É O',
+        tituloDestaque: 'QUAL NOME',
+        opcoes: [
+          { valor: 'ESQUELETO', emoji: '🦴', rotulo: 'ESQUELETO' },
+          { valor: 'CABELO',    emoji: '💇', rotulo: 'CABELO' },
+          { valor: 'UNHA',      emoji: '💅', rotulo: 'UNHA' },
+        ],
+        frasePergunta: 'Como se chama o conjunto de ossos que sustenta o corpo e protege nossos órgãos?',
+        fraseAcerto: 'Isso! O esqueleto dá firmeza ao corpo e protege órgãos importantes!',
+        fraseTenteDeNovo: 'Como chamamos a estrutura de ossos do corpo humano?',
+        fraseRevela: 'É o esqueleto!',
+      },
+    ],
+  },
+  PORTO: {
+    '3-5': [
+      {
+        id: 'porto-35-navio',
+        resposta: 'NAVIO',
+        tituloAntes: 'QUAL TRANSPORTE VIAJA PELO',
+        tituloDestaque: 'MAR',
+        opcoes: [
+          { valor: 'NAVIO', emoji: '🚢', rotulo: 'NAVIO' },
+          { valor: 'ÔNIBUS', emoji: '🚌', rotulo: 'ÔNIBUS' },
+          { valor: 'BICICLETA', emoji: '🚲', rotulo: 'BICICLETA' },
+        ],
+        frasePergunta: 'Qual desses transportes chega no porto viajando pela água do mar?',
+        fraseAcerto: 'Isso! O navio navega pelas águas e atraca no porto!',
+        fraseTenteDeNovo: 'Qual transporte grande anda na água?',
+        fraseRevela: 'É o navio! Ele viaja pelo mar.',
+      },
+      {
+        id: 'porto-35-ancora',
+        resposta: 'ÂNCORA',
+        tituloAntes: 'O QUE SEGURA O BARCO PARADO NA',
+        tituloDestaque: 'ÁGUA',
+        opcoes: [
+          { valor: 'ÂNCORA', emoji: '⚓', rotulo: 'ÂNCORA' },
+          { valor: 'BALÃO',  emoji: '🎈', rotulo: 'BALÃO' },
+          { valor: 'PIPA',   emoji: '🪁', rotulo: 'PIPA' },
+        ],
+        frasePergunta: 'O que o barco desce até o fundo da água para ficar paradinho sem sair do lugar?',
+        fraseAcerto: 'Muito bem! A âncora pesada segura o barco parado!',
+        fraseTenteDeNovo: 'Qual objeto pesado segura o barco no mar?',
+        fraseRevela: 'É a âncora!',
+      },
+      {
+        id: 'porto-35-colete',
+        resposta: 'COLETE',
+        tituloAntes: 'PARA PASSEAR DE BARCO COM SEGURANÇA, O QUE',
+        tituloDestaque: 'VESTIR',
+        opcoes: [
+          { valor: 'COLETE', emoji: '🦺', rotulo: 'COLETE' },
+          { valor: 'PATINS', emoji: '🛼', rotulo: 'PATINS' },
+          { valor: 'CACHECOL', emoji: '🧣', rotulo: 'CACHECOL' },
+        ],
+        frasePergunta: 'O que vestimos ao entrar num barco para boiar e ficar bem seguros na água?',
+        fraseAcerto: 'Isso! O colete salva-vidas ajuda a boiar e protege no barco!',
+        fraseTenteDeNovo: 'Qual equipamento a gente veste no corpo quando vai andar de barco?',
+        fraseRevela: 'É o colete salva-vidas.',
+      },
+    ],
+    '6-7': [
+      {
+        id: 'porto-67-flutua',
+        habilidade: 'cienciasVida',
+        resposta: 'BARQUINHO DE MADEIRA',
+        tituloAntes: 'NA ÁGUA DO PORTO, QUAL DESSES',
+        tituloDestaque: 'FLUTUA',
+        opcoes: [
+          { valor: 'BARQUINHO DE MADEIRA', emoji: '⛵', rotulo: 'BARQUINHO DE MADEIRA' },
+          { valor: 'PEDRA PESADA',         emoji: '🪨', rotulo: 'PEDRA PESADA' },
+          { valor: 'MOEDA DE FERRO',       emoji: '🪙', rotulo: 'MOEDA DE FERRO' },
+        ],
+        frasePergunta: 'Se colocarmos na água do porto, qual destes objetos flutua em vez de afundar?',
+        fraseAcerto: 'Isso! A madeira é leve na água e faz o barquinho flutuar!',
+        fraseTenteDeNovo: 'Qual desses fica boiando por cima da água?',
+        fraseRevela: 'É o barquinho de madeira! Ele flutua.',
+      },
+      {
+        id: 'porto-67-conteiner',
+        resposta: 'CONTÊINER',
+        tituloAntes: 'ONDE AS CARGAS VIAJAM PROTEGIDAS NO',
+        tituloDestaque: 'NAVIO',
+        opcoes: [
+          { valor: 'CONTÊINER', emoji: '📦', rotulo: 'CONTÊINER' },
+          { valor: 'CESTA',     emoji: '🧺', rotulo: 'CESTA' },
+          { valor: 'ENVELOPE',  emoji: '✉️', rotulo: 'ENVELOPE' },
+        ],
+        frasePergunta: 'Como se chama aquela caixa gigante de metal colorida que leva cargas nos navios do porto?',
+        fraseAcerto: 'Muito bem! O contêiner protege as mercadorias durante toda a viagem pelo mar!',
+        fraseTenteDeNovo: 'Qual caixa gigante e colorida o guindaste empilha no porto?',
+        fraseRevela: 'É o contêiner!',
+      },
+      {
+        id: 'porto-67-guindaste',
+        resposta: 'GUINDASTE',
+        tituloAntes: 'QUAL MÁQUINA ALTA LEVANTA AS CAIXAS PESADAS DO',
+        tituloDestaque: 'PORTO',
+        opcoes: [
+          { valor: 'GUINDASTE', emoji: '🏗️', rotulo: 'GUINDASTE' },
+          { valor: 'VASSOURA',  emoji: '🧹', rotulo: 'VASSOURA' },
+          { valor: 'TESOURA',   emoji: '✂️', rotulo: 'TESOURA' },
+        ],
+        frasePergunta: 'Qual máquina bem alta ergue os contêineres pesados do navio até o caminhão?',
+        fraseAcerto: 'Isso! O guindaste tem força para levantar toneladas no porto!',
+        fraseTenteDeNovo: 'Qual máquina gigante ergue cargas pesadas no cais?',
+        fraseRevela: 'É o guindaste!',
+      },
+    ],
+    '8-10': [
+      {
+        id: 'porto-810-oposto-norte',
+        habilidade: 'navegacao',
+        resposta: 'SUL',
+        tituloAntes: 'NOS PONTOS CARDEAIS, QUAL DIREÇÃO É OPOSTA AO',
+        tituloDestaque: 'NORTE',
+        opcoes: [
+          { valor: 'SUL',   emoji: '⬇️', rotulo: 'SUL' },
+          { valor: 'LESTE', emoji: '➡️', rotulo: 'LESTE' },
+          { valor: 'OESTE', emoji: '⬅️', rotulo: 'OESTE' },
+        ],
+        frasePergunta: 'Nos pontos cardeais usados pelos navegadores, qual direção fica exatamente oposta ao norte?',
+        fraseAcerto: 'Acertou! O sul fica exatamente na direção oposta ao norte!',
+        fraseTenteDeNovo: 'Pensa na rosa dos ventos: se o norte está em cima, quem está embaixo?',
+        fraseRevela: 'É o sul!',
+      },
+      {
+        id: 'porto-810-sol-nasce',
+        habilidade: 'navegacao',
+        resposta: 'LESTE',
+        tituloAntes: 'EM QUAL PONTO CARDEAL O SOL',
+        tituloDestaque: 'NASCE',
+        opcoes: [
+          { valor: 'LESTE', emoji: '🌅', rotulo: 'LESTE' },
+          { valor: 'NORTE', emoji: '⬆️', rotulo: 'NORTE' },
+          { valor: 'SUL',   emoji: '⬇️', rotulo: 'SUL' },
+        ],
+        frasePergunta: 'Para se orientar no mar pela manhã, em qual ponto cardeal vemos o sol nascer?',
+        fraseAcerto: 'Muito bem! O sol nasce no leste e se põe no oeste!',
+        fraseTenteDeNovo: 'Lembra da orientação pelo sol: qual direção marca o nascer do sol?',
+        fraseRevela: 'O sol nasce no leste.',
+      },
+      {
+        id: 'porto-810-cargueiro',
+        habilidade: 'leituraGlobal',
+        resposta: 'IMPORTAÇÃO E EXPORTAÇÃO',
+        tituloAntes: 'OS NAVIOS DO PORTO LEVAM E TRAZEM PRODUTOS ENTRE',
+        tituloDestaque: 'PAÍSES',
+        opcoes: [
+          { valor: 'IMPORTAÇÃO E EXPORTAÇÃO', emoji: '🌍', rotulo: 'IMPORTAÇÃO E EXPORTAÇÃO' },
+          { valor: 'APENAS PASSEIO',          emoji: '🎡', rotulo: 'APENAS PASSEIO' },
+          { valor: 'SÓ PESCA DE RIO',         emoji: '🎣', rotulo: 'SÓ PESCA DE RIO' },
+        ],
+        frasePergunta: 'Como chamamos essa troca de produtos que entram e saem pelos portos entre países?',
+        fraseAcerto: 'Isso! Pelos portos acontecem a importação e a exportação no mundo todo!',
+        fraseTenteDeNovo: 'Qual nome define trazer produtos de fora e enviar produtos para outros países?',
+        fraseRevela: 'É a importação e exportação.',
+      },
+    ],
+  },
+  FAROL: {
+    '3-5': [
+      {
+        id: 'farol-35-noite',
+        resposta: 'À NOITE',
+        tituloAntes: 'QUANDO A LUZ DO FAROL BRILHA MAIS',
+        tituloDestaque: 'FORTE',
+        opcoes: [
+          { valor: 'À NOITE',    emoji: '🌙', rotulo: 'À NOITE' },
+          { valor: 'NO ALMOÇO',  emoji: '🍽️', rotulo: 'NO ALMOÇO' },
+          { valor: 'DE MANHÃ',   emoji: '🌅', rotulo: 'DE MANHÃ' },
+        ],
+        frasePergunta: 'Quando a luz lá no alto do farol brilha forte para ajudar quem está no mar?',
+        fraseAcerto: 'Isso! À noite, quando fica escuro, o farol ilumina o caminho!',
+        fraseTenteDeNovo: 'Em que hora do dia o céu fica escuro e a gente precisa de luz?',
+        fraseRevela: 'É à noite!',
+      },
+      {
+        id: 'farol-35-luz',
+        resposta: 'LUZ',
+        tituloAntes: 'O QUE GIRA LÁ NO ALTO DO',
+        tituloDestaque: 'FAROL',
+        opcoes: [
+          { valor: 'LUZ',    emoji: '💡', rotulo: 'LUZ' },
+          { valor: 'BOLA',   emoji: '⚽', rotulo: 'BOLA' },
+          { valor: 'ÁRVORE', emoji: '🌳', rotulo: 'ÁRVORE' },
+        ],
+        frasePergunta: 'O que gira lá no topo da torre do farol para os barcos enxergarem de longe?',
+        fraseAcerto: 'Muito bem! Uma luz bem forte gira lá no alto do farol!',
+        fraseTenteDeNovo: 'O que brilha no escuro lá em cima do farol?',
+        fraseRevela: 'É a luz do farol!',
+      },
+      {
+        id: 'farol-35-beira',
+        resposta: 'PERTO DO MAR',
+        tituloAntes: 'ONDE FICA CONSTRUÍDO O',
+        tituloDestaque: 'FAROL',
+        opcoes: [
+          { valor: 'PERTO DO MAR', emoji: '🌊', rotulo: 'PERTO DO MAR' },
+          { valor: 'NO DESERTO',   emoji: '🏜️', rotulo: 'NO DESERTO' },
+          { valor: 'NA FLORESTA',  emoji: '🌲', rotulo: 'NA FLORESTA' },
+        ],
+        frasePergunta: 'Onde o farol fica construído para ajudar os marinheiros?',
+        fraseAcerto: 'Isso! O farol fica bem pertinho do mar, na costa!',
+        fraseTenteDeNovo: 'Onde navegam os barcos que o farol ajuda?',
+        fraseRevela: 'O farol fica perto do mar.',
+      },
+    ],
+    '6-7': [
+      {
+        id: 'farol-67-guiar',
+        habilidade: 'navegacao',
+        resposta: 'GUIAR OS BARCOS',
+        tituloAntes: 'PARA QUE SERVE A LUZ DO',
+        tituloDestaque: 'FAROL',
+        opcoes: [
+          { valor: 'GUIAR OS BARCOS', emoji: '⛵', rotulo: 'GUIAR OS BARCOS' },
+          { valor: 'SECAGEM DE ROUPA', emoji: '👕', rotulo: 'SECAGEM DE ROUPA' },
+          { valor: 'ESQUENTAR A ÁGUA', emoji: '♨️', rotulo: 'ESQUENTAR A ÁGUA' },
+        ],
+        frasePergunta: 'Para que serve o feixe de luz que gira no alto do farol?',
+        fraseAcerto: 'Isso! Ele guia os barcos no escuro e avisa onde há pedras na costa!',
+        fraseTenteDeNovo: 'Como a luz do farol ajuda os marinheiros à noite?',
+        fraseRevela: 'Ela serve para guiar os barcos com segurança.',
+      },
+      {
+        id: 'farol-67-alto',
+        resposta: 'VER DE BEM LONGE',
+        tituloAntes: 'POR QUE O FAROL É UMA TORRE TÃO',
+        tituloDestaque: 'ALTA',
+        opcoes: [
+          { valor: 'VER DE BEM LONGE', emoji: '🔭', rotulo: 'VER DE BEM LONGE' },
+          { valor: 'ESCONDER A LUZ',   emoji: '🙈', rotulo: 'ESCONDER A LUZ' },
+          { valor: 'GUARDAR CARROS',   emoji: '🚗', rotulo: 'GUARDAR CARROS' },
+        ],
+        frasePergunta: 'Por que o farol é construído como uma torre bem alta na beira do mar?',
+        fraseAcerto: 'Muito bem! Quanto mais alto o farol, mais longe os barcos conseguem ver a luz!',
+        fraseTenteDeNovo: 'O que fica mais fácil quando a luz está lá no alto?',
+        fraseRevela: 'Para os barcos verem a luz de bem longe.',
+      },
+      {
+        id: 'farol-67-pedras',
+        resposta: 'PEDRAS NA COSTA',
+        tituloAntes: 'NO ESCURO, O FAROL AVISA OS NAVIOS SOBRE',
+        tituloDestaque: 'QUAL PERIGO',
+        opcoes: [
+          { valor: 'PEDRAS NA COSTA', emoji: '🪨', rotulo: 'PEDRAS NA COSTA' },
+          { valor: 'NUVENS NO CÉU',   emoji: '☁️', rotulo: 'NUVENS NO CÉU' },
+          { valor: 'BORBOLETAS',      emoji: '🦋', rotulo: 'BORBOLETAS' },
+        ],
+        frasePergunta: 'Além de mostrar o caminho do porto, de qual perigo na beira do mar o farol avisa os navios?',
+        fraseAcerto: 'Isso! Ele avisa sobre pedras e recifes para os barcos passarem longe!',
+        fraseTenteDeNovo: 'O que pode bater no casco de um barco perto da praia?',
+        fraseRevela: 'Ele avisa sobre as pedras na costa.',
+      },
+    ],
+    '8-10': [
+      {
+        id: 'farol-810-sombra',
+        resposta: 'BLOQUEAR A LUZ',
+        tituloAntes: 'COMO SE FORMA UMA SOMBRA QUANDO A LUZ DO FAROL',
+        tituloDestaque: 'BRILHA',
+        opcoes: [
+          { valor: 'BLOQUEAR A LUZ', emoji: '🔦', rotulo: 'BLOQUEAR A LUZ' },
+          { valor: 'SOPRAR O VENTO', emoji: '💨', rotulo: 'SOPRAR O VENTO' },
+          { valor: 'FAZER BARULHO',  emoji: '🔊', rotulo: 'FAZER BARULHO' },
+        ],
+        frasePergunta: 'Na ciência da luz, como se forma uma sombra atrás de um objeto?',
+        fraseAcerto: 'Acertou! A sombra aparece quando um objeto bloqueia a passagem da luz!',
+        fraseTenteDeNovo: 'O que acontece com o raio de luz quando um objeto fica na frente dele?',
+        fraseRevela: 'A sombra se forma quando um objeto bloqueia a luz.',
+      },
+      {
+        id: 'farol-810-lente',
+        resposta: 'LENTE',
+        tituloAntes: 'QUAL PEÇA DE VIDRO CONCENTRA A LUZ DO FAROL PRA IR',
+        tituloDestaque: 'MAIS LONGE',
+        opcoes: [
+          { valor: 'LENTE',   emoji: '🔍', rotulo: 'LENTE' },
+          { valor: 'MADEIRA', emoji: '🪵', rotulo: 'MADEIRA' },
+          { valor: 'TECIDO',  emoji: '🧵', rotulo: 'TECIDO' },
+        ],
+        frasePergunta: 'Nos faróis, qual peça de vidro especial concentra a luz em um feixe forte que viaja quilômetros?',
+        fraseAcerto: 'Muito bem! A lente concentra a luz para ela alcançar navios bem distantes!',
+        fraseTenteDeNovo: 'Qual peça transparente de vidro direciona e amplia a luz?',
+        fraseRevela: 'É a lente de vidro do farol.',
+      },
+      {
+        id: 'farol-810-rotacao',
+        habilidade: 'navegacao',
+        resposta: 'ROTAÇÃO DA TERRA',
+        tituloAntes: 'O QUE FAZ EXISTIR O DIA E A',
+        tituloDestaque: 'NOITE',
+        opcoes: [
+          { valor: 'ROTAÇÃO DA TERRA', emoji: '🌍', rotulo: 'ROTAÇÃO DA TERRA' },
+          { valor: 'ONDAS DO MAR',     emoji: '🌊', rotulo: 'ONDAS DO MAR' },
+          { valor: 'CHUVA FORTE',      emoji: '🌧️', rotulo: 'CHUVA FORTE' },
+        ],
+        frasePergunta: 'O que faz o planeta alternar entre o dia iluminado pelo sol e a noite em que o farol acende?',
+        fraseAcerto: 'Isso! O movimento de rotação da Terra em torno de si mesma cria o dia e a noite!',
+        fraseTenteDeNovo: 'Qual movimento do nosso planeta faz o sol aparecer e desaparecer no céu?',
+        fraseRevela: 'É o movimento de rotação da Terra.',
+      },
+    ],
+  },
+});
+
+function criarGeradorBloco9(idLugar, habilidadePadrao) {
+  return function sortearPerguntaBloco9(lugar, faixa = '3-5') {
+    const faixaAtiva = normalizarFaixaEtaria(faixa);
+    return sortearDeBancoFaixa({
+      chave: `${idLugar}:${faixaAtiva}`,
+      banco: BANCOS_BLOCO9[idLugar][faixaAtiva],
+      lugar,
+      faixa: faixaAtiva,
+      idLugar,
+      habilidadePadrao,
+      dicaPadrao: 'MOSTRA PRO ÓRBI!',
+    });
+  };
+}
+
+const sortearPerguntaHospital = criarGeradorBloco9('HOSPITAL', 'cienciasVida');
+const sortearPerguntaPorto = criarGeradorBloco9('PORTO', 'leituraGlobal');
+const sortearPerguntaFarol = criarGeradorBloco9('FAROL', 'cienciasVida');
+
 // slug do prédio → gerador de pergunta.
 const GERADORES = {
   ZOO: sortearPerguntaAnimal,
@@ -2447,6 +2908,9 @@ const GERADORES = {
   MUSEU: sortearPerguntaMuseu,
   AEROPORTO: sortearPerguntaAeroporto,
   AREA_KIDS: sortearPerguntaAreaKids,
+  HOSPITAL: sortearPerguntaHospital,
+  PORTO: sortearPerguntaPorto,
+  FAROL: sortearPerguntaFarol,
 };
 
 // Invariante de montabilidade do quiz de bandeiras (mesmo espírito do contrato
