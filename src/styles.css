@@ -2921,3 +2921,21 @@ html.orbi-modo-tranquilo .sensory-panel {
 .cad-adesivo--origem {
   background: #FFFBF0;
 }
+
+/* Bloco 4 — Polimento Mobile (PWA + toque fluido) */
+html,
+body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
