@@ -664,7 +664,7 @@ export function sortearPerguntaClube(lugar = 'ESTÁDIO', faixa = '3-5') {
       tituloDepois: '?',
       mostra: null,
       opcoes,
-      dica: `DICA: ${certo.cores.toUpperCase()}`,
+      dica: `DICA: ${certo.cores.toUpperCase()} · ${certo.estado.toUpperCase()} · REGIÃO ${certo.regiao.toUpperCase()}`,
       descoberta: { categoria: 'clubes', id: certo.slug },
       frasePergunta: `Qual bandeira é ${certo.de} ${certo.nomeVoz}? Dica: é ${certo.cores}!`,
       fraseAcerto: `Isso! ${capitalizar(certo.artigo)} ${certo.nomeVoz} é ${certo.cores}, ${certo.doEstado}, na região ${certo.regiaoVoz}!`,
