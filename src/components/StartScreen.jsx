@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Orbi } from './Orbi.jsx';
+import { StartSky3D } from './StartSky3D.jsx';
 import { AreaPais } from './AreaPais.jsx';
 import { BotaoAreaPais } from './BotaoAreaPais.jsx';
 import { SensorySettings } from './SensorySettings.jsx';
@@ -36,8 +37,23 @@ const SUN_PLANET_SVG =
 // Silhueta idêntica (elo com o mundo do jogo), só a cor muda: casinhas em
 // tons crepúsculo e janelas ACESAS (creme quente) = cidade ao anoitecer.
 const GROUND_SVG = `
-  <svg viewBox="0 0 1280 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <svg viewBox="-640 0 2560 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="farolFeixe" x1="0%" y1="50%" x2="100%" y2="50%">
+        <stop offset="0%" stop-color="#FFE9A8" stop-opacity="0.55"/>
+        <stop offset="100%" stop-color="#FFE9A8" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
     <g opacity="0.96">
+      <!-- Farol da cidade com feixe de luz suave -->
+      <g class="start-farol">
+        <polygon class="start-farol-feixe" points="104,52 340,12 340,94" fill="url(#farolFeixe)"/>
+        <path d="M84 164 L92 64 L114 64 L122 164 Z" fill="#F4F6FF" stroke="#1C2746" stroke-width="5"/>
+        <path d="M88 124 L118 124 L120 144 L86 144 Z" fill="#D9483B"/>
+        <path d="M90 88 L116 88 L117 104 L89 104 Z" fill="#D9483B"/>
+        <rect x="88" y="46" width="30" height="18" rx="4" fill="#FFE9A8" stroke="#1C2746" stroke-width="4"/>
+        <path d="M84 48 L103 30 L122 48 Z" fill="#D9483B" stroke="#1C2746" stroke-width="4"/>
+      </g>
       <g>
         <rect x="150" y="92" width="74" height="96" rx="14" fill="#8E9FD4" stroke="#1C2746" stroke-width="5"/>
         <rect x="166" y="110" width="18" height="18" rx="4" fill="#FFE9A8" stroke="#1C2746" stroke-width="3"/>
@@ -57,9 +73,20 @@ const GROUND_SVG = `
         <rect x="1099" y="116" width="18" height="18" rx="4" fill="#FFE9A8" stroke="#1C2746" stroke-width="3"/>
       </g>
     </g>
-    <path d="M0 120 Q 360 64 640 96 Q 960 128 1280 92 L1280 300 L0 300 Z" fill="#6E5AA0" stroke="#1C2746" stroke-width="6"/>
+    <!-- Colina contínua full-bleed (de -640 a 1920, zero corte lateral no widescreen) -->
+    <path d="M-640 120 Q -320 96 0 116 Q 360 64 640 96 Q 960 128 1280 96 Q 1600 72 1920 112 L1920 300 L-640 300 Z" fill="#6E5AA0" stroke="#1C2746" stroke-width="6"/>
     <path d="M120 300 Q 220 214 320 300 Z" fill="#574484" opacity="0.32"/>
     <path d="M900 300 Q 1010 206 1120 300 Z" fill="#574484" opacity="0.32"/>
+    <!-- Navezinha do Órbi pousada na colina (elo com a cidade 3D) -->
+    <g class="start-nave-colina" transform="translate(1152, 62)">
+      <ellipse cx="28" cy="72" rx="34" ry="9" fill="#5EA67A" stroke="#1C2746" stroke-width="4"/>
+      <path d="M12 58 L2 68 L14 66 Z" fill="#D9483B" stroke="#1C2746" stroke-width="3"/>
+      <path d="M44 58 L54 68 L42 66 Z" fill="#D9483B" stroke="#1C2746" stroke-width="3"/>
+      <path d="M16 62 L18 26 Q28 8 38 26 L40 62 Z" fill="#F4F6FF" stroke="#1C2746" stroke-width="4"/>
+      <path d="M18 26 Q28 8 38 26 Z" fill="#D9483B" stroke="#1C2746" stroke-width="3"/>
+      <circle cx="28" cy="40" r="7" fill="#9BD7FF" stroke="#1C2746" stroke-width="3"/>
+      <circle cx="28" cy="10" r="4" fill="#FFC53D" stroke="#1C2746" stroke-width="2.5"/>
+    </g>
   </svg>`;
 
 // estrela-adesivo: MESMO shape da intro "A Chegada" (coerência intro→abertura).
@@ -101,6 +128,8 @@ function Raw({ html, className, style }) {
 
 export function StartScreen({ onPlay, onVerHistoria, onPrepararJogo }) {
   const introVista = useGame((s) => s.introVista);
+  const preferencias = useGame((s) => s.preferencias);
+  const ceu3dAtivo = Boolean(preferencias?.animacoes && preferencias?.detalhesVisuais && !preferencias?.modoTranquilo);
   const [scale, setScale] = useState(1);
   const [pose, setPose] = useState('acenando');
   const [pressed, setPressed] = useState(false);
@@ -139,6 +168,7 @@ export function StartScreen({ onPlay, onVerHistoria, onPrepararJogo }) {
 
   return (
     <div className="orbi-start">
+      <StartSky3D ativo={ceu3dAtivo} />
       <div className="start-screen" style={{ transform: `scale(${scale})` }}>
         {/* DECOR — céu de entardecer espacial: planetas estáveis + estrelas calmas */}
         <div className="start-decor">
