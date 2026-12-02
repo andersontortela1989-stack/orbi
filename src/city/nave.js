@@ -9,7 +9,7 @@
  * Inversão pedagógica: a criança é a guia da Terra; o Órbi é o visitante curioso.
  */
 
-export const NAVE_POS = Object.freeze([-28, -16]); // [x, z] área livre ao sul-oeste do Centro
+export const NAVE_POS = Object.freeze([-52, -4]); // [x, z] clareira livre fora das pistas e bairros
 export const NAVE_RAIO_ZONA = 6.5;
 
 export const QUADROS_HISTORIA = Object.freeze([
