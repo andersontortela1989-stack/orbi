@@ -63,6 +63,12 @@ const OBJETOS = {
     rotulo: 'FÓSSIL DO MUSEU',
     fato: 'Este fóssil foi levado dos bombeiros até o museu por você!',
   },
+  // Bloco 3 — A História do Órbi
+  'nave-do-orbi': {
+    emoji: '🚀',
+    rotulo: 'NAVE DO ÓRBI',
+    fato: 'Foi nessa navezinha que o Órbi pousou aqui na Terra!',
+  },
 };
 
 /**

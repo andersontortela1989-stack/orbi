@@ -9,6 +9,7 @@ import {
   falaDescoberta,
 } from '../missions/descobertas.js';
 import { Bandeira } from './Bandeira.jsx';
+import { ADESIVOS_ORIGEM } from '../city/nave.js';
 
 /**
  * CADERNINHO DO ÓRBI — o álbum do que ele aprendeu COM a criança.
@@ -42,7 +43,7 @@ import { Bandeira } from './Bandeira.jsx';
  *  Com o caderninho aberto o input de direção não move o carro (ver
  *  useKeyboard) — previsibilidade > física viva sob overlay.
  */
-export function Caderninho() {
+export function Caderninho({ onVerHistoria }) {
   const aberto = useGame((s) => s.caderninhoAberto);
   const descobertas = useGame((s) => s.descobertas);
   const nome = useGame((s) => s.nome);
@@ -111,18 +112,58 @@ export function Caderninho() {
           <div className="cad-titulo">
             O QUE O ÓRBI DESCOBRIU COM {nome || 'VOCÊ'}
           </div>
-          <button
-            type="button"
-            className="cad-fechar"
-            tabIndex={-1}
-            onClick={(e) => {
-              fechar();
-              e.currentTarget.blur();
-            }}
-          >
-            FECHAR
-          </button>
+          <div className="cad-acoes">
+            {onVerHistoria && (
+              <button
+                type="button"
+                className="cad-historia-btn"
+                tabIndex={-1}
+                onClick={(e) => {
+                  fechar();
+                  e.currentTarget.blur();
+                  onVerHistoria();
+                }}
+              >
+                VER HISTÓRIA
+              </button>
+            )}
+            <button
+              type="button"
+              className="cad-fechar"
+              tabIndex={-1}
+              onClick={(e) => {
+                fechar();
+                e.currentTarget.blur();
+              }}
+            >
+              FECHAR
+            </button>
+          </div>
         </div>
+
+        <section className="cad-secao">
+          <div className="cad-secao-titulo">A HISTÓRIA DO ÓRBI</div>
+          <div className="cad-grid">
+            {ADESIVOS_ORIGEM.map((item) => (
+              <button
+                type="button"
+                className="cad-adesivo cad-adesivo--origem"
+                key={item.id}
+                tabIndex={-1}
+                onClick={(e) => {
+                  falarDaAtividade('caderninho', item.fato, { interrupt: true });
+                  e.currentTarget.blur();
+                }}
+              >
+                <span className="cad-emoji" aria-hidden="true">
+                  {item.emoji}
+                </span>
+                <span className="cad-nome">{item.rotulo}</span>
+                <span className="cad-fato">{item.fato}</span>
+              </button>
+            ))}
+          </div>
+        </section>
 
         {CATEGORIAS_CADERNINHO.map((cat) => {
           const achados = descobertas?.[cat.id] ?? [];

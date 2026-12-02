@@ -71,7 +71,7 @@ function ControlsHint() {
   );
 }
 
-export default function GameExperience() {
+export default function GameExperience({ onVerHistoria }) {
   if (FALHA_SIMULADA) throw new Error('falha de carga simulada (?medir=1&falha=carga)');
   // O canvas ortográfico precisa nascer em paisagem. Uma vez liberado, nunca
   // desmonta ao inclinar o aparelho: o guard cobre a tela sem resetar a física.
@@ -167,7 +167,7 @@ export default function GameExperience() {
       <RefuelPanel />
       <GaragemPanel />
       <ChegadaVivaPanel />
-      <Caderninho />
+      <Caderninho onVerHistoria={onVerHistoria} />
       <SensorySettings variant="game" />
       <TouchControls />
       <ControlsHint />

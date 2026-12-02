@@ -2,56 +2,28 @@ import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../store/useGame.js';
 import { falar, pararFala, nomeParaVoz } from '../audio/voz.js';
 import { Orbi } from './Orbi.jsx';
+import {
+  QUADROS_HISTORIA,
+  falaRespostaGuia,
+  legendaRespostaGuia,
+} from '../city/nave.js';
 
 /**
- * INTRO "A CHEGADA" (adendo de narrativa) — sequência 2D no clima Mundo Adesivo.
+ * INTRO "A CHEGADA" (Bloco 3 — A História do Órbi).
  *
- * 3 quadros narrados pela voz do Órbi: espaço → pouso na Terra → encontro
- * ("como você se chama?"). Ao concluir, entra no jogo (a cidade).
+ * 4 quadros narrados pela voz do Órbi:
+ *  espaço → pouso na Terra → carrinho conversível → encontro ("você pode ser meu guia?").
  *
- * Regras invioláveis do adendo:
+ * Regras invioláveis:
  *  - PULAR visível desde o 1º quadro.
- *  - Só toca inteira na 1ª vez (a flag introVista é marcada ao concluir/pular;
- *    quem decide tocar ou não é o App). "Ver a história de novo" reusa este
- *    mesmo componente.
- *  - Ritmo calmo: cada quadro avança por toque/tecla OU sozinho com folga.
- *    O último quadro (encontro) NÃO auto-avança — espera a criança continuar.
- *  - CAIXA ALTA na legenda; narração pt-BR sincronizada (legenda em caixa alta,
- *    voz em caixa normal — o TTS lê melhor).
- *  - prefers-reduced-motion: animações viram cortes simples (gated no CSS).
- *
- * CAPTURA DO NOME (Parte 2): o quadro do encontro tem duas cenas — PERGUNTA
- * (input CAIXA ALTA, letras grandes) e RESPOSTA ("Que nome bonito, {NOME}!…").
- * Sem validação punitiva: aceita o que vier; vazio segue em frente sem
- * sobrescrever um nome já salvo ("ver a história de novo" é o caminho de
- * corrigir — o input vem pré-preenchido). Digitar o nome é o primeiro ato de
- * letramento do jogo.
- *
- * Sem conflito de controles: o jogo (Canvas + teclado) só monta depois desta
- * intro; aqui o teclado é só avanço de quadro — e, no encontro, é do input.
+ *  - Só toca inteira na 1ª vez (flag introVista); "Ver história" reusa este componente.
+ *  - Ritmo calmo: avança por toque/tecla ou sozinho com folga; o último quadro espera a criança.
+ *  - CAIXA ALTA na legenda; narração pt-BR sincronizada.
  */
 
-const QUADROS = [
-  {
-    key: 'espaco',
-    voz: 'Lá longe, em outro planeta, mora o Órbi.',
-    legenda: 'LÁ LONGE, EM OUTRO PLANETA,\nMORA O ÓRBI…',
-  },
-  {
-    key: 'pouso',
-    voz: 'Ele viajou muito e chegou num lugar novo: a Terra!',
-    legenda: 'ELE VIAJOU MUITO E CHEGOU\nNUM LUGAR NOVO: A TERRA!',
-  },
-  {
-    key: 'encontro',
-    voz: 'Oi! Eu sou o Órbi! Como você se chama?',
-    legenda: 'OI! EU SOU O ÓRBI!\nCOMO VOCÊ SE CHAMA?',
-  },
-];
-
-const AUTO_AVANCO_MS = 6000; // folga generosa; sem timer apertando
-const RESPIRO_MS = 800; // respiro entre o fim da fala da resposta e entrar no jogo
-const RESPOSTA_FALLBACK_MS = 4500; // sem suporte a voz: tempo de ler a resposta
+const AUTO_AVANCO_MS = 6000;
+const RESPIRO_MS = 800;
+const RESPOSTA_FALLBACK_MS = 4500;
 
 const ROCKET_SVG = `
 <svg viewBox="0 0 120 168" xmlns="http://www.w3.org/2000/svg">
@@ -63,6 +35,21 @@ const ROCKET_SVG = `
   <circle cx="60" cy="14" r="6" fill="#FFC53D" stroke="#1C2746" stroke-width="4"/>
 </svg>`;
 
+const CAR_SVG = `
+<svg viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="110" cy="112" rx="82" ry="12" fill="#1C2746" opacity="0.18"/>
+  <path d="M32 72 Q36 52 62 52 L148 52 Q182 52 190 74 L190 92 Q190 100 180 100 L40 100 Q30 100 30 90 Z" fill="#F0623E" stroke="#1C2746" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M88 52 L106 32 L132 52" fill="#D9F4FF" stroke="#1C2746" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="76" cy="40" r="18" fill="#FFFFFF" stroke="#1C2746" stroke-width="5"/>
+  <rect x="66" y="34" width="22" height="11" rx="5" fill="#B9E3FA" stroke="#1C2746" stroke-width="3"/>
+  <circle cx="76" cy="16" r="5" fill="#FFC53D" stroke="#1C2746" stroke-width="3"/>
+  <circle cx="176" cy="76" r="9" fill="#FFF3B0" stroke="#1C2746" stroke-width="4"/>
+  <circle cx="66" cy="98" r="18" fill="#1C2746"/>
+  <circle cx="66" cy="98" r="8" fill="#FFFDF7"/>
+  <circle cx="154" cy="98" r="18" fill="#1C2746"/>
+  <circle cx="154" cy="98" r="8" fill="#FFFDF7"/>
+</svg>`;
+
 const HILL_SVG = `
 <svg viewBox="0 0 1280 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
   <path d="M0 120 Q 360 64 640 96 Q 960 128 1280 92 L1280 300 L0 300 Z" fill="#5BBE6E" stroke="#1C2746" stroke-width="6"/>
@@ -70,7 +57,6 @@ const HILL_SVG = `
   <path d="M900 300 Q 1010 206 1120 300 Z" fill="#3F9E52" opacity="0.28"/>
 </svg>`;
 
-// estrelas-adesivo estáticas (posições fixas, calmas) — só no quadro do espaço
 const ESTRELAS = [
   { left: '14%', top: '22%', s: 18 },
   { left: '28%', top: '54%', s: 12 },
@@ -94,24 +80,21 @@ export function IntroChegada({ onConcluir }) {
   const nome = useGame((s) => s.nome);
   const setNome = useGame((s) => s.setNome);
 
-  // captura do nome: o input vem pré-preenchido (corrigir = regravar por cima)
   const [valor, setValor] = useState(nome);
-  const [respondeu, setRespondeu] = useState(false); // encontro: pergunta → resposta
-  const finalizou = useRef(false); // contra dupla conclusão (onEnd da fala + clique)
+  const [respondeu, setRespondeu] = useState(false);
+  const finalizou = useRef(false);
   const respiroTO = useRef(null);
 
-  const quadro = QUADROS[i];
-  const ultimo = i === QUADROS.length - 1;
+  const quadro = QUADROS_HISTORIA[i];
+  const ultimo = i === QUADROS_HISTORIA.length - 1;
 
-  // narração sincronizada por quadro (chega aqui via clique no JOGAR → áudio liberado)
   useEffect(() => {
     falar(quadro.voz, { interrupt: true });
   }, [i, quadro.voz]);
 
-  // auto-avanço com folga (menos no último quadro, que espera a criança)
   useEffect(() => {
     if (ultimo) return;
-    const t = setTimeout(() => setI((n) => Math.min(n + 1, QUADROS.length - 1)), AUTO_AVANCO_MS);
+    const t = setTimeout(() => setI((n) => Math.min(n + 1, QUADROS_HISTORIA.length - 1)), AUTO_AVANCO_MS);
     return () => clearTimeout(t);
   }, [i, ultimo]);
 
@@ -123,20 +106,16 @@ export function IntroChegada({ onConcluir }) {
     onConcluir && onConcluir();
   };
 
-  // confirma o nome (CONTINUAR / Enter no input) → Órbi responde e entra no jogo
   const confirmarNome = (e) => {
     e.preventDefault();
     const v = valor.trim();
-    if (v) setNome(v); // vazio: segue em frente sem apagar um nome já salvo
+    if (v) setNome(v);
     const quem = v || nome;
     setRespondeu(true);
 
-    const texto = quem
-      ? `Que nome bonito, ${nomeParaVoz(quem)}! Eu não conheço nada daqui… me mostra teu mundo?`
-      : 'Eu não conheço nada daqui… me mostra teu mundo?';
+    const texto = falaRespostaGuia(quem ? nomeParaVoz(quem) : '');
     const falou = falar(texto, {
       interrupt: true,
-      // fala acabou → respiro → cidade (o botão VAMOS! deixa pular a espera)
       onEnd: () => {
         respiroTO.current = setTimeout(concluir, RESPIRO_MS);
       },
@@ -145,14 +124,13 @@ export function IntroChegada({ onConcluir }) {
   };
 
   const avancar = () => {
-    if (ultimo) return; // no encontro, quem manda é o input do nome
+    if (ultimo) return;
     setI((n) => n + 1);
   };
 
-  // toque/tecla avança os quadros não-finais
   useEffect(() => {
     const onKey = (e) => {
-      if (ultimo) return; // no encontro o teclado é do input (Enter envia o form)
+      if (ultimo) return;
       if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight') {
         e.preventDefault();
         avancar();
@@ -162,7 +140,6 @@ export function IntroChegada({ onConcluir }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [ultimo]);
 
-  // limpa fala e timers se desmontar no meio
   useEffect(
     () => () => {
       pararFala();
@@ -171,17 +148,11 @@ export function IntroChegada({ onConcluir }) {
     []
   );
 
-  // legenda do encontro muda com a sub-cena (pergunta → resposta)
   const nomeRespondido = valor.trim() || nome;
-  const legenda = !respondeu
-    ? quadro.legenda
-    : nomeRespondido
-      ? `QUE NOME BONITO, ${nomeRespondido}!\nEU NÃO CONHEÇO NADA DAQUI…\nME MOSTRA TEU MUNDO?`
-      : 'EU NÃO CONHEÇO NADA DAQUI…\nME MOSTRA TEU MUNDO?';
+  const legenda = !respondeu ? quadro.legenda : legendaRespostaGuia(nomeRespondido);
 
   return (
     <div className={'intro intro--' + quadro.key}>
-      {/* PULAR sempre visível */}
       <button
         className="intro-pular"
         onClick={(e) => {
@@ -192,13 +163,11 @@ export function IntroChegada({ onConcluir }) {
         PULAR
       </button>
 
-      {/* área clicável p/ avançar (só nos quadros não-finais) */}
       <div
         className="intro-palco"
         onClick={ultimo ? undefined : avancar}
         role={ultimo ? undefined : 'button'}
       >
-        {/* QUADRO 1 — ESPAÇO */}
         {quadro.key === 'espaco' && (
           <div className="intro-cena intro-espaco">
             {ESTRELAS.map((e, idx) => (
@@ -208,7 +177,6 @@ export function IntroChegada({ onConcluir }) {
           </div>
         )}
 
-        {/* QUADRO 2 — POUSO */}
         {quadro.key === 'pouso' && (
           <div className="intro-cena intro-pouso">
             <Raw className="intro-foguete intro-foguete--pousa" html={ROCKET_SVG} />
@@ -216,7 +184,13 @@ export function IntroChegada({ onConcluir }) {
           </div>
         )}
 
-        {/* QUADRO 3 — ENCONTRO (pergunta → resposta) */}
+        {quadro.key === 'carro' && (
+          <div className="intro-cena intro-carro">
+            <Raw className="intro-carro-svg" html={CAR_SVG} />
+            <Raw className="intro-colina" html={HILL_SVG} />
+          </div>
+        )}
+
         {quadro.key === 'encontro' && (
           <div className="intro-cena intro-encontro">
             <div className="intro-orbi-wrap">
@@ -226,16 +200,13 @@ export function IntroChegada({ onConcluir }) {
           </div>
         )}
 
-        {/* LEGENDA (CAIXA ALTA) */}
         <div className="intro-legenda" aria-live="polite">
           {legenda}
         </div>
 
-        {/* avanço explícito */}
         {!ultimo ? (
           <div className="intro-dica">TOQUE PARA CONTINUAR</div>
         ) : !respondeu ? (
-          /* CAPTURA DO NOME — letras grandes, CAIXA ALTA, sem validação punitiva */
           <form className="intro-nome-form" onSubmit={confirmarNome}>
             <input
               className="intro-nome"
@@ -256,7 +227,6 @@ export function IntroChegada({ onConcluir }) {
             </button>
           </form>
         ) : (
-          /* resposta: a fala leva à cidade sozinha; o botão deixa ir já */
           <button
             className="intro-continuar"
             onClick={(e) => {

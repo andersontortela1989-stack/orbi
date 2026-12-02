@@ -70,7 +70,7 @@ export default function App() {
   return (
     <CargaSegura tela={<GameLoading falhou />}>
       <Suspense fallback={<GameLoading />}>
-        <GameExperience />
+        <GameExperience onVerHistoria={() => setFase('intro')} />
       </Suspense>
     </CargaSegura>
   );
