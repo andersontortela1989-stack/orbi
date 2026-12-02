@@ -34,6 +34,7 @@ import { CANTEIRO } from '../city/canteiro.js';
 import { PAISES } from './paises.js';
 import { CLUBES_BRASIL } from './clubes.js';
 import { FEMININO, porExtenso } from './por-extenso.js';
+import { lerFaixaEtaria, normalizarFaixaEtaria } from '../faixa-etaria.js';
 
 /** Lugar tem chegada viva? (MissionController decide abrir o painel.) */
 export function temChegadaViva(slug) {
@@ -41,9 +42,10 @@ export function temChegadaViva(slug) {
 }
 
 /** Sorteia a pergunta do lugar, ou null se ele não tem chegada viva. */
-export function sortearChegadaViva(slug) {
+export function sortearChegadaViva(slug, faixa) {
   const gerar = GERADORES[slug];
-  return gerar ? gerar(slug) : null;
+  const faixaAtiva = normalizarFaixaEtaria(faixa ?? lerFaixaEtaria());
+  return gerar ? gerar(slug, faixaAtiva) : null;
 }
 
 const capitalizar = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -122,7 +124,21 @@ export const FRUTAS = [
 let ultimaFrutaPerguntada = null;
 
 /** Pergunta de cor de fruta: "qual fruta é vermelha?" → toca na maçã. */
-function sortearPerguntaCorFruta(lugar) {
+const PISTAS_MERCADO_8_10 = Object.freeze({
+  'MAÇÃ':    { titulo: 'VERMELHA E CROCANTE',       voz: 'vermelha e crocante' },
+  BANANA:    { titulo: 'AMARELA E DE DESCASCAR',    voz: 'amarela e fácil de descascar' },
+  UVA:       { titulo: 'ROXA E VEM EM CACHOS',      voz: 'roxa e vem em cachos' },
+  LARANJA:   { titulo: 'REDONDA E ÓTIMA PRA SUCO',  voz: 'redonda e ótima pra fazer suco' },
+  PERA:      { titulo: 'VERDE EM FORMATO DE GOTA',  voz: 'verde e tem formato de gota' },
+});
+
+/**
+ * Pergunta do MERCADO calibrada por faixa etária (Bloco 5):
+ *  - 3-5: cor da fruta (artes / visual)
+ *  - 6-7: letra inicial da fruta (leitura / alfabetização)
+ *  - 8-10: lista de compras por duas pistas lógicas (leitura / dedução)
+ */
+function sortearPerguntaCorFruta(lugar, faixa = '3-5') {
   const certa =
     sortearItem(FRUTAS.filter((f) => f.slug !== ultimaFrutaPerguntada)) ??
     FRUTAS[0];
@@ -139,8 +155,57 @@ function sortearPerguntaCorFruta(lugar) {
 
   const nome = certa.slug.toLowerCase();
   const { artigo, cor } = certa;
+  const faixaAtiva = normalizarFaixaEtaria(faixa);
+
+  if (faixaAtiva === '6-7') {
+    const letra = certa.slug.charAt(0).toUpperCase();
+    return {
+      lugar,
+      faixa: '6-7',
+      habilidade: 'leituraGlobal',
+      resposta: certa.slug,
+      tituloAntes: 'QUAL FRUTA COMEÇA COM',
+      tituloDestaque: letra,
+      tituloDepois: '?',
+      mostra: null,
+      opcoes,
+      dica: 'OLHA A PRIMEIRA LETRA E MOSTRA PRO ÓRBI!',
+      descoberta: { categoria: 'frutas', id: certa.slug },
+      frasePergunta: `Qual fruta começa com a letra ${letra}?`,
+      fraseAcerto: `Isso! ${capitalizar(nome)} começa com a letra ${letra}! Você manda muito bem na leitura!`,
+      fraseTenteDeNovo: `Hmm, olha a primeira letra de cada fruta! Qual começa com ${letra}?`,
+      fraseRevela: `É ${artigo} ${nome}! ${capitalizar(nome)} começa com a letra ${letra}!`,
+    };
+  }
+
+  if (faixaAtiva === '8-10') {
+    const pista = PISTAS_MERCADO_8_10[certa.slug] ?? {
+      titulo: cor.toUpperCase(),
+      voz: cor,
+    };
+    return {
+      lugar,
+      faixa: '8-10',
+      habilidade: 'leituraGlobal',
+      resposta: certa.slug,
+      tituloAntes: 'LISTA DO ÓRBI:',
+      tituloDestaque: pista.titulo,
+      tituloDepois: '',
+      destaqueNeutro: true,
+      mostra: null,
+      opcoes,
+      dica: 'QUAL ITEM DA LISTA É ESSE?',
+      descoberta: { categoria: 'frutas', id: certa.slug },
+      frasePergunta: `Na minha lista de compras tem uma fruta que é ${pista.voz}. Qual é?`,
+      fraseAcerto: `Acertou em cheio! ${capitalizar(artigo)} ${nome} é ${pista.voz}!`,
+      fraseTenteDeNovo: `Vamos ler a pista de novo? É ${pista.voz}!`,
+      fraseRevela: `É ${artigo} ${nome}! Ela é ${pista.voz}!`,
+    };
+  }
+
   return {
     lugar,
+    faixa: '3-5',
     habilidade: 'cores',
     resposta: certa.slug,
     tituloAntes: 'QUAL FRUTA É',
