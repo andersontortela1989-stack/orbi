@@ -24,7 +24,7 @@ const RELOGIO_GLOBAL = Object.freeze({
 export function criarEsperaDaFala({
   minimoMs,
   limiteMs,
-  posFalaMs = 220,
+  posFalaMs = 0,
   aoAvancar,
   relogio = RELOGIO_GLOBAL,
 }) {
