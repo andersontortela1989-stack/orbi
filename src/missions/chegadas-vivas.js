@@ -420,7 +420,159 @@ function sortearPerguntaPaes(lugar, faixa = '3-5') {
 // continua na PADARIA.
 
 /** Pergunta de contagem real: conte as árvores do canteiro do parque. */
-function sortearPerguntaArvores(lugar) {
+const ECOLOGIA_PARQUE_6_7 = Object.freeze([
+  {
+    id: 'parque-sol-agua',
+    resposta: 'SOL E ÁGUA',
+    tituloAntes: 'O QUE A PLANTA PRECISA PRA',
+    tituloDestaque: 'CRESCER',
+    opcoes: [
+      { valor: 'SOL E ÁGUA', emoji: '☀️', rotulo: 'SOL E ÁGUA' },
+      { valor: 'PEDRA',      emoji: '🪨', rotulo: 'PEDRA' },
+      { valor: 'PNEU',       emoji: '🛞', rotulo: 'PNEU' },
+    ],
+    frasePergunta: 'O que a plantinha do parque precisa para crescer forte?',
+    fraseAcerto: 'Isso! Com sol e água a plantinha cresce forte e verdinha!',
+    fraseTenteDeNovo: 'Hmm, o que ajuda a planta a crescer no jardim?',
+    fraseRevela: 'É sol e água! Eles fazem a planta crescer forte.',
+  },
+  {
+    id: 'parque-semente',
+    resposta: 'SEMENTE',
+    tituloAntes: 'ONDE COMEÇA A VIDA DE',
+    tituloDestaque: 'UMA ÁRVORE',
+    opcoes: [
+      { valor: 'SEMENTE', emoji: '🌱', rotulo: 'SEMENTE' },
+      { valor: 'TIJOLO',  emoji: '🧱', rotulo: 'TIJOLO' },
+      { valor: 'CHAVE',   emoji: '🔑', rotulo: 'CHAVE' },
+    ],
+    frasePergunta: 'Antes de virar uma árvore grande, o que a gente planta na terra?',
+    fraseAcerto: 'Muito bem! Toda árvore começa pequenininha numa semente!',
+    fraseTenteDeNovo: 'O que a gente coloca na terra pra nascer uma planta?',
+    fraseRevela: 'É a semente! Dela nasce o broto e depois a árvore.',
+  },
+  {
+    id: 'parque-abelha',
+    resposta: 'ABELHA',
+    tituloAntes: 'QUEM AJUDA AS FLORES A',
+    tituloDestaque: 'DAR FRUTOS',
+    opcoes: [
+      { valor: 'ABELHA', emoji: '🐝', rotulo: 'ABELHA' },
+      { valor: 'PEIXE',  emoji: '🐟', rotulo: 'PEIXE' },
+      { valor: 'TARTARUGA', emoji: '🐢', rotulo: 'TARTARUGA' },
+    ],
+    frasePergunta: 'Quem voa de flor em flor levando pólen para ajudar as plantas?',
+    fraseAcerto: 'Isso! A abelha leva o pólen de flor em flor!',
+    fraseTenteDeNovo: 'Quem voa pertinho das flores do parque?',
+    fraseRevela: 'É a abelha! Ela ajuda as flores a virarem frutos.',
+  },
+]);
+
+const RECICLAGEM_PARQUE_8_10 = Object.freeze([
+  {
+    id: 'parque-lixeira-azul',
+    resposta: 'PAPEL',
+    tituloAntes: 'NA LIXEIRA AZUL A GENTE RECICLA',
+    tituloDestaque: 'QUAL MATERIAL',
+    opcoes: [
+      { valor: 'PAPEL',    emoji: '📄', rotulo: 'PAPEL' },
+      { valor: 'VIDRO',    emoji: '🫙', rotulo: 'VIDRO' },
+      { valor: 'ORGÂNICO', emoji: '🍌', rotulo: 'ORGÂNICO' },
+    ],
+    frasePergunta: 'Na coleta seletiva do parque, qual material vai na lixeira azul?',
+    fraseAcerto: 'Acertou! Na lixeira azul a gente coloca papel e papelão!',
+    fraseTenteDeNovo: 'Vamos lembrar das cores da reciclagem? O que vai na azul?',
+    fraseRevela: 'É o papel! A lixeira azul é para reciclar papel.',
+  },
+  {
+    id: 'parque-lixeira-vermelha',
+    resposta: 'PLÁSTICO',
+    tituloAntes: 'NA LIXEIRA VERMELHA A GENTE RECICLA',
+    tituloDestaque: 'QUAL MATERIAL',
+    opcoes: [
+      { valor: 'PLÁSTICO', emoji: '🧴', rotulo: 'PLÁSTICO' },
+      { valor: 'PAPEL',    emoji: '📄', rotulo: 'PAPEL' },
+      { valor: 'METAL',    emoji: '🥫', rotulo: 'METAL' },
+    ],
+    frasePergunta: 'Na coleta seletiva do parque, qual material vai na lixeira vermelha?',
+    fraseAcerto: 'Isso! Garrafas e embalagens de plástico vão na lixeira vermelha!',
+    fraseTenteDeNovo: 'Vamos pensar na coleta seletiva? O que vai na lixeira vermelha?',
+    fraseRevela: 'É o plástico! A lixeira vermelha é para reciclar plástico.',
+  },
+  {
+    id: 'parque-lixeira-verde',
+    resposta: 'VIDRO',
+    tituloAntes: 'NA LIXEIRA VERDE A GENTE RECICLA',
+    tituloDestaque: 'QUAL MATERIAL',
+    opcoes: [
+      { valor: 'VIDRO',    emoji: '🫙', rotulo: 'VIDRO' },
+      { valor: 'PLÁSTICO', emoji: '🧴', rotulo: 'PLÁSTICO' },
+      { valor: 'PAPEL',    emoji: '📄', rotulo: 'PAPEL' },
+    ],
+    frasePergunta: 'Na coleta seletiva do parque, qual material vai na lixeira verde?',
+    fraseAcerto: 'Muito bem! Potes e garrafas de vidro vão na lixeira verde!',
+    fraseTenteDeNovo: 'Vamos lembrar das cores da reciclagem? O que vai na verde?',
+    fraseRevela: 'É o vidro! A lixeira verde é para reciclar vidro.',
+  },
+]);
+
+let ultimoParque67 = null;
+let ultimoParque810 = null;
+
+/** Pergunta do PARQUE calibrada por faixa etária (Bloco 7). */
+function sortearPerguntaArvores(lugar, faixa = '3-5') {
+  const faixaAtiva = normalizarFaixaEtaria(faixa);
+
+  if (faixaAtiva === '6-7') {
+    const q =
+      sortearItem(ECOLOGIA_PARQUE_6_7.filter((x) => x.id !== ultimoParque67)) ??
+      ECOLOGIA_PARQUE_6_7[0];
+    ultimoParque67 = q.id;
+    return {
+      lugar,
+      faixa: '6-7',
+      habilidade: 'cienciasVida',
+      resposta: q.resposta,
+      tituloAntes: q.tituloAntes,
+      tituloDestaque: q.tituloDestaque,
+      tituloDepois: '?',
+      destaqueNeutro: true,
+      mostra: null,
+      opcoes: embaralhar(q.opcoes),
+      dica: 'MOSTRA PRO ÓRBI!',
+      descoberta: { categoria: 'lugares', id: 'PARQUE' },
+      frasePergunta: q.frasePergunta,
+      fraseAcerto: q.fraseAcerto,
+      fraseTenteDeNovo: q.fraseTenteDeNovo,
+      fraseRevela: q.fraseRevela,
+    };
+  }
+
+  if (faixaAtiva === '8-10') {
+    const q =
+      sortearItem(RECICLAGEM_PARQUE_8_10.filter((x) => x.id !== ultimoParque810)) ??
+      RECICLAGEM_PARQUE_8_10[0];
+    ultimoParque810 = q.id;
+    return {
+      lugar,
+      faixa: '8-10',
+      habilidade: 'cienciasVida',
+      resposta: q.resposta,
+      tituloAntes: q.tituloAntes,
+      tituloDestaque: q.tituloDestaque,
+      tituloDepois: '?',
+      destaqueNeutro: true,
+      mostra: null,
+      opcoes: embaralhar(q.opcoes),
+      dica: 'CUIDANDO DO MEIO AMBIENTE!',
+      descoberta: { categoria: 'lugares', id: 'PARQUE' },
+      frasePergunta: q.frasePergunta,
+      fraseAcerto: q.fraseAcerto,
+      fraseTenteDeNovo: q.fraseTenteDeNovo,
+      fraseRevela: q.fraseRevela,
+    };
+  }
+
   const n = CANTEIRO.arvores.length;
   const opcoes = embaralhar([n - 1, n, n + 1]).map((v) => ({
     valor: String(v),
@@ -430,6 +582,7 @@ function sortearPerguntaArvores(lugar) {
 
   return {
     lugar,
+    faixa: '3-5',
     habilidade: 'contagem',
     resposta: String(n),
     tituloAntes: 'QUANTAS ÁRVORES TEM NO CANTEIRO?',
@@ -807,12 +960,389 @@ export const ATIVIDADES_ESCOLA = Object.freeze([
   },
 ]);
 
-let proximoIndiceEscola = 0;
+export const ATIVIDADES_ESCOLA_6_7 = Object.freeze([
+  function atividadeSoma67A(lugar) {
+    const opcoes = embaralhar([6, 7, 8]).map((v) => ({ valor: String(v), emoji: null, rotulo: String(v) }));
+    return {
+      idAtividade: 'escola-67-soma-lapis',
+      lugar,
+      faixa: '6-7',
+      habilidade: 'adicao',
+      resposta: '7',
+      tituloAntes: 'NO ESTOJO HAVIA 4 LÁPIS E CHEGARAM MAIS 3. QUANTOS FICARAM?',
+      tituloDestaque: '',
+      tituloDepois: '',
+      mostra: { emoji: '✏️', grupos: [4, 3] },
+      opcoes,
+      dica: 'JUNTE OS DOIS GRUPOS DE LÁPIS!',
+      descoberta: { categoria: 'lugares', id: 'ESCOLA' },
+      frasePergunta: 'No estojo havia quatro lápis e chegaram mais três. Quantos ficaram?',
+      fraseAcerto: 'Isso! Quatro mais três são sete lápis!',
+      fraseTenteDeNovo: 'Vamos contar os quatro e continuar contando os três que chegaram?',
+      fraseRevela: 'Quatro mais três são sete lápis.',
+    };
+  },
+  function atividadeSoma67B(lugar) {
+    const opcoes = embaralhar([7, 8, 9]).map((v) => ({ valor: String(v), emoji: null, rotulo: String(v) }));
+    return {
+      idAtividade: 'escola-67-soma-livros',
+      lugar,
+      faixa: '6-7',
+      habilidade: 'adicao',
+      resposta: '8',
+      tituloAntes: 'NA ESTANTE HAVIA 5 LIVROS E CHEGARAM MAIS 3. QUANTOS FICARAM?',
+      tituloDestaque: '',
+      tituloDepois: '',
+      mostra: { emoji: '📘', grupos: [5, 3] },
+      opcoes,
+      dica: 'COMECE NO CINCO E CONTE MAIS TRÊS!',
+      descoberta: { categoria: 'lugares', id: 'ESCOLA' },
+      frasePergunta: 'Na estante havia cinco livros e chegaram mais três. Quantos ficaram?',
+      fraseAcerto: 'Muito bem! Cinco mais três são oito livros!',
+      fraseTenteDeNovo: 'Comece no cinco e conte mais três livros.',
+      fraseRevela: 'Cinco mais três são oito livros.',
+    };
+  },
+  function atividadeLetra67(lugar) {
+    const opcoes = embaralhar([
+      { valor: 'CADERNO', emoji: '📓', rotulo: 'CADERNO' },
+      { valor: 'RÉGUA',   emoji: '📏', rotulo: 'RÉGUA' },
+      { valor: 'MOCHILA', emoji: '🎒', rotulo: 'MOCHILA' },
+    ]);
+    return {
+      idAtividade: 'escola-67-letra-c',
+      lugar,
+      faixa: '6-7',
+      habilidade: 'leituraGlobal',
+      resposta: 'CADERNO',
+      tituloAntes: 'QUAL MATERIAL COMEÇA COM A LETRA',
+      tituloDestaque: 'C',
+      tituloDepois: '?',
+      destaqueNeutro: true,
+      mostra: null,
+      opcoes,
+      dica: 'OLHE A PRIMEIRA LETRA DE CADA PALAVRA!',
+      descoberta: { categoria: 'lugares', id: 'ESCOLA' },
+      frasePergunta: 'Qual material da escola começa com a letra c?',
+      fraseAcerto: 'Isso! Caderno começa com a letra c!',
+      fraseTenteDeNovo: 'Olhe a primeira letra de cada palavra. Qual começa com c?',
+      fraseRevela: 'Caderno começa com a letra c.',
+    };
+  },
+  function atividadeForma67(lugar) {
+    const opcoes = embaralhar([
+      { valor: 'LIVRO', emoji: '📘', rotulo: 'LIVRO' },
+      { valor: 'BOLA',  emoji: '⚽', rotulo: 'BOLA' },
+      { valor: 'SOL',   emoji: '☀️', rotulo: 'SOL' },
+    ]);
+    return {
+      idAtividade: 'escola-67-retangulo',
+      lugar,
+      faixa: '6-7',
+      habilidade: 'cores',
+      resposta: 'LIVRO',
+      tituloAntes: 'QUAL DESSES TEM FORMATO DE',
+      tituloDestaque: 'RETÂNGULO',
+      tituloDepois: '?',
+      destaqueNeutro: true,
+      mostra: null,
+      opcoes,
+      dica: 'PROCURE OS QUATRO CANTINHOS!',
+      descoberta: { categoria: 'lugares', id: 'ESCOLA' },
+      frasePergunta: 'Qual desses objetos tem formato de retângulo?',
+      fraseAcerto: 'Isso! O livro tem formato de retângulo!',
+      fraseTenteDeNovo: 'Olhe bem os cantinhos de cada desenho. Qual é um retângulo?',
+      fraseRevela: 'O livro tem formato de retângulo.',
+    };
+  },
+]);
 
-function sortearPerguntaEscola(lugar) {
-  const gerar = ATIVIDADES_ESCOLA[proximoIndiceEscola];
-  proximoIndiceEscola = (proximoIndiceEscola + 1) % ATIVIDADES_ESCOLA.length;
-  return gerar(lugar);
+export const ATIVIDADES_ESCOLA_8_10 = Object.freeze([
+  function atividadeSub810A(lugar) {
+    const opcoes = embaralhar([4, 5, 6]).map((v) => ({ valor: String(v), emoji: null, rotulo: String(v) }));
+    return {
+      idAtividade: 'escola-810-sub-lapis',
+      lugar,
+      faixa: '8-10',
+      habilidade: 'adicao',
+      resposta: '5',
+      tituloAntes: 'TINHA 9 LÁPIS E EMPRESTOU 4. QUANTOS FICARAM?',
+      tituloDestaque: '',
+      tituloDepois: '',
+      mostra: null,
+      opcoes,
+      dica: 'TIRE QUATRO DE NOVE!',
+      descoberta: { categoria: 'lugares', id: 'ESCOLA' },
+      frasePergunta: 'Você tinha nove lápis e emprestou quatro para um amigo. Quantos ficaram?',
+      fraseAcerto: 'Acertou! Nove menos quatro são cinco lápis!',
+      fraseTenteDeNovo: 'Vamos pensar juntos? Se tirarmos quatro de nove, quanto sobra?',
+      fraseRevela: 'Nove menos quatro são cinco lápis.',
+    };
+  },
+  function atividadeDobro810(lugar) {
+    const opcoes = embaralhar([6, 8, 10]).map((v) => ({ valor: String(v), emoji: null, rotulo: String(v) }));
+    return {
+      idAtividade: 'escola-810-dobro',
+      lugar,
+      faixa: '8-10',
+      habilidade: 'adicao',
+      resposta: '8',
+      tituloAntes: 'QUAL É O DOBRO DE 4 CADERNOS?',
+      tituloDestaque: '',
+      tituloDepois: '',
+      mostra: { emoji: '📓', grupos: [4, 4] },
+      opcoes,
+      dica: 'DOBRO É SOMAR O NÚMERO COM ELE MESMO!',
+      descoberta: { categoria: 'lugares', id: 'ESCOLA' },
+      frasePergunta: 'Qual é o dobro de quatro cadernos?',
+      fraseAcerto: 'Isso! Quatro mais quatro são oito cadernos!',
+      fraseTenteDeNovo: 'O dobro de quatro é quatro mais quatro. Quanto dá?',
+      fraseRevela: 'O dobro de quatro são oito cadernos.',
+    };
+  },
+  function atividadeSub810B(lugar) {
+    const opcoes = embaralhar([6, 7, 8]).map((v) => ({ valor: String(v), emoji: null, rotulo: String(v) }));
+    return {
+      idAtividade: 'escola-810-sub-giz',
+      lugar,
+      faixa: '8-10',
+      habilidade: 'adicao',
+      resposta: '7',
+      tituloAntes: 'NA CAIXA HAVIA 10 GIZES E USARAM 3. QUANTOS SOBRARAM?',
+      tituloDestaque: '',
+      tituloDepois: '',
+      mostra: null,
+      opcoes,
+      dica: 'CONTE DE TRÊS ATÉ CHEGAR NO DEZ!',
+      descoberta: { categoria: 'lugares', id: 'ESCOLA' },
+      frasePergunta: 'Na caixa havia dez gizes e usaram três na lousa. Quantos sobraram?',
+      fraseAcerto: 'Muito bem! Dez menos três são sete gizes!',
+      fraseTenteDeNovo: 'Se tínhamos dez e usamos três, quantos ainda ficam na caixa?',
+      fraseRevela: 'Dez menos três são sete gizes.',
+    };
+  },
+  function atividadeDicionario810(lugar) {
+    const opcoes = embaralhar([
+      { valor: 'DICIONÁRIO', emoji: '📖', rotulo: 'DICIONÁRIO' },
+      { valor: 'COMPASSO',   emoji: '🧭', rotulo: 'COMPASSO' },
+      { valor: 'APONTADOR',  emoji: '✏️', rotulo: 'APONTADOR' },
+    ]);
+    return {
+      idAtividade: 'escola-810-dicionario',
+      lugar,
+      faixa: '8-10',
+      habilidade: 'leituraGlobal',
+      resposta: 'DICIONÁRIO',
+      tituloAntes: 'ONDE PROCURAMOS O',
+      tituloDestaque: 'SIGNIFICADO DAS PALAVRAS',
+      tituloDepois: '?',
+      destaqueNeutro: true,
+      mostra: null,
+      opcoes,
+      dica: 'ELE ORGANIZA AS PALAVRAS DE A A Z!',
+      descoberta: { categoria: 'lugares', id: 'ESCOLA' },
+      frasePergunta: 'Onde procuramos o significado de uma palavra nova na escola?',
+      fraseAcerto: 'Acertou! No dicionário encontramos o significado das palavras!',
+      fraseTenteDeNovo: 'Qual livro organiza as palavras em ordem alfabética para explicar o que significam?',
+      fraseRevela: 'É no dicionário! Ele explica o significado das palavras.',
+    };
+  },
+]);
+
+const INDICE_ESCOLA = { '3-5': 0, '6-7': 0, '8-10': 0 };
+
+function sortearPerguntaEscola(lugar, faixa = '3-5') {
+  const faixaAtiva = normalizarFaixaEtaria(faixa);
+  const banco =
+    faixaAtiva === '8-10'
+      ? ATIVIDADES_ESCOLA_8_10
+      : faixaAtiva === '6-7'
+        ? ATIVIDADES_ESCOLA_6_7
+        : ATIVIDADES_ESCOLA;
+  const idx = INDICE_ESCOLA[faixaAtiva];
+  INDICE_ESCOLA[faixaAtiva] = (idx + 1) % banco.length;
+  const q = banco[idx](lugar);
+  return q.faixa ? q : { ...q, faixa: faixaAtiva };
+}
+
+// ============================= PIZZA ===================================
+// Formas (3-5), divisão intuitiva de fatias (6-7) e metade/sobra (8-10).
+const PIZZA_3_5 = Object.freeze([
+  {
+    id: 'pizza-redonda',
+    habilidade: 'cores',
+    resposta: 'REDONDA',
+    tituloAntes: 'A PIZZA INTEIRA TEM FORMA',
+    tituloDestaque: 'DE QUAL DESENHO',
+    opcoes: [
+      { valor: 'REDONDA',   emoji: '⭕', rotulo: 'REDONDA' },
+      { valor: 'QUADRADA',  emoji: '🟦', rotulo: 'QUADRADA' },
+      { valor: 'ESTRELA',   emoji: '⭐', rotulo: 'ESTRELA' },
+    ],
+    frasePergunta: 'Quando a pizza sai inteirinha do forno, qual é a forma dela?',
+    fraseAcerto: 'Isso! A pizza inteira é redonda!',
+    fraseTenteDeNovo: 'Olha o formato da pizza inteira. Ela parece um círculo!',
+    fraseRevela: 'A pizza inteira é redonda.',
+  },
+  {
+    id: 'pizza-fatia',
+    habilidade: 'cores',
+    resposta: 'TRIÂNGULO',
+    tituloAntes: 'A FATIA DE PIZZA PARECE UM',
+    tituloDestaque: 'QUAL FORMATO',
+    opcoes: [
+      { valor: 'TRIÂNGULO', emoji: '🔺', rotulo: 'TRIÂNGULO' },
+      { valor: 'CÍRCULO',   emoji: '⚪', rotulo: 'CÍRCULO' },
+      { valor: 'QUADRADO',  emoji: '🟩', rotulo: 'QUADRADO' },
+    ],
+    frasePergunta: 'Quando cortamos uma fatia de pizza, ela parece qual formato?',
+    fraseAcerto: 'Muito bem! A fatia de pizza parece um triângulo!',
+    fraseTenteDeNovo: 'Olha a pontinha da fatia de pizza. Qual forma tem três pontas?',
+    fraseRevela: 'A fatia de pizza parece um triângulo.',
+  },
+  {
+    id: 'pizza-tomate',
+    habilidade: 'cores',
+    resposta: 'TOMATE',
+    tituloAntes: 'O MOLHO VERMELHO DA PIZZA É FEITO DE',
+    tituloDestaque: 'QUAL INGREDIENTE',
+    opcoes: [
+      { valor: 'TOMATE',  emoji: '🍅', rotulo: 'TOMATE' },
+      { valor: 'BANANA',  emoji: '🍌', rotulo: 'BANANA' },
+      { valor: 'ALFACE',  emoji: '🥬', rotulo: 'ALFACE' },
+    ],
+    frasePergunta: 'De qual ingrediente vermelho é feito o molho da pizza?',
+    fraseAcerto: 'Isso! O molho vermelho da pizza é feito de tomate!',
+    fraseTenteDeNovo: 'Qual ingrediente vermelhinho a gente usa pra fazer molho?',
+    fraseRevela: 'É o tomate! Ele faz o molho vermelho da pizza.',
+  },
+]);
+
+const PIZZA_6_7 = Object.freeze([
+  {
+    id: 'pizza-67-4-2',
+    resposta: '2',
+    mostra: { emoji: '🍕', quantidade: 4 },
+    opcoesNums: [1, 2, 3],
+    tituloAntes: '4 FATIAS PARA 2 AMIGOS. QUANTAS PRA CADA UM?',
+    frasePergunta: 'Temos quatro fatias de pizza para dividir igualmente entre dois amigos. Quantas fatias cada um ganha?',
+    fraseAcerto: 'Isso! Cada amigo ganha duas fatias!',
+    fraseTenteDeNovo: 'Vamos dividir as quatro fatias em duas partes iguais?',
+    fraseRevela: 'Cada amigo ganha duas fatias.',
+  },
+  {
+    id: 'pizza-67-6-2',
+    resposta: '3',
+    mostra: { emoji: '🍕', quantidade: 6 },
+    opcoesNums: [2, 3, 4],
+    tituloAntes: '6 FATIAS PARA 2 AMIGOS. QUANTAS PRA CADA UM?',
+    frasePergunta: 'Temos seis fatias de pizza para dividir igualmente entre dois amigos. Quantas fatias cada um ganha?',
+    fraseAcerto: 'Muito bem! Cada amigo ganha três fatias!',
+    fraseTenteDeNovo: 'Se dividirmos seis fatias para duas pessoas, quantas ficam para cada?',
+    fraseRevela: 'Cada amigo ganha três fatias.',
+  },
+  {
+    id: 'pizza-67-6-3',
+    resposta: '2',
+    mostra: { emoji: '🍕', quantidade: 6 },
+    opcoesNums: [1, 2, 3],
+    tituloAntes: '6 FATIAS PARA 3 AMIGOS. QUANTAS PRA CADA UM?',
+    frasePergunta: 'Temos seis fatias de pizza para dividir igualmente entre três amigos. Quantas fatias cada um ganha?',
+    fraseAcerto: 'Isso! Cada um dos três amigos ganha duas fatias!',
+    fraseTenteDeNovo: 'Vamos repartir seis fatias em três partes iguais?',
+    fraseRevela: 'Cada amigo ganha duas fatias.',
+  },
+]);
+
+const PIZZA_8_10 = Object.freeze([
+  {
+    id: 'pizza-810-metade-8',
+    resposta: '4',
+    mostra: { emoji: '🍕', quantidade: 8 },
+    opcoesNums: [3, 4, 5],
+    tituloAntes: 'A PIZZA TEM 8 FATIAS. QUANTAS FATIAS SÃO A METADE?',
+    frasePergunta: 'Uma pizza inteira tem oito fatias. Quantas fatias formam a metade da pizza?',
+    fraseAcerto: 'Acertou! A metade de oito são quatro fatias!',
+    fraseTenteDeNovo: 'Metade é dividir em duas partes iguais. Quanto é a metade de oito?',
+    fraseRevela: 'A metade de oito são quatro fatias.',
+  },
+  {
+    id: 'pizza-810-sobra-8-3',
+    resposta: '5',
+    mostra: { emoji: '🍕', quantidade: 8 },
+    opcoesNums: [4, 5, 6],
+    tituloAntes: 'A PIZZA TINHA 8 FATIAS E COMEMOS 3. QUANTAS SOBRARAM?',
+    frasePergunta: 'A pizza tinha oito fatias e comemos três. Quantas fatias sobraram na caixa?',
+    fraseAcerto: 'Muito bem! Oito menos três são cinco fatias!',
+    fraseTenteDeNovo: 'Se tinha oito fatias e tiramos três, quantas ficaram?',
+    fraseRevela: 'Sobraram cinco fatias na caixa.',
+  },
+  {
+    id: 'pizza-810-metade-6',
+    resposta: '3',
+    mostra: { emoji: '🍕', quantidade: 6 },
+    opcoesNums: [2, 3, 4],
+    tituloAntes: 'A PIZZA TEM 6 FATIAS. QUANTAS FATIAS SÃO A METADE?',
+    frasePergunta: 'Uma pizza pequena tem seis fatias. Quantas fatias são a metade dela?',
+    fraseAcerto: 'Isso! A metade de seis são três fatias!',
+    fraseTenteDeNovo: 'Vamos dividir seis ao meio? Quanto dá?',
+    fraseRevela: 'A metade de seis são três fatias.',
+  },
+]);
+
+const ULTIMA_PIZZA = { '3-5': null, '6-7': null, '8-10': null };
+
+function sortearPerguntaPizza(lugar, faixa = '3-5') {
+  const faixaAtiva = normalizarFaixaEtaria(faixa);
+
+  if (faixaAtiva === '6-7' || faixaAtiva === '8-10') {
+    const banco = faixaAtiva === '8-10' ? PIZZA_8_10 : PIZZA_6_7;
+    const q = sortearItem(banco.filter((x) => x.id !== ULTIMA_PIZZA[faixaAtiva])) ?? banco[0];
+    ULTIMA_PIZZA[faixaAtiva] = q.id;
+    const opcoes = embaralhar(q.opcoesNums).map((v) => ({
+      valor: String(v),
+      emoji: null,
+      rotulo: String(v),
+    }));
+    return {
+      lugar,
+      faixa: faixaAtiva,
+      habilidade: 'adicao',
+      resposta: q.resposta,
+      tituloAntes: q.tituloAntes,
+      tituloDestaque: '',
+      tituloDepois: '',
+      mostra: q.mostra,
+      opcoes,
+      dica: faixaAtiva === '8-10' ? 'PENSE NAS FATIAS DA PIZZA!' : 'DIVIDA EM PARTES IGUAIS!',
+      descoberta: { categoria: 'lugares', id: 'PIZZA' },
+      frasePergunta: q.frasePergunta,
+      fraseAcerto: q.fraseAcerto,
+      fraseTenteDeNovo: q.fraseTenteDeNovo,
+      fraseRevela: q.fraseRevela,
+    };
+  }
+
+  const q = sortearItem(PIZZA_3_5.filter((x) => x.id !== ULTIMA_PIZZA['3-5'])) ?? PIZZA_3_5[0];
+  ULTIMA_PIZZA['3-5'] = q.id;
+  return {
+    lugar,
+    faixa: '3-5',
+    habilidade: q.habilidade,
+    resposta: q.resposta,
+    tituloAntes: q.tituloAntes,
+    tituloDestaque: q.tituloDestaque,
+    tituloDepois: '?',
+    destaqueNeutro: true,
+    mostra: null,
+    opcoes: embaralhar(q.opcoes),
+    dica: 'MOSTRA PRO ÓRBI!',
+    descoberta: { categoria: 'lugares', id: 'PIZZA' },
+    frasePergunta: q.frasePergunta,
+    fraseAcerto: q.fraseAcerto,
+    fraseTenteDeNovo: q.fraseTenteDeNovo,
+    fraseRevela: q.fraseRevela,
+  };
 }
 
 // ============================ SHOPPING =================================
@@ -1251,6 +1781,7 @@ const GERADORES = {
   PARQUE: sortearPerguntaArvores,
   'ESTÁDIO': sortearPerguntaEstadio,
   ESCOLA: sortearPerguntaEscola,
+  PIZZA: sortearPerguntaPizza,
   SHOPPING: sortearPerguntaShopping,
   'SÍTIO': sortearPerguntaSitio,
   BOMBEIROS: sortearPerguntaBombeiros,
