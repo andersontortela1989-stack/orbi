@@ -1384,10 +1384,154 @@ export const ESTACOES_SHOPPING = Object.freeze([
   }),
 ]);
 
+const ULTIMO_POR_BANCO = {};
+
+function sortearDeBancoFaixa({ chave, banco, lugar, faixa, idLugar, habilidadePadrao, dicaPadrao }) {
+  const ultimo = ULTIMO_POR_BANCO[chave] ?? null;
+  const q = sortearItem(banco.filter((x) => x.id !== ultimo)) ?? banco[0];
+  ULTIMO_POR_BANCO[chave] = q.id;
+
+  const opcoes = q.opcoesNums
+    ? embaralhar(q.opcoesNums).map((v) => ({ valor: String(v), emoji: null, rotulo: String(v) }))
+    : embaralhar(q.opcoes);
+
+  return {
+    lugar,
+    faixa,
+    habilidade: q.habilidade ?? habilidadePadrao,
+    resposta: q.resposta,
+    tituloAntes: q.tituloAntes,
+    tituloDestaque: q.tituloDestaque ?? '',
+    tituloDepois: q.tituloDepois ?? (q.tituloDestaque ? '?' : ''),
+    destaqueNeutro: q.destaqueNeutro ?? Boolean(q.tituloDestaque),
+    mostra: q.mostra ?? null,
+    opcoes,
+    dica: q.dica ?? dicaPadrao,
+    descoberta: { categoria: 'lugares', id: idLugar },
+    frasePergunta: q.frasePergunta,
+    fraseAcerto: q.fraseAcerto,
+    fraseTenteDeNovo: q.fraseTenteDeNovo,
+    fraseRevela: q.fraseRevela,
+  };
+}
+
+const SHOPPING_6_7 = Object.freeze([
+  {
+    id: 'shop-67-frio',
+    resposta: 'CASACO',
+    tituloAntes: 'PARA UM DIA BEM FRIO, QUAL ROUPA',
+    tituloDestaque: 'ESCOLHER',
+    opcoes: [
+      { valor: 'CASACO',  emoji: '🧥', rotulo: 'CASACO' },
+      { valor: 'CHINELO', emoji: '🩴', rotulo: 'CHINELO' },
+      { valor: 'REGATA',  emoji: '👕', rotulo: 'REGATA' },
+    ],
+    frasePergunta: 'Se lá fora está bem frio, qual roupa a gente escolhe na loja?',
+    fraseAcerto: 'Isso! O casaco esquenta a gente nos dias frios!',
+    fraseTenteDeNovo: 'Qual dessas roupas esquenta mais quando faz frio?',
+    fraseRevela: 'É o casaco! Ele protege do frio.',
+  },
+  {
+    id: 'shop-67-chuva',
+    resposta: 'GUARDA-CHUVA',
+    tituloAntes: 'PARA SAIR NA CHUVA SEM SE MOLHAR,',
+    tituloDestaque: 'O QUE LEVAR',
+    opcoes: [
+      { valor: 'GUARDA-CHUVA', emoji: '☂️', rotulo: 'GUARDA-CHUVA' },
+      { valor: 'ÓCULOS DE SOL', emoji: '🕶️', rotulo: 'ÓCULOS DE SOL' },
+      { valor: 'BOLA',          emoji: '⚽', rotulo: 'BOLA' },
+    ],
+    frasePergunta: 'Começou a chover! O que a gente compra para não se molhar?',
+    fraseAcerto: 'Muito bem! O guarda-chuva protege a gente da chuva!',
+    fraseTenteDeNovo: 'O que a gente abre em cima da cabeça quando chove?',
+    fraseRevela: 'É o guarda-chuva! Ele protege da chuva.',
+  },
+  {
+    id: 'shop-67-escola',
+    resposta: 'MOCHILA',
+    tituloAntes: 'PARA CARREGAR OS CADERNOS,',
+    tituloDestaque: 'O QUE COMPRAR',
+    opcoes: [
+      { valor: 'MOCHILA', emoji: '🎒', rotulo: 'MOCHILA' },
+      { valor: 'PATINS',  emoji: '🛼', rotulo: 'PATINS' },
+      { valor: 'BONÉ',    emoji: '🧢', rotulo: 'BONÉ' },
+    ],
+    frasePergunta: 'O que a gente escolhe no shopping para carregar os cadernos da escola?',
+    fraseAcerto: 'Isso! Na mochila cabem os cadernos e o estojo!',
+    fraseTenteDeNovo: 'Onde a gente guarda os cadernos para levar nas costas?',
+    fraseRevela: 'É a mochila! Ela leva os cadernos com facilidade.',
+  },
+]);
+
+const SHOPPING_8_10 = Object.freeze([
+  {
+    id: 'shop-810-troco-10-7',
+    habilidade: 'adicao',
+    resposta: '3',
+    opcoesNums: [2, 3, 4],
+    tituloAntes: 'VOCÊ TEM 10 MOEDAS E GASTA 7. QUANTO SOBRA DE TROCO?',
+    dica: 'CONTE DE SETE ATÉ DEZ!',
+    frasePergunta: 'Você tem dez moedas e compra um livro por sete moedas. Quantas moedas sobram de troco?',
+    fraseAcerto: 'Acertou! Dez menos sete são três moedas de troco!',
+    fraseTenteDeNovo: 'Vamos contar juntos? De sete até chegar em dez, faltam quantas moedas?',
+    fraseRevela: 'Sobram três moedas de troco.',
+  },
+  {
+    id: 'shop-810-troco-10-4',
+    habilidade: 'adicao',
+    resposta: '6',
+    opcoesNums: [5, 6, 7],
+    tituloAntes: 'VOCÊ TEM 10 MOEDAS E GASTA 4. QUANTO SOBRA DE TROCO?',
+    dica: 'TIRE QUATRO DE DEZ!',
+    frasePergunta: 'Você tem dez moedas e paga quatro moedas num suco. Quantas moedas sobram de troco?',
+    fraseAcerto: 'Muito bem! Dez menos quatro são seis moedas de troco!',
+    fraseTenteDeNovo: 'Se tirarmos quatro de dez moedas, quantas ainda ficam com você?',
+    fraseRevela: 'Sobram seis moedas de troco.',
+  },
+  {
+    id: 'shop-810-soma-3-5',
+    habilidade: 'adicao',
+    resposta: '8',
+    opcoesNums: [7, 8, 9],
+    tituloAntes: 'UM SUCO CUSTA 3 MOEDAS E UM LIVRO 5. QUANTO DÁ AO TODO?',
+    dica: 'SOME OS DOIS PREÇOS!',
+    frasePergunta: 'Um suco custa três moedas e um livrinho custa cinco moedas. Quanto você paga pelos dois juntos?',
+    fraseAcerto: 'Isso! Três mais cinco são oito moedas ao todo!',
+    fraseTenteDeNovo: 'Vamos somar os dois preços? Três moedas mais cinco moedas.',
+    fraseRevela: 'Os dois juntos custam oito moedas.',
+  },
+]);
+
 let ultimaEstacaoShopping = null;
 
-/** Pergunta do Shopping: associa um item do dia a dia à sua estação. */
-function sortearPerguntaShopping(lugar) {
+/** Pergunta do Shopping calibrada por faixa etária (Bloco 8). */
+function sortearPerguntaShopping(lugar, faixa = '3-5') {
+  const faixaAtiva = normalizarFaixaEtaria(faixa);
+
+  if (faixaAtiva === '6-7') {
+    return sortearDeBancoFaixa({
+      chave: 'SHOPPING:6-7',
+      banco: SHOPPING_6_7,
+      lugar,
+      faixa: '6-7',
+      idLugar: 'SHOPPING',
+      habilidadePadrao: 'leituraGlobal',
+      dicaPadrao: 'PENSE NO USO DE CADA ITEM!',
+    });
+  }
+
+  if (faixaAtiva === '8-10') {
+    return sortearDeBancoFaixa({
+      chave: 'SHOPPING:8-10',
+      banco: SHOPPING_8_10,
+      lugar,
+      faixa: '8-10',
+      idLugar: 'SHOPPING',
+      habilidadePadrao: 'adicao',
+      dicaPadrao: 'FAÇA A CONTA DO TROCO!',
+    });
+  }
+
   const certa =
     sortearItem(ESTACOES_SHOPPING.filter((e) => e.slug !== ultimaEstacaoShopping)) ??
     ESTACOES_SHOPPING[0];
@@ -1405,6 +1549,7 @@ function sortearPerguntaShopping(lugar) {
 
   return {
     lugar,
+    faixa: '3-5',
     habilidade: 'leituraGlobal',
     resposta: certa.slug,
     tituloAntes: 'ONDE TEM',
@@ -1469,10 +1614,132 @@ export const ELEMENTOS_SITIO = Object.freeze([
   }),
 ]);
 
+const SITIO_6_7 = Object.freeze([
+  {
+    id: 'sitio-67-leite',
+    resposta: 'VACA',
+    tituloAntes: 'DE QUAL ANIMAL VEM O',
+    tituloDestaque: 'LEITE',
+    opcoes: [
+      { valor: 'VACA',    emoji: '🐄', rotulo: 'VACA' },
+      { valor: 'GALINHA', emoji: '🐔', rotulo: 'GALINHA' },
+      { valor: 'PEIXE',   emoji: '🐟', rotulo: 'PEIXE' },
+    ],
+    frasePergunta: 'De qual animal do sítio vem o leite que a gente bebe?',
+    fraseAcerto: 'Isso! O leite vem da vaca lá do pasto!',
+    fraseTenteDeNovo: 'Qual animal do sítio dá leite?',
+    fraseRevela: 'É a vaca! Dela vem o leite.',
+  },
+  {
+    id: 'sitio-67-mel',
+    resposta: 'ABELHA',
+    tituloAntes: 'QUEM PRODUZ O',
+    tituloDestaque: 'MEL',
+    opcoes: [
+      { valor: 'ABELHA', emoji: '🐝', rotulo: 'ABELHA' },
+      { valor: 'CAVALO', emoji: '🐴', rotulo: 'CAVALO' },
+      { valor: 'PATO',   emoji: '🦆', rotulo: 'PATO' },
+    ],
+    frasePergunta: 'Quem produz o mel docinho usando o néctar das flores?',
+    fraseAcerto: 'Muito bem! A abelha produz o mel na colmeia!',
+    fraseTenteDeNovo: 'Quem visita as flores do sítio pra fazer mel?',
+    fraseRevela: 'É a abelha! Ela produz o mel.',
+  },
+  {
+    id: 'sitio-67-cenoura',
+    resposta: 'EMBAIXO DA TERRA',
+    tituloAntes: 'ONDE A CENOURA',
+    tituloDestaque: 'CRESCE',
+    opcoes: [
+      { valor: 'EMBAIXO DA TERRA', emoji: '🥕', rotulo: 'EMBAIXO DA TERRA' },
+      { valor: 'NO ALTO DA ÁRVORE', emoji: '🌳', rotulo: 'NO ALTO DA ÁRVORE' },
+      { valor: 'NO FUNDO DO RIO',   emoji: '🌊', rotulo: 'NO FUNDO DO RIO' },
+    ],
+    frasePergunta: 'Onde a cenoura cresce na horta do sítio?',
+    fraseAcerto: 'Isso! A cenoura é uma raiz e cresce embaixo da terra!',
+    fraseTenteDeNovo: 'A cenoura fica escondidinha onde na horta?',
+    fraseRevela: 'Ela cresce embaixo da terra.',
+  },
+]);
+
+const SITIO_8_10 = Object.freeze([
+  {
+    id: 'sitio-810-verdura',
+    resposta: 'ALFACE',
+    tituloAntes: 'QUAL DESTES ALIMENTOS É UMA',
+    tituloDestaque: 'VERDURA DE FOLHA',
+    opcoes: [
+      { valor: 'ALFACE',  emoji: '🥬', rotulo: 'ALFACE' },
+      { valor: 'MAÇÃ',    emoji: '🍎', rotulo: 'MAÇÃ' },
+      { valor: 'CENOURA', emoji: '🥕', rotulo: 'CENOURA' },
+    ],
+    frasePergunta: 'Na colheita do sítio, qual destes alimentos é uma verdura de folha?',
+    fraseAcerto: 'Acertou! A alface é uma verdura cheia de folhas verdes!',
+    fraseTenteDeNovo: 'Qual desses a gente come as folhas verdes?',
+    fraseRevela: 'É a alface! Ela é uma verdura de folha.',
+  },
+  {
+    id: 'sitio-810-trigo',
+    resposta: 'TRIGO',
+    tituloAntes: 'QUAL PLANTA DO CAMPO VIRA FARINHA PRO',
+    tituloDestaque: 'PÃO',
+    opcoes: [
+      { valor: 'TRIGO',   emoji: '🌾', rotulo: 'TRIGO' },
+      { valor: 'LARANJA', emoji: '🍊', rotulo: 'LARANJA' },
+      { valor: 'TOMATE',  emoji: '🍅', rotulo: 'TOMATE' },
+    ],
+    frasePergunta: 'Qual grão plantado no campo vira farinha para fazer pão na cidade?',
+    fraseAcerto: 'Muito bem! O trigo é moído e vira farinha de trigo pro pão!',
+    fraseTenteDeNovo: 'Qual desses é um grão dourado usado para fazer farinha?',
+    fraseRevela: 'É o trigo! Dele vem a farinha pro pão.',
+  },
+  {
+    id: 'sitio-810-raiz',
+    resposta: 'BATATA',
+    tituloAntes: 'QUAL DESTES CRESCE COMO',
+    tituloDestaque: 'CAULE SUBTERRÂNEO',
+    opcoes: [
+      { valor: 'BATATA', emoji: '🥔', rotulo: 'BATATA' },
+      { valor: 'BANANA', emoji: '🍌', rotulo: 'BANANA' },
+      { valor: 'UVA',    emoji: '🍇', rotulo: 'UVA' },
+    ],
+    frasePergunta: 'Qual destes alimentos nasce debaixo da terra no sítio?',
+    fraseAcerto: 'Isso! A batata cresce debaixo da terra e alimenta o mundo inteiro!',
+    fraseTenteDeNovo: 'Qual desses a gente precisa cavar a terra para colher?',
+    fraseRevela: 'É a batata! Ela nasce debaixo da terra.',
+  },
+]);
+
 let ultimoElementoSitio = null;
 
-/** Pergunta do Sítio: associa cada animal ao seu lugar ou papel no campo. */
-function sortearPerguntaSitio(lugar) {
+/** Pergunta do Sítio calibrada por faixa etária (Bloco 8). */
+function sortearPerguntaSitio(lugar, faixa = '3-5') {
+  const faixaAtiva = normalizarFaixaEtaria(faixa);
+
+  if (faixaAtiva === '6-7') {
+    return sortearDeBancoFaixa({
+      chave: 'SITIO:6-7',
+      banco: SITIO_6_7,
+      lugar,
+      faixa: '6-7',
+      idLugar: 'SÍTIO',
+      habilidadePadrao: 'cienciasVida',
+      dicaPadrao: 'DE ONDE VEM ESSE ALIMENTO?',
+    });
+  }
+
+  if (faixaAtiva === '8-10') {
+    return sortearDeBancoFaixa({
+      chave: 'SITIO:8-10',
+      banco: SITIO_8_10,
+      lugar,
+      faixa: '8-10',
+      idLugar: 'SÍTIO',
+      habilidadePadrao: 'cienciasVida',
+      dicaPadrao: 'CONECTE O CAMPO À CIDADE!',
+    });
+  }
+
   const certo =
     sortearItem(ELEMENTOS_SITIO.filter((e) => e.slug !== ultimoElementoSitio)) ??
     ELEMENTOS_SITIO[0];
@@ -1490,6 +1757,7 @@ function sortearPerguntaSitio(lugar) {
 
   return {
     lugar,
+    faixa: '3-5',
     habilidade: 'cienciasVida',
     resposta: certo.slug,
     tituloAntes: certo.tituloAntes,
@@ -1685,8 +1953,397 @@ export const ELEMENTOS_AEROPORTO = Object.freeze([
 
 const ULTIMO_FASE2 = { BOMBEIROS: null, TREM: null, MUSEU: null, AEROPORTO: null };
 
-function criarGeradorFase2(idLugar, elementos, habilidade) {
-  return function sortearPerguntaFase2(lugar) {
+const BANCOS_FASE2_FAIXA = Object.freeze({
+  BOMBEIROS: {
+    '6-7': [
+      {
+        id: 'bomb-67-tomada',
+        resposta: 'FICAR LONGE',
+        tituloAntes: 'PERTO DE TOMADA E FOGÃO, O MAIS SEGURO É',
+        tituloDestaque: 'FAZER O QUÊ',
+        opcoes: [
+          { valor: 'FICAR LONGE', emoji: '🛡️', rotulo: 'FICAR LONGE' },
+          { valor: 'MEXER SOZINHO', emoji: '⚡', rotulo: 'MEXER SOZINHO' },
+          { valor: 'JOGAR ÁGUA', emoji: '💧', rotulo: 'JOGAR ÁGUA' },
+        ],
+        frasePergunta: 'Para evitar acidentes em casa, o que é mais seguro fazer perto de tomadas e do fogão?',
+        fraseAcerto: 'Isso! Ficar longe e chamar um adulto mantém todo mundo seguro!',
+        fraseTenteDeNovo: 'Qual atitude protege a gente de choque e queimadura?',
+        fraseRevela: 'O mais seguro é ficar longe e chamar um adulto.',
+      },
+      {
+        id: 'bomb-67-sirene',
+        resposta: 'DAR PASSAGEM',
+        tituloAntes: 'QUANDO A SIRENE TOCA NA RUA, OS CARROS DEVEM',
+        tituloDestaque: 'FAZER O QUÊ',
+        opcoes: [
+          { valor: 'DAR PASSAGEM', emoji: '🚒', rotulo: 'DAR PASSAGEM' },
+          { valor: 'PARAR NA FRENTE', emoji: '🛑', rotulo: 'PARAR NA FRENTE' },
+          { valor: 'CORRER JUNTO', emoji: '🏁', rotulo: 'CORRER JUNTO' },
+        ],
+        frasePergunta: 'Quando o caminhão dos bombeiros passa com a sirene ligada, o que os carros devem fazer?',
+        fraseAcerto: 'Muito bem! Dar passagem ajuda os bombeiros a chegar rápido!',
+        fraseTenteDeNovo: 'Como os motoristas ajudam o caminhão de emergência a passar?',
+        fraseRevela: 'Os carros devem dar passagem para os bombeiros.',
+      },
+      {
+        id: 'bomb-67-fogo',
+        resposta: 'CHAMAR UM ADULTO',
+        tituloAntes: 'SE VIR FUMAÇA OU FOGO, O PRIMEIRO PASSO É',
+        tituloDestaque: 'QUAL ATITUDE',
+        opcoes: [
+          { valor: 'CHAMAR UM ADULTO', emoji: '📣', rotulo: 'CHAMAR UM ADULTO' },
+          { valor: 'SE ESCONDER', emoji: '🙈', rotulo: 'SE ESCONDER' },
+          { valor: 'CHEGAR PERTO', emoji: '🔥', rotulo: 'CHEGAR PERTO' },
+        ],
+        frasePergunta: 'Se a gente perceber fumaça ou fogo em algum lugar, qual é a primeira coisa a fazer?',
+        fraseAcerto: 'Isso mesmo! Ir para um lugar seguro e chamar um adulto na hora!',
+        fraseTenteDeNovo: 'Quem pode pedir ajuda e resolver com segurança?',
+        fraseRevela: 'É chamar um adulto imediatamente.',
+      },
+    ],
+    '8-10': [
+      {
+        id: 'bomb-810-193',
+        resposta: '193',
+        tituloAntes: 'NO BRASIL, QUAL É O TELEFONE DE EMERGÊNCIA DOS',
+        tituloDestaque: 'BOMBEIROS',
+        opcoes: [
+          { valor: '193', emoji: '📞', rotulo: '193' },
+          { valor: '100', emoji: '☎️', rotulo: '100' },
+          { valor: '555', emoji: '📱', rotulo: '555' },
+        ],
+        frasePergunta: 'No Brasil, qual número ligamos em caso de emergência para chamar os bombeiros?',
+        fraseAcerto: 'Acertou! Cento e noventa e três é o telefone dos bombeiros no Brasil!',
+        fraseTenteDeNovo: 'Lembra do número de emergência dos bombeiros no Brasil?',
+        fraseRevela: 'É cento e noventa e três, o número dos bombeiros.',
+      },
+      {
+        id: 'bomb-810-extintor',
+        resposta: 'EXTINTOR',
+        tituloAntes: 'QUAL EQUIPAMENTO APAGA PRINCÍPIO DE INCÊNDIO EM',
+        tituloDestaque: 'PRÉDIOS',
+        opcoes: [
+          { valor: 'EXTINTOR', emoji: '🧯', rotulo: 'EXTINTOR' },
+          { valor: 'VENTILADOR', emoji: '🌀', rotulo: 'VENTILADOR' },
+          { valor: 'LANTERNA', emoji: '🔦', rotulo: 'LANTERNA' },
+        ],
+        frasePergunta: 'Qual equipamento vermelho fica nos prédios para apagar um princípio de incêndio?',
+        fraseAcerto: 'Muito bem! O extintor ajuda a conter o fogo logo no comecinho!',
+        fraseTenteDeNovo: 'Qual cilindro vermelho fica preso na parede para combater fogo?',
+        fraseRevela: 'É o extintor de incêndio.',
+      },
+      {
+        id: 'bomb-810-saida',
+        resposta: 'SAÍDA DE EMERGÊNCIA',
+        tituloAntes: 'EM CASO DE EVACUAÇÃO, QUAL PLACA VERDE',
+        tituloDestaque: 'DEVEMOS SEGUIR',
+        opcoes: [
+          { valor: 'SAÍDA DE EMERGÊNCIA', emoji: '🚪', rotulo: 'SAÍDA DE EMERGÊNCIA' },
+          { valor: 'ELEVADOR', emoji: '🛗', rotulo: 'ELEVADOR' },
+          { valor: 'ESTACIONAMENTO', emoji: '🅿️', rotulo: 'ESTACIONAMENTO' },
+        ],
+        frasePergunta: 'Num prédio, qual placa verde indica o caminho seguro para sair com calma numa emergência?',
+        fraseAcerto: 'Isso! Seguimos sempre a placa de saída de emergência, nunca o elevador!',
+        fraseTenteDeNovo: 'Qual placa verde mostra o caminho seguro para sair do prédio?',
+        fraseRevela: 'É a placa de saída de emergência.',
+      },
+    ],
+  },
+  TREM: {
+    '6-7': [
+      {
+        id: 'trem-67-antes',
+        resposta: 'COMPRAR BILHETE',
+        tituloAntes: 'ANTES DE ENTRAR NO VAGÃO, O PASSAGEIRO PRECISA',
+        tituloDestaque: 'FAZER O QUÊ',
+        opcoes: [
+          { valor: 'COMPRAR BILHETE', emoji: '🎫', rotulo: 'COMPRAR BILHETE' },
+          { valor: 'DESEMBARCAR', emoji: '🚶', rotulo: 'DESEMBARCAR' },
+          { valor: 'APAGAR A LUZ', emoji: '💡', rotulo: 'APAGAR A LUZ' },
+        ],
+        frasePergunta: 'Na estação de trem, o que a gente precisa fazer antes de embarcar no vagão?',
+        fraseAcerto: 'Isso! Primeiro garantimos o bilhete, depois embarcamos no vagão!',
+        fraseTenteDeNovo: 'O que garante a entrada na plataforma antes de subir no trem?',
+        fraseRevela: 'Precisamos comprar o bilhete antes de embarcar.',
+      },
+      {
+        id: 'trem-67-faixa',
+        resposta: 'ATRÁS DA FAIXA',
+        tituloAntes: 'ENQUANTO O TREM CHEGA, ONDE É SEGURO',
+        tituloDestaque: 'ESPERAR',
+        opcoes: [
+          { valor: 'ATRÁS DA FAIXA', emoji: '🟨', rotulo: 'ATRÁS DA FAIXA' },
+          { valor: 'NO TRILHO', emoji: '🛤️', rotulo: 'NO TRILHO' },
+          { valor: 'NA BORDA', emoji: '⚠️', rotulo: 'NA BORDA' },
+        ],
+        frasePergunta: 'Onde o passageiro deve esperar com segurança enquanto o trem chega na estação?',
+        fraseAcerto: 'Muito bem! Esperar atrás da faixa amarela é a regra de ouro na estação!',
+        fraseTenteDeNovo: 'Qual lugar da plataforma mantém a gente longe do trilho?',
+        fraseRevela: 'É sempre atrás da faixa amarela.',
+      },
+      {
+        id: 'trem-67-carga',
+        resposta: 'VAGÕES',
+        tituloAntes: 'COMO SE CHAMAM AS PARTES LIGADAS ATRÁS DA',
+        tituloDestaque: 'LOCOMOTIVA',
+        opcoes: [
+          { valor: 'VAGÕES', emoji: '🚃', rotulo: 'VAGÕES' },
+          { valor: 'ASAS', emoji: '🪽', rotulo: 'ASAS' },
+          { valor: 'VELAS', emoji: '⛵', rotulo: 'VELAS' },
+        ],
+        frasePergunta: 'Como se chamam os carros ligados um no outro que a locomotiva puxa nos trilhos?',
+        fraseAcerto: 'Isso! A locomotiva puxa os vagões de passageiros ou de carga!',
+        fraseTenteDeNovo: 'Qual parte do trem leva os passageiros atrás da locomotiva?',
+        fraseRevela: 'São os vagões do trem.',
+      },
+    ],
+    '8-10': [
+      {
+        id: 'trem-810-8-2',
+        habilidade: 'adicao',
+        resposta: '10',
+        opcoesNums: [9, 10, 11],
+        tituloAntes: 'O TREM SAI ÀS 8 HORAS E VIAJA 2 HORAS. QUE HORAS CHEGA?',
+        dica: 'SOME DUAS HORAS AO HORÁRIO DE SAÍDA!',
+        frasePergunta: 'O trem sai às oito horas e a viagem dura duas horas. Que horas ele chega na próxima cidade?',
+        fraseAcerto: 'Acertou! Oito mais duas são dez horas!',
+        fraseTenteDeNovo: 'Se sai às oito horas e anda duas horas, que horas marca o relógio?',
+        fraseRevela: 'O trem chega às dez horas.',
+      },
+      {
+        id: 'trem-810-9-3',
+        habilidade: 'adicao',
+        resposta: '12',
+        opcoesNums: [11, 12, 13],
+        tituloAntes: 'O TREM SAI ÀS 9 HORAS E VIAJA 3 HORAS. QUE HORAS CHEGA?',
+        dica: 'CONTE TRÊS HORAS A PARTIR DAS NOVE!',
+        frasePergunta: 'O trem sai às nove horas e a viagem dura três horas. Que horas ele chega?',
+        fraseAcerto: 'Muito bem! Nove mais três são doze horas, bem ao meio-dia!',
+        fraseTenteDeNovo: 'Vamos contar três horas depois das nove?',
+        fraseRevela: 'Ele chega às doze horas.',
+      },
+      {
+        id: 'trem-810-vagoes',
+        habilidade: 'adicao',
+        resposta: '9',
+        opcoesNums: [8, 9, 10],
+        tituloAntes: 'UM TREM TEM 3 VAGÕES COM 3 JANELAS CADA. QUANTAS JANELAS?',
+        dica: 'CONTE DE TRÊS EM TRÊS!',
+        frasePergunta: 'Um trenzinho tem três vagões e cada vagão tem três janelas. Quantas janelas são ao todo?',
+        fraseAcerto: 'Isso! Três mais três mais três são nove janelas!',
+        fraseTenteDeNovo: 'Vamos somar três janelas para cada um dos três vagões?',
+        fraseRevela: 'São nove janelas ao todo.',
+      },
+    ],
+  },
+  MUSEU: {
+    '6-7': [
+      {
+        id: 'museu-67-fossil',
+        resposta: 'FÓSSIL',
+        tituloAntes: 'COMO SE CHAMA A MARCA ANTIGA DE DINOSSAURO NA',
+        tituloDestaque: 'ROCHA',
+        opcoes: [
+          { valor: 'FÓSSIL', emoji: '🦴', rotulo: 'FÓSSIL' },
+          { valor: 'NUVEM', emoji: '☁️', rotulo: 'NUVEM' },
+          { valor: 'MOEDA', emoji: '🪙', rotulo: 'MOEDA' },
+        ],
+        frasePergunta: 'Como se chama o resto ou marca muito antiga de um dinossauro preservada na rocha?',
+        fraseAcerto: 'Isso! O fóssil ajuda os cientistas a estudar animais de milhões de anos atrás!',
+        fraseTenteDeNovo: 'Qual é o nome do registro antigo preservado em pedra?',
+        fraseRevela: 'É o fóssil!',
+      },
+      {
+        id: 'museu-67-herbivoro',
+        resposta: 'PLANTAS',
+        tituloAntes: 'OS DINOSSAUROS HERBÍVOROS COMIAM',
+        tituloDestaque: 'O QUÊ',
+        opcoes: [
+          { valor: 'PLANTAS', emoji: '🌿', rotulo: 'PLANTAS' },
+          { valor: 'PEDRAS', emoji: '🪨', rotulo: 'PEDRAS' },
+          { valor: 'FERRO', emoji: '⚙️', rotulo: 'FERRO' },
+        ],
+        frasePergunta: 'No museu descobrimos dinossauros herbívoros. O que eles comiam?',
+        fraseAcerto: 'Muito bem! Animais herbívoros se alimentam de plantas e folhas!',
+        fraseTenteDeNovo: 'O que um animal herbívoro come na natureza?',
+        fraseRevela: 'Os herbívoros comiam plantas.',
+      },
+      {
+        id: 'museu-67-cuidado',
+        resposta: 'OLHAR SEM TOCAR',
+        tituloAntes: 'PARA PROTEGER AS OBRAS DO MUSEU, A GENTE DEVE',
+        tituloDestaque: 'FAZER O QUÊ',
+        opcoes: [
+          { valor: 'OLHAR SEM TOCAR', emoji: '👀', rotulo: 'OLHAR SEM TOCAR' },
+          { valor: 'RISCAR O QUADRO', emoji: '🖍️', rotulo: 'RISCAR O QUADRO' },
+          { valor: 'SUBIR NA VITRINE', emoji: '🪜', rotulo: 'SUBIR NA VITRINE' },
+        ],
+        frasePergunta: 'Como a gente ajuda a cuidar dos quadros e objetos antigos durante a visita ao museu?',
+        fraseAcerto: 'Isso! Olhar sem tocar preserva as obras para muitas crianças verem também!',
+        fraseTenteDeNovo: 'Qual atitude mantém os quadros e fósseis protegidos?',
+        fraseRevela: 'A gente olha com atenção sem tocar nas obras.',
+      },
+    ],
+    '8-10': [
+      {
+        id: 'museu-810-verde',
+        habilidade: 'cores',
+        resposta: 'VERDE',
+        tituloAntes: 'MISTURANDO TINTA AZUL COM AMARELA, QUAL COR',
+        tituloDestaque: 'APARECE',
+        opcoes: [
+          { valor: 'VERDE', emoji: '🟢', rotulo: 'VERDE' },
+          { valor: 'ROXO', emoji: '🟣', rotulo: 'ROXO' },
+          { valor: 'LARANJA', emoji: '🟠', rotulo: 'LARANJA' },
+        ],
+        frasePergunta: 'Na oficina de artes do museu, quando misturamos tinta azul com amarela, qual cor nasce?',
+        fraseAcerto: 'Acertou! Azul mais amarelo forma a cor secundária verde!',
+        fraseTenteDeNovo: 'Pensa nas tintas: azul com amarelo vira qual cor?',
+        fraseRevela: 'Misturando azul e amarelo nasce o verde.',
+      },
+      {
+        id: 'museu-810-tempo',
+        resposta: 'DINOSSAUROS',
+        tituloAntes: 'NA LINHA DO TEMPO, O QUE EXISTIU',
+        tituloDestaque: 'PRIMEIRO',
+        opcoes: [
+          { valor: 'DINOSSAUROS', emoji: '🦕', rotulo: 'DINOSSAUROS' },
+          { valor: 'AVIÕES', emoji: '✈️', rotulo: 'AVIÕES' },
+          { valor: 'COMPUTADORES', emoji: '💻', rotulo: 'COMPUTADORES' },
+        ],
+        frasePergunta: 'Na linha do tempo da história da Terra, o que existiu primeiro?',
+        fraseAcerto: 'Muito bem! Os dinossauros viveram há milhões de anos, muito antes das invenções modernas!',
+        fraseTenteDeNovo: 'Qual destes existiu há milhões de anos atrás?',
+        fraseRevela: 'Os dinossauros existiram primeiro.',
+      },
+      {
+        id: 'museu-810-roxo',
+        habilidade: 'cores',
+        resposta: 'ROXO',
+        tituloAntes: 'MISTURANDO TINTA VERMELHA COM AZUL, QUAL COR',
+        tituloDestaque: 'APARECE',
+        opcoes: [
+          { valor: 'ROXO', emoji: '🟣', rotulo: 'ROXO' },
+          { valor: 'VERDE', emoji: '🟢', rotulo: 'VERDE' },
+          { valor: 'AMARELO', emoji: '🟡', rotulo: 'AMARELO' },
+        ],
+        frasePergunta: 'Na oficina de pintura do museu, qual cor aparece quando misturamos vermelho com azul?',
+        fraseAcerto: 'Isso! Vermelho com azul forma roxo!',
+        fraseTenteDeNovo: 'Pensa na mistura de cores primárias: vermelho mais azul.',
+        fraseRevela: 'Vermelho com azul forma roxo.',
+      },
+    ],
+  },
+  AEROPORTO: {
+    '6-7': [
+      {
+        id: 'aero-67-cinto',
+        resposta: 'APERTAR O CINTO',
+        tituloAntes: 'NA HORA DA DECOLAGEM DO AVIÃO, O PASSAGEIRO DEVE',
+        tituloDestaque: 'FAZER O QUÊ',
+        opcoes: [
+          { valor: 'APERTAR O CINTO', emoji: '💺', rotulo: 'APERTAR O CINTO' },
+          { valor: 'CORRER NO CORREDOR', emoji: '🏃', rotulo: 'CORRER NO CORREDOR' },
+          { valor: 'ABRIR A MALA', emoji: '🧳', rotulo: 'ABRIR A MALA' },
+        ],
+        frasePergunta: 'Quando o avião vai decolar da pista, o que todo passageiro faz na poltrona?',
+        fraseAcerto: 'Isso! Ficar sentado e apertar o cinto deixa o voo super seguro!',
+        fraseTenteDeNovo: 'O que protege a gente na poltrona durante a decolagem?',
+        fraseRevela: 'É apertar o cinto de segurança.',
+      },
+      {
+        id: 'aero-67-pista',
+        resposta: 'POUSAR E DECOLAR',
+        tituloAntes: 'PARA QUE SERVE A PISTA LONGA DO',
+        tituloDestaque: 'AEROPORTO',
+        opcoes: [
+          { valor: 'POUSAR E DECOLAR', emoji: '🛫', rotulo: 'POUSAR E DECOLAR' },
+          { valor: 'PLANTAR FLORES', emoji: '🌸', rotulo: 'PLANTAR FLORES' },
+          { valor: 'NADAR', emoji: '🏊', rotulo: 'NADAR' },
+        ],
+        frasePergunta: 'Para que serve aquela pista bem comprida e iluminada do aeroporto?',
+        fraseAcerto: 'Muito bem! É na pista que os aviões ganham velocidade para decolar e pousar!',
+        fraseTenteDeNovo: 'O que o avião faz naquela pista comprida?',
+        fraseRevela: 'Ela serve para os aviões pousarem e decolarem.',
+      },
+      {
+        id: 'aero-67-bagagem',
+        resposta: 'ESTEIRA DE MALAS',
+        tituloAntes: 'QUANDO O VOO TERMINA, ONDE PEGAMOS A',
+        tituloDestaque: 'BAGAGEM',
+        opcoes: [
+          { valor: 'ESTEIRA DE MALAS', emoji: '🧳', rotulo: 'ESTEIRA DE MALAS' },
+          { valor: 'TORRE DE CONTROLE', emoji: '🗼', rotulo: 'TORRE DE CONTROLE' },
+          { valor: 'CABINE DO PILOTO', emoji: '✈️', rotulo: 'CABINE DO PILOTO' },
+        ],
+        frasePergunta: 'Quando o avião pousa e a viagem termina, onde os passageiros buscam suas malas?',
+        fraseAcerto: 'Isso! As malas chegam girando na esteira de bagagens!',
+        fraseTenteDeNovo: 'Onde as malas aparecem para os passageiros depois do voo?',
+        fraseRevela: 'É na esteira de malas.',
+      },
+    ],
+    '8-10': [
+      {
+        id: 'aero-810-voo-7-2',
+        habilidade: 'adicao',
+        resposta: '9',
+        opcoesNums: [8, 9, 10],
+        tituloAntes: 'O VOO SAI ÀS 7 HORAS E DURA 2 HORAS. QUE HORAS POUSA?',
+        dica: 'SOME A DURAÇÃO AO HORÁRIO DA DECOLAGEM!',
+        frasePergunta: 'Um avião decola às sete horas e o voo dura duas horas. Que horas ele pousa?',
+        fraseAcerto: 'Acertou! Sete mais duas são nove horas!',
+        fraseTenteDeNovo: 'Se decola às sete horas e voa por duas horas, que horas chega?',
+        fraseRevela: 'O avião pousa às nove horas.',
+      },
+      {
+        id: 'aero-810-voo-10-3',
+        habilidade: 'adicao',
+        resposta: '13',
+        opcoesNums: [12, 13, 14],
+        tituloAntes: 'O VOO SAI ÀS 10 HORAS E DURA 3 HORAS. QUE HORAS POUSA?',
+        dica: 'CONTE TRÊS HORAS DEPOIS DAS DEZ!',
+        frasePergunta: 'Um avião decola às dez horas e o voo dura três horas. Que horas ele pousa?',
+        fraseAcerto: 'Muito bem! Dez mais três são treze horas, uma hora da tarde!',
+        fraseTenteDeNovo: 'Vamos contar três horas a partir das dez?',
+        fraseRevela: 'Ele pousa às treze horas.',
+      },
+      {
+        id: 'aero-810-bussola',
+        habilidade: 'navegacao',
+        resposta: 'BÚSSOLA',
+        tituloAntes: 'QUAL INSTRUMENTO APONTA O NORTE PARA AJUDAR NA',
+        tituloDestaque: 'NAVEGAÇÃO',
+        opcoes: [
+          { valor: 'BÚSSOLA', emoji: '🧭', rotulo: 'BÚSSOLA' },
+          { valor: 'TERMÔMETRO', emoji: '🌡️', rotulo: 'TERMÔMETRO' },
+          { valor: 'BALANÇA', emoji: '⚖️', rotulo: 'BALANÇA' },
+        ],
+        frasePergunta: 'Qual instrumento clássico aponta para o norte e ajuda viajantes e pilotos a se orientarem?',
+        fraseAcerto: 'Isso! A bússola mostra os pontos cardeais e guia a navegação!',
+        fraseTenteDeNovo: 'Qual instrumento tem uma agulha que sempre aponta para o norte?',
+        fraseRevela: 'É a bússola!',
+      },
+    ],
+  },
+});
+
+function criarGeradorFase2(idLugar, elementos, habilidade, bancosPorFaixa = null) {
+  return function sortearPerguntaFase2(lugar, faixa = '3-5') {
+    const faixaAtiva = normalizarFaixaEtaria(faixa);
+
+    if (bancosPorFaixa && bancosPorFaixa[faixaAtiva]) {
+      return sortearDeBancoFaixa({
+        chave: `${idLugar}:${faixaAtiva}`,
+        banco: bancosPorFaixa[faixaAtiva],
+        lugar,
+        faixa: faixaAtiva,
+        idLugar,
+        habilidadePadrao: habilidade,
+        dicaPadrao: 'MOSTRA PRO ÓRBI!',
+      });
+    }
+
     const certo =
       sortearItem(elementos.filter((e) => e.slug !== ULTIMO_FASE2[idLugar])) ??
       elementos[0];
@@ -1704,6 +2361,7 @@ function criarGeradorFase2(idLugar, elementos, habilidade) {
 
     return {
       lugar,
+      faixa: faixaAtiva,
       habilidade,
       resposta: certo.slug,
       tituloAntes: certo.tituloAntes,
@@ -1722,10 +2380,10 @@ function criarGeradorFase2(idLugar, elementos, habilidade) {
   };
 }
 
-const sortearPerguntaBombeiros = criarGeradorFase2('BOMBEIROS', ELEMENTOS_BOMBEIROS, 'leituraGlobal');
-const sortearPerguntaTrem = criarGeradorFase2('TREM', ELEMENTOS_TREM, 'leituraGlobal');
-const sortearPerguntaMuseu = criarGeradorFase2('MUSEU', ELEMENTOS_MUSEU, 'cienciasVida');
-const sortearPerguntaAeroporto = criarGeradorFase2('AEROPORTO', ELEMENTOS_AEROPORTO, 'leituraGlobal');
+const sortearPerguntaBombeiros = criarGeradorFase2('BOMBEIROS', ELEMENTOS_BOMBEIROS, 'leituraGlobal', BANCOS_FASE2_FAIXA.BOMBEIROS);
+const sortearPerguntaTrem = criarGeradorFase2('TREM', ELEMENTOS_TREM, 'leituraGlobal', BANCOS_FASE2_FAIXA.TREM);
+const sortearPerguntaMuseu = criarGeradorFase2('MUSEU', ELEMENTOS_MUSEU, 'cienciasVida', BANCOS_FASE2_FAIXA.MUSEU);
+const sortearPerguntaAeroporto = criarGeradorFase2('AEROPORTO', ELEMENTOS_AEROPORTO, 'leituraGlobal', BANCOS_FASE2_FAIXA.AEROPORTO);
 
 // ============================ ÁREA KIDS ================================
 export const ELEMENTOS_AREA_KIDS = Object.freeze([
