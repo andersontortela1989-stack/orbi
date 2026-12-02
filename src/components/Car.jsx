@@ -6,6 +6,7 @@ import { useKeyboard } from '../hooks/useKeyboard.js';
 import { PALETA3D, TINTAS } from '../brand/paleta3d.js';
 import { useCeuId } from '../ceu.js';
 import { iluminacaoNoturna } from '../visual/iluminacao-noturna.js';
+import { obterTexturaLuzRadial } from '../visual/luz-radial.js';
 import { useGame } from '../store/useGame.js';
 import { tintaDoCarro } from '../city/garagem.js';
 import { coordenadorAtividade } from '../activity/index.js';
@@ -114,6 +115,10 @@ export function Car({ rigidBodyRef }) {
   const steerRefs = useRef([null, null]);
   const spinRefs = useRef([null, null, null, null]);
   const freioMatRefs = useRef([null, null]);
+  const haloFreioRefs = useRef([null, null]);
+  const haloReRefs = useRef([null, null]);
+  const texLuzQuente = obterTexturaLuzRadial('quente');
+  const texLuzAgua = obterTexturaLuzRadial('agua');
   const reMatRefs = useRef([null, null]);
   const propulsorMatRefs = useRef([null, null]);
   const steerAtual = useRef(0);
@@ -299,6 +304,7 @@ export function Car({ rigidBodyRef }) {
       space: input.current.space,
       vF,
       luzNoiteAtiva: luzNoite.ativa,
+      tranquilo,
     });
     const brilhoProp = intensidadePropulsor({
       up: input.current.up,
@@ -312,6 +318,18 @@ export function Car({ rigidBodyRef }) {
       }
       if (reMatRefs.current[i]) {
         reMatRefs.current[i].emissiveIntensity = lant.emissiveRe;
+      }
+      if (haloFreioRefs.current[i]) {
+        haloFreioRefs.current[i].visible = lant.opacidadeHaloFreio > 0;
+        if (haloFreioRefs.current[i].material) {
+          haloFreioRefs.current[i].material.opacity = lant.opacidadeHaloFreio;
+        }
+      }
+      if (haloReRefs.current[i]) {
+        haloReRefs.current[i].visible = lant.opacidadeHaloRe > 0;
+        if (haloReRefs.current[i].material) {
+          haloReRefs.current[i].material.opacity = lant.opacidadeHaloRe;
+        }
       }
       if (propulsorMatRefs.current[i]) {
         propulsorMatRefs.current[i].emissiveIntensity = brilhoProp;
@@ -645,29 +663,58 @@ export function Car({ rigidBodyRef }) {
           </mesh>
         ))}
 
-        {/* Feixes suaves dos faróis no asfalto durante entardecer e noite */}
+        {/* Feixes duplos suaves dos faróis no asfalto durante entardecer e noite */}
         {luzNoite.ativa && (
-          <group position={[0, -CAR_H / 2 + 0.08, CAR_L / 2 + 2.7]}>
-            <mesh position={[-0.54, 0, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-              <coneGeometry args={[1.15, 5.4, 3]} />
+          <group position={[0, -CAR_H / 2 + 0.06, CAR_L / 2 + 2.9]}>
+            {[-0.56, 0.56].map((fx) => (
+              <mesh key={'feixe-' + fx} position={[fx, 0, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                <coneGeometry args={[1.22, 5.8, 12]} />
+                <meshBasicMaterial
+                  color={PALETA3D.carro.farol}
+                  map={texLuzQuente || null}
+                  transparent
+                  opacity={luzNoite.opacidadeFarol}
+                  depthWrite={false}
+                />
+              </mesh>
+            ))}
+          </group>
+        )}
+
+        {/* Halos suaves de freio e ré atrás do carro */}
+        {[-0.64, 0.64].map((lx, idx) => (
+          <group key={'halo-lant-' + lx} position={[lx, -CAR_H / 2 + 0.05, -CAR_L / 2 - 0.55]}>
+            <mesh
+              ref={(el) => { haloFreioRefs.current[idx] = el; }}
+              visible={false}
+              rotation={[-Math.PI / 2, 0, 0]}
+            >
+              <planeGeometry args={[1.35, 1.35]} />
               <meshBasicMaterial
-                color={PALETA3D.carro.farol}
+                color={TINTAS.coralDeep}
+                map={texLuzQuente || null}
                 transparent
-                opacity={luzNoite.opacidadeFarol}
+                opacity={0}
                 depthWrite={false}
               />
             </mesh>
-            <mesh position={[0.54, 0, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-              <coneGeometry args={[1.15, 5.4, 3]} />
+            <mesh
+              ref={(el) => { haloReRefs.current[idx] = el; }}
+              visible={false}
+              position={[0, 0.005, -0.25]}
+              rotation={[-Math.PI / 2, 0, 0]}
+            >
+              <planeGeometry args={[1.05, 1.05]} />
               <meshBasicMaterial
-                color={PALETA3D.carro.farol}
+                color={texLuzAgua ? TINTAS.white : TINTAS.white}
+                map={texLuzAgua || texLuzQuente || null}
                 transparent
-                opacity={luzNoite.opacidadeFarol}
+                opacity={0}
                 depthWrite={false}
               />
             </mesh>
           </group>
-        )}
+        ))}
 
         {/* Rodas encorpadas estilo kart/brinquedo: dianteiras esterçam, todas giram */}
         {POS_RODAS.map((r, i) => (
