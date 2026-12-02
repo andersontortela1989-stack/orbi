@@ -12,6 +12,8 @@ import {
 } from '../src/city/nave.js';
 import { POSTO_POS } from '../src/city/posto.js';
 import { GARAGEM_POS } from '../src/city/garagem.js';
+import { CAMINHOS, LARGURA_RUA_BORDA } from '../src/city/ruas.js';
+import { BAIRROS } from '../src/city/bairros.js';
 import { conteudoDescoberta } from '../src/missions/descobertas.js';
 
 function dist2D(a, b) {
@@ -47,6 +49,27 @@ test('Bloco 3: Nave do Órbi fica em área livre e registra adesivo no Caderninh
   assert.equal(adesivo.rotulo, 'NAVE DO ÓRBI');
   assert.ok(falaChegadaNave(false).includes('pousei na Terra'));
   assert.ok(falaChegadaNave(true).includes('estacionada'));
+
+  // Garante que a nave e sua clareira não invadem nenhuma rua nem ilha de bairro
+  const folgaRuaMin = LARGURA_RUA_BORDA / 2 + 5.5;
+  for (const caminho of CAMINHOS) {
+    for (let i = 0; i < caminho.length - 1; i++) {
+      const [ax, az] = caminho[i];
+      const [bx, bz] = caminho[i + 1];
+      const vx = bx - ax;
+      const vz = bz - az;
+      const len2 = vx * vx + vz * vz;
+      const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((NAVE_POS[0] - ax) * vx + (NAVE_POS[1] - az) * vz) / len2));
+      const d = Math.hypot(NAVE_POS[0] - (ax + t * vx), NAVE_POS[1] - (az + t * vz));
+      assert.ok(d >= folgaRuaMin, `nave muito perto da rua: ${d.toFixed(1)}u`);
+    }
+  }
+  for (const b of BAIRROS) {
+    const [cx, cz] = b.chao.centro;
+    const [w, d] = b.chao.tamanho;
+    const dentro = Math.abs(NAVE_POS[0] - cx) < w / 2 + 5 && Math.abs(NAVE_POS[1] - cz) < d / 2 + 5;
+    assert.ok(!dentro, `nave invadindo ilha do bairro ${b.slug}`);
+  }
 
   const city = fs.readFileSync('src/components/City.jsx', 'utf8');
   assert.ok(city.includes('<NaveOrbi />'));
