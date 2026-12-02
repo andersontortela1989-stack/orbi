@@ -2883,3 +2883,36 @@ html.orbi-modo-tranquilo .sensory-panel {
   transform: translateY(2px);
   box-shadow: none;
 }
+
+/* Bloco 3 — A História do Órbi */
+.intro--carro {
+  background: linear-gradient(180deg, #8CD4F8 0%, #D9F2FF 70%, #5BBE6E 100%);
+}
+.intro-carro-svg {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  width: min(220px, 52vw);
+  transform: translateX(-50%);
+  z-index: 2;
+}
+.cad-acoes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cad-historia-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 3px solid var(--ink, #1C2746);
+  background: #FFF6D6;
+  color: var(--ink, #1C2746);
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.cad-adesivo--origem {
+  background: #FFFBF0;
+}

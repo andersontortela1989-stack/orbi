@@ -18,6 +18,7 @@ import { OpenMuseu } from './OpenMuseu.jsx';
 import { OpenAeroporto } from './OpenAeroporto.jsx';
 import { AderecosLugar } from './AderecosLugar.jsx';
 import { DetalhesLugar } from './DetalhesLugar.jsx';
+import { NaveOrbi } from './NaveOrbi.jsx';
 import { BAIRROS } from '../city/bairros.js';
 import { ADERECOS } from '../city/identidade.js';
 import { SLUGS_ESQUINA, estiloReal } from '../visual/estilo.js';
@@ -143,6 +144,7 @@ export function City() {
           ))}
         </group>
       ))}
+      <NaveOrbi />
     </>
   );
 }
