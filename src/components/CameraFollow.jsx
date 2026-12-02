@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { calcularZoomViewport, aparelhoDeToque } from '../ui/responsive.js';
 import { CAMERA_2_5D, perfilVisual } from '../visual/world-style.js';
 import { avancarFocoCamera, criarEstadoCamera } from '../visual/camera-suave.js';
+import { avancarEstadoPasseio, criarEstadoPasseio, normalizarModoCamera } from '../visual/camera-passeio.js';
 import { useGame } from '../store/useGame.js';
 
 const ehToque = aparelhoDeToque;
@@ -29,7 +30,9 @@ export function CameraFollow({ targetRef }) {
   const tranquilo = perfilVisual(preferencias).tranquilo;
   const tactil = useMemo(() => ehToque(), []);
   const estadoRef = useRef(null);
-  if (!estadoRef.current) estadoRef.current = criarEstadoCamera();
+  if (!estadoRef.current) estadoRef.current = criarEstadoPasseio('cidade');
+  const focoRef = useRef(null);
+  if (!focoRef.current) focoRef.current = criarEstadoCamera();
 
   const zoom = useMemo(
     () =>
@@ -42,8 +45,12 @@ export function CameraFollow({ targetRef }) {
   );
 
   useFrame((_, dt) => {
-    if (camera.isOrthographicCamera && camera.zoom !== zoom) {
-      camera.zoom = zoom;
+    const modoEfetivo = normalizarModoCamera('cidade', { tranquilo });
+    const passeio = avancarEstadoPasseio(estadoRef.current, modoEfetivo, dt, { tranquilo });
+    const zoomAlvo = zoom * passeio.fatorZoomAtual;
+
+    if (camera.isOrthographicCamera && Math.abs(camera.zoom - zoomAlvo) > 0.0005) {
+      camera.zoom = zoomAlvo;
       camera.updateProjectionMatrix();
     }
 
@@ -52,10 +59,10 @@ export function CameraFollow({ targetRef }) {
 
     const t = rb.translation();
     const v = typeof rb.linvel === 'function' ? rb.linvel() : null;
-    const estado = avancarFocoCamera(estadoRef.current, t, v, dt, { tranquilo });
+    const estado = avancarFocoCamera(focoRef.current, t, v, dt, { tranquilo });
 
     // Posição e lookAt usam o MESMO foco amortecido: ângulo ortográfico 100% estável.
-    _focusPos.set(estado.focoX, CAMERA_2_5D.alvoY, estado.focoZ);
+    _focusPos.set(estado.focoX, CAMERA_2_5D.alvoY + passeio.deltaYAtual, estado.focoZ);
     camera.position.copy(_focusPos).add(OFFSET);
     camera.lookAt(_focusPos);
   });
