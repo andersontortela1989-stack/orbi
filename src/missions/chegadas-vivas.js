@@ -72,7 +72,24 @@ function sortearItem(lista) {
 let ultimoAnimalPerguntado = null;
 
 /** Pergunta de som de animal: 1 certa + 2 distratoras, embaralhadas. */
-function sortearPerguntaAnimal(lugar) {
+const PISTAS_ZOO_6_7 = Object.freeze({
+  CACHORRO: { titulo: 'PASSEIA DE COLEIRA',           voz: 'adora passear de coleira e abana o rabo' },
+  GATO:     { titulo: 'RONRONA E ESCALA',             voz: 'ronrona e adora escalar lugares altos' },
+  GALINHA:  { titulo: 'CISCA NO GALINHEIRO',          voz: 'cisca no galinheiro e bota ovos' },
+  PATO:     { titulo: 'NADA NA LAGOA COM BICO LARGO', voz: 'tem bico largo e nada na lagoa' },
+  VACA:     { titulo: 'DÁ LEITE NO PASTO',            voz: 'dá leite e pasta no campo' },
+});
+
+const PISTAS_ZOO_8_10 = Object.freeze({
+  CACHORRO: { titulo: 'MAMÍFERO QUE FAREJA PISTAS',       voz: 'é um mamífero doméstico com ótimo faro' },
+  GATO:     { titulo: 'FELINO QUE ENXERGA NO ESCURO',     voz: 'é um mamífero felino que enxerga bem no escuro' },
+  GALINHA:  { titulo: 'AVE TERRESTRE DO GALINHEIRO',      voz: 'é uma ave terrestre que vive no galinheiro' },
+  PATO:     { titulo: 'AVE AQUÁTICA COM PATAS PRA NADAR', voz: 'é uma ave aquática com patas feitas pra nadar' },
+  VACA:     { titulo: 'MAMÍFERO HERBÍVORO QUE DÁ LEITE',  voz: 'é um mamífero herbívoro que produz leite' },
+});
+
+/** Pergunta do ZOO calibrada por faixa etária (Bloco 6). */
+function sortearPerguntaAnimal(lugar, faixa = '3-5') {
   const certo =
     sortearItem(ANIMAIS.filter((a) => a.slug !== ultimoAnimalPerguntado)) ??
     ANIMAIS[0];
@@ -89,8 +106,55 @@ function sortearPerguntaAnimal(lugar) {
 
   const nome = certo.slug.toLowerCase();
   const { artigo, som } = certo;
+  const faixaAtiva = normalizarFaixaEtaria(faixa);
+
+  if (faixaAtiva === '6-7' && PISTAS_ZOO_6_7[certo.slug]) {
+    const pista = PISTAS_ZOO_6_7[certo.slug];
+    return {
+      lugar,
+      faixa: '6-7',
+      habilidade: 'cienciasVida',
+      resposta: certo.slug,
+      tituloAntes: 'QUAL BICHO',
+      tituloDestaque: pista.titulo,
+      tituloDepois: '?',
+      destaqueNeutro: true,
+      mostra: null,
+      opcoes,
+      dica: 'MOSTRA PRO ÓRBI!',
+      descoberta: { categoria: 'animais', id: certo.slug },
+      frasePergunta: `Qual desses bichos ${pista.voz}?`,
+      fraseAcerto: `Isso! ${capitalizar(artigo)} ${nome} ${pista.voz}!`,
+      fraseTenteDeNovo: `Vamos pensar juntos? Qual deles ${pista.voz}?`,
+      fraseRevela: `É ${artigo} ${nome}! ${capitalizar(artigo)} ${nome} ${pista.voz}!`,
+    };
+  }
+
+  if (faixaAtiva === '8-10' && PISTAS_ZOO_8_10[certo.slug]) {
+    const pista = PISTAS_ZOO_8_10[certo.slug];
+    return {
+      lugar,
+      faixa: '8-10',
+      habilidade: 'cienciasVida',
+      resposta: certo.slug,
+      tituloAntes: 'QUEM É:',
+      tituloDestaque: pista.titulo,
+      tituloDepois: '?',
+      destaqueNeutro: true,
+      mostra: null,
+      opcoes,
+      dica: 'USE A PISTA DE CIÊNCIAS!',
+      descoberta: { categoria: 'animais', id: certo.slug },
+      frasePergunta: `Qual animal ${pista.voz}?`,
+      fraseAcerto: `Acertou! ${capitalizar(artigo)} ${nome} ${pista.voz}!`,
+      fraseTenteDeNovo: `Vamos ler a pista de novo? Qual animal ${pista.voz}?`,
+      fraseRevela: `É ${artigo} ${nome}! ${capitalizar(artigo)} ${nome} ${pista.voz}!`,
+    };
+  }
+
   return {
     lugar,
+    faixa: '3-5',
     habilidade: 'cienciasVida',
     resposta: certo.slug,
     tituloAntes: 'QUAL DESSES FAZ',
@@ -233,7 +297,89 @@ export const QUANTIDADES = [2, 3, 4, 5];
 let ultimaQuantidade = null;
 
 /** Pergunta de contagem: mostra N pães; cartas N-1 / N / N+1 (nunca zero). */
-function sortearPerguntaPaes(lugar) {
+const FORNADAS_PADARIA_6_7 = Object.freeze([
+  { id: '2+2', a: 2, b: 2, total: 4, aVoz: 'dois',   bVoz: 'dois',   totalVoz: 'quatro', descobertaId: '4' },
+  { id: '3+2', a: 3, b: 2, total: 5, aVoz: 'três',   bVoz: 'dois',   totalVoz: 'cinco',  descobertaId: '5' },
+  { id: '4+2', a: 4, b: 2, total: 6, aVoz: 'quatro', bVoz: 'dois',   totalVoz: 'seis',   descobertaId: '4' },
+  { id: '3+4', a: 3, b: 4, total: 7, aVoz: 'três',   bVoz: 'quatro', totalVoz: 'sete',   descobertaId: '3' },
+]);
+
+const COMPRAS_PADARIA_8_10 = Object.freeze([
+  { id: '2x2', qtd: 2, preco: 2, total: 4,  qtdVoz: 'dois',   precoVoz: 'duas', totalVoz: 'quatro', descobertaId: '2' },
+  { id: '3x2', qtd: 3, preco: 2, total: 6,  qtdVoz: 'três',   precoVoz: 'duas', totalVoz: 'seis',   descobertaId: '3' },
+  { id: '4x2', qtd: 4, preco: 2, total: 8,  qtdVoz: 'quatro', precoVoz: 'duas', totalVoz: 'oito',   descobertaId: '4' },
+  { id: '5x2', qtd: 5, preco: 2, total: 10, qtdVoz: 'cinco',  precoVoz: 'duas', totalVoz: 'dez',    descobertaId: '5' },
+]);
+
+let ultimaFornada = null;
+let ultimaCompraPadaria = null;
+
+/** Pergunta da PADARIA calibrada por faixa etária (Bloco 6). */
+function sortearPerguntaPaes(lugar, faixa = '3-5') {
+  const faixaAtiva = normalizarFaixaEtaria(faixa);
+
+  if (faixaAtiva === '6-7') {
+    const f =
+      sortearItem(FORNADAS_PADARIA_6_7.filter((x) => x.id !== ultimaFornada)) ??
+      FORNADAS_PADARIA_6_7[0];
+    ultimaFornada = f.id;
+
+    const opcoes = embaralhar([f.total - 1, f.total, f.total + 1]).map((v) => ({
+      valor: String(v),
+      emoji: null,
+      rotulo: String(v),
+    }));
+
+    return {
+      lugar,
+      faixa: '6-7',
+      habilidade: 'adicao',
+      resposta: String(f.total),
+      tituloAntes: `SAÍRAM ${f.a} PÃES E MAIS ${f.b}. QUANTOS FICARAM?`,
+      tituloDestaque: '',
+      tituloDepois: '',
+      mostra: { emoji: '🍞', grupos: [f.a, f.b] },
+      opcoes,
+      dica: 'JUNTE AS DUAS FORNADAS!',
+      descoberta: { categoria: 'contagens', id: f.descobertaId },
+      frasePergunta: `Saíram ${f.aVoz} pães do forno e depois mais ${f.bVoz}. Quantos pães ficaram ao todo?`,
+      fraseAcerto: `Isso! ${capitalizar(f.aVoz)} mais ${f.bVoz} são ${f.totalVoz} pães!`,
+      fraseTenteDeNovo: 'Hmm, vamos juntar as duas fornadas e contar de novo?',
+      fraseRevela: `${capitalizar(f.aVoz)} mais ${f.bVoz} são ${f.totalVoz} pães.`,
+    };
+  }
+
+  if (faixaAtiva === '8-10') {
+    const c =
+      sortearItem(COMPRAS_PADARIA_8_10.filter((x) => x.id !== ultimaCompraPadaria)) ??
+      COMPRAS_PADARIA_8_10[0];
+    ultimaCompraPadaria = c.id;
+
+    const opcoes = embaralhar([c.total - 2, c.total, c.total + 2]).map((v) => ({
+      valor: String(v),
+      emoji: null,
+      rotulo: String(v),
+    }));
+
+    return {
+      lugar,
+      faixa: '8-10',
+      habilidade: 'adicao',
+      resposta: String(c.total),
+      tituloAntes: `CADA PÃO CUSTA ${c.preco} MOEDAS. QUANTO CUSTAM ${c.qtd} PÃES?`,
+      tituloDestaque: '',
+      tituloDepois: '',
+      mostra: { emoji: '🍞', quantidade: c.qtd },
+      opcoes,
+      dica: 'CONTE DE DOIS EM DOIS PARA CADA PÃO!',
+      descoberta: { categoria: 'contagens', id: c.descobertaId },
+      frasePergunta: `Cada pão custa ${c.precoVoz} moedas. Quanto custam ${c.qtdVoz} pães?`,
+      fraseAcerto: `Acertou! ${capitalizar(c.qtdVoz)} pães custam ${c.totalVoz} moedas!`,
+      fraseTenteDeNovo: 'Vamos contar de dois em dois para cada pão?',
+      fraseRevela: `${capitalizar(c.qtdVoz)} pães custam ${c.totalVoz} moedas.`,
+    };
+  }
+
   const n = sortearItem(QUANTIDADES.filter((q) => q !== ultimaQuantidade));
   ultimaQuantidade = n;
 
@@ -245,6 +391,7 @@ function sortearPerguntaPaes(lugar) {
 
   return {
     lugar,
+    faixa: '3-5',
     habilidade: 'contagem',
     resposta: String(n),
     tituloAntes: 'QUANTOS PÃES TEM AQUI?',
@@ -319,45 +466,115 @@ const colide = (a, b) =>
   a.cor === b.cor || (a.estrutura != null && a.estrutura === b.estrutura);
 
 /** Pergunta de bandeira: 1 certa + 2 distratoras de cor E estrutura distintas. */
-function sortearPerguntaBandeira(lugar) {
+const CONTINENTE_POR_PAIS = Object.freeze({
+  BRASIL:    { titulo: 'AMÉRICA DO SUL',   em: 'na América do Sul' },
+  ARGENTINA: { titulo: 'AMÉRICA DO SUL',   em: 'na América do Sul' },
+  'FRANÇA':  { titulo: 'EUROPA',           em: 'na Europa' },
+  ESPANHA:   { titulo: 'EUROPA',           em: 'na Europa' },
+  'JAPÃO':   { titulo: 'ÁSIA',             em: 'na Ásia' },
+  SENEGAL:   { titulo: 'ÁFRICA',           em: 'na África' },
+  GANA:      { titulo: 'ÁFRICA',           em: 'na África' },
+  'MÉXICO':  { titulo: 'AMÉRICA DO NORTE', em: 'na América do Norte' },
+  'CANADÁ':  { titulo: 'AMÉRICA DO NORTE', em: 'na América do Norte' },
+  EUA:       { titulo: 'AMÉRICA DO NORTE', em: 'na América do Norte' },
+  ALEMANHA:  { titulo: 'EUROPA',           em: 'na Europa' },
+  PORTUGAL:  { titulo: 'EUROPA',           em: 'na Europa' },
+});
+
+function escolherDistratorasSemColisao(pool) {
+  for (let i = 0; i < pool.length; i++) {
+    for (let j = i + 1; j < pool.length; j++) {
+      if (!colide(pool[i], pool[j])) {
+        return [pool[i], pool[j]];
+      }
+    }
+  }
+  return pool.slice(0, 2);
+}
+
+/** Pergunta de bandeira calibrada por faixa etária (Bloco 6). */
+function sortearPerguntaBandeira(lugar, faixa = '3-5') {
   const certo =
     sortearItem(PAISES.filter((p) => p.slug !== ultimoPaisPerguntado)) ??
     PAISES[0];
   ultimoPaisPerguntado = certo.slug;
 
-  // Distratoras: pool compatível com a certa (cor E estrutura distintas),
-  // embaralhado pra variar entre visitas. Busca exaustiva do 1º par MUTUAMENTE
-  // compatível (backtrack completo, O(n²) — banco pequeno): greedy sem backtrack
-  // podia 'queimar' a 1ª escolha e fechar com <3 cartas numa ordem azarada —
-  // contagem de cartas inconstante = quebra de previsibilidade TEA.
+  const faixaAtiva = normalizarFaixaEtaria(faixa);
+  const contCerto = CONTINENTE_POR_PAIS[certo.slug];
+
+  if (faixaAtiva === '8-10' && contCerto) {
+    const poolOutrosContinentes = embaralhar(
+      PAISES.filter(
+        (p) =>
+          p.slug !== certo.slug &&
+          !colide(p, certo) &&
+          CONTINENTE_POR_PAIS[p.slug]?.titulo !== contCerto.titulo
+      )
+    );
+    const distratoras = escolherDistratorasSemColisao(poolOutrosContinentes);
+    const opcoes = embaralhar([certo, ...distratoras]).map((p) => ({
+      valor: p.slug,
+      emoji: null,
+      bandeira: p.slug,
+      rotulo: p.slug,
+      ariaLabel: p.slug,
+    }));
+
+    return {
+      lugar,
+      faixa: '8-10',
+      habilidade: 'geografia',
+      resposta: certo.slug,
+      tituloAntes: 'QUAL DESTES PAÍSES FICA EM',
+      tituloDestaque: contCerto.titulo,
+      tituloDepois: '?',
+      mostra: null,
+      opcoes,
+      dica: 'CONECTE O PAÍS AO SEU CONTINENTE!',
+      descoberta: { categoria: 'paises', id: certo.slug },
+      frasePergunta: `Qual destes países fica ${contCerto.em}?`,
+      fraseAcerto: `Acertou! ${capitalizar(certo.nomeVoz)} fica ${contCerto.em}!`,
+      fraseTenteDeNovo: `Vamos pensar no mapa? Qual país fica ${contCerto.em}?`,
+      fraseRevela: `É ${certo.nomeVoz}! Fica ${contCerto.em}!`,
+    };
+  }
+
   const candidatas = embaralhar(
     PAISES.filter((p) => p.slug !== certo.slug && !colide(p, certo))
   );
-  let distratoras = null;
-  busca: for (let i = 0; i < candidatas.length; i++) {
-    for (let j = i + 1; j < candidatas.length; j++) {
-      if (!colide(candidatas[i], candidatas[j])) {
-        distratoras = [candidatas[i], candidatas[j]];
-        break busca;
-      }
-    }
-  }
-  // Fallback de CONTAGEM: sem par mutuamente distinto, as 2 primeiras do pool já
-  // são seguras vs a RESPOSTA (distratoras parecidas ENTRE SI não criam 2ª
-  // resposta plausível — o contrato é distratora ≠ confundível com o alvo).
-  // pool < 2 é pego pela checagem DEV no fim do arquivo, antes do runtime.
-  if (!distratoras) distratoras = candidatas.slice(0, 2);
+  const distratoras = escolherDistratorasSemColisao(candidatas);
 
   const opcoes = embaralhar([certo, ...distratoras]).map((p) => ({
     valor: p.slug,
     emoji: null,
-    bandeira: p.slug, // carta renderiza <Bandeira> (SVG) no lugar do emoji
-    rotulo: null,     // nome já está no enunciado/áudio; evita repetição visual
-    ariaLabel: p.slug, // preserva o nome do país para acessibilidade
+    bandeira: p.slug,
+    rotulo: null,
+    ariaLabel: p.slug,
   }));
+
+  if (faixaAtiva === '3-5') {
+    return {
+      lugar,
+      faixa: '3-5',
+      habilidade: 'geografia',
+      resposta: certo.slug,
+      tituloAntes: `QUAL BANDEIRA É ${certo.de.toUpperCase()}`,
+      tituloDestaque: certo.slug,
+      tituloDepois: '?',
+      mostra: null,
+      opcoes,
+      dica: `DICA: ${certo.cores.toUpperCase()}`,
+      descoberta: { categoria: 'paises', id: certo.slug },
+      frasePergunta: `Qual bandeira é ${certo.de} ${certo.nomeVoz}? Dica: ela é ${certo.cores}!`,
+      fraseAcerto: `Isso! A bandeira ${certo.de} ${certo.nomeVoz} é ${certo.cores}! Você conhece o mundo!`,
+      fraseTenteDeNovo: `Hmm, olha as cores! ${capitalizar(certo.cores)}!`,
+      fraseRevela: `É essa! A bandeira ${certo.de} ${certo.nomeVoz} é ${certo.cores}!`,
+    };
+  }
 
   return {
     lugar,
+    faixa: '6-7',
     habilidade: 'geografia',
     resposta: certo.slug,
     tituloAntes: `QUAL BANDEIRA É ${certo.de.toUpperCase()}`,
@@ -377,26 +594,56 @@ function sortearPerguntaBandeira(lugar) {
 let ultimoClubePerguntado = null;
 let proximoEstadioClube = false;
 
-/** Pergunta de clube e região do Brasil: 1 certo + 2 distratores sem colisão. */
-export function sortearPerguntaClube(lugar = 'ESTÁDIO') {
+/** Pergunta de clube e região do Brasil calibrada por faixa etária (Bloco 6). */
+export function sortearPerguntaClube(lugar = 'ESTÁDIO', faixa = '3-5') {
   const certo =
     sortearItem(CLUBES_BRASIL.filter((c) => c.slug !== ultimoClubePerguntado)) ??
     CLUBES_BRASIL[0];
   ultimoClubePerguntado = certo.slug;
 
+  const faixaAtiva = normalizarFaixaEtaria(faixa);
+
+  if (faixaAtiva === '8-10') {
+    const poolOutrasRegioes = embaralhar(
+      CLUBES_BRASIL.filter(
+        (c) =>
+          c.slug !== certo.slug &&
+          !colide(c, certo) &&
+          c.regiao !== certo.regiao
+      )
+    );
+    const distratoras = escolherDistratorasSemColisao(poolOutrasRegioes);
+    const opcoes = embaralhar([certo, ...distratoras]).map((c) => ({
+      valor: c.slug,
+      emoji: null,
+      bandeira: c.slug,
+      rotulo: c.slug,
+      ariaLabel: c.slug,
+    }));
+
+    return {
+      lugar,
+      faixa: '8-10',
+      habilidade: 'geografia',
+      resposta: certo.slug,
+      tituloAntes: 'QUAL CLUBE É DA REGIÃO',
+      tituloDestaque: certo.regiao.toUpperCase(),
+      tituloDepois: '?',
+      mostra: null,
+      opcoes,
+      dica: `ESTADO: ${certo.estado.toUpperCase()}`,
+      descoberta: { categoria: 'clubes', id: certo.slug },
+      frasePergunta: `Qual destes clubes é da região ${certo.regiaoVoz}, ${certo.doEstado}?`,
+      fraseAcerto: `Acertou! ${capitalizar(certo.artigo)} ${certo.nomeVoz} é ${certo.doEstado}, na região ${certo.regiaoVoz}!`,
+      fraseTenteDeNovo: `Vamos pensar no mapa do Brasil? Qual clube é ${certo.doEstado}, na região ${certo.regiaoVoz}?`,
+      fraseRevela: `É ${certo.artigo} ${certo.nomeVoz}! Fica ${certo.doEstado}, na região ${certo.regiaoVoz}!`,
+    };
+  }
+
   const candidatas = embaralhar(
     CLUBES_BRASIL.filter((c) => c.slug !== certo.slug && !colide(c, certo))
   );
-  let distratoras = null;
-  buscaClube: for (let i = 0; i < candidatas.length; i++) {
-    for (let j = i + 1; j < candidatas.length; j++) {
-      if (!colide(candidatas[i], candidatas[j])) {
-        distratoras = [candidatas[i], candidatas[j]];
-        break buscaClube;
-      }
-    }
-  }
-  if (!distratoras) distratoras = candidatas.slice(0, 2);
+  const distratoras = escolherDistratorasSemColisao(candidatas);
 
   const opcoes = embaralhar([certo, ...distratoras]).map((c) => ({
     valor: c.slug,
@@ -406,8 +653,29 @@ export function sortearPerguntaClube(lugar = 'ESTÁDIO') {
     ariaLabel: c.slug,
   }));
 
+  if (faixaAtiva === '3-5') {
+    return {
+      lugar,
+      faixa: '3-5',
+      habilidade: 'geografia',
+      resposta: certo.slug,
+      tituloAntes: `QUAL BANDEIRA É ${certo.de.toUpperCase()}`,
+      tituloDestaque: certo.slug,
+      tituloDepois: '?',
+      mostra: null,
+      opcoes,
+      dica: `DICA: ${certo.cores.toUpperCase()}`,
+      descoberta: { categoria: 'clubes', id: certo.slug },
+      frasePergunta: `Qual bandeira é ${certo.de} ${certo.nomeVoz}? Dica: é ${certo.cores}!`,
+      fraseAcerto: `Isso! ${capitalizar(certo.artigo)} ${certo.nomeVoz} é ${certo.cores}, ${certo.doEstado}, na região ${certo.regiaoVoz}!`,
+      fraseTenteDeNovo: `Hmm, olha as cores! ${capitalizar(certo.cores)}!`,
+      fraseRevela: `É essa! ${capitalizar(certo.artigo)} ${certo.nomeVoz} é ${certo.cores}, ${certo.doEstado}, na região ${certo.regiaoVoz}!`,
+    };
+  }
+
   return {
     lugar,
+    faixa: '6-7',
     habilidade: 'geografia',
     resposta: certo.slug,
     tituloAntes: `QUAL BANDEIRA É ${certo.de.toUpperCase()}`,
@@ -425,10 +693,12 @@ export function sortearPerguntaClube(lugar = 'ESTÁDIO') {
 }
 
 /** Alterna o ESTÁDIO entre Países do Mundo e Clubes e Regiões do Brasil. */
-function sortearPerguntaEstadio(lugar) {
+function sortearPerguntaEstadio(lugar, faixa = '3-5') {
   const vezDoClube = proximoEstadioClube;
   proximoEstadioClube = !proximoEstadioClube;
-  return vezDoClube ? sortearPerguntaClube(lugar) : sortearPerguntaBandeira(lugar);
+  return vezDoClube
+    ? sortearPerguntaClube(lugar, faixa)
+    : sortearPerguntaBandeira(lugar, faixa);
 }
 
 // ============================ ESCOLA ===================================
