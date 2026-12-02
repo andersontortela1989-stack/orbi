@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'orbi-cache-v1';
+const CACHE_NAME = 'orbi-cache-v1';
 const PRECACHE_URLS = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {

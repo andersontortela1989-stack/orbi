@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Registro do Service Worker (Bloco 4 — PWA + Polimento Mobile).
  * Só registra em produção e após o evento `load`, para nunca competir com
  * o primeiro render ou o download dos chunks 3D.
