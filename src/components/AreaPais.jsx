@@ -185,10 +185,9 @@ export function AreaPais({ onFechar }) {
         <section className="pais-secao">
           <h3 className="pais-secao-titulo">O que é o Órbi</h3>
           <p className="pais-texto">
-            O Órbi é um jogo educativo gratuito, feito por um pai para o filho
-            autista com TDAH. A criança dirige por uma cidade calma e ensina o
-            Órbi — um alienzinho que acabou de chegar e não conhece nada da
-            Terra. Aqui, a criança não é testada: ela é quem sabe.
+            Ajusta o nível de apoio e desafio (como na Horta e nas propostas da
+            cidade) ao ritmo da criança. Nenhum lugar é bloqueado, o Modo
+            Tranquilo segue independente e o progresso é mantido.
           </p>
         </section>
 
@@ -214,9 +213,9 @@ export function AreaPais({ onFechar }) {
         <section className="pais-secao">
           <h3 className="pais-secao-titulo">Faixa de apoio</h3>
           <p className="pais-texto">
-            Escolher a faixa ajusta o apoio e o desafio da Horta. Nenhum lugar
-            é bloqueado, o Modo Tranquilo continua independente e o progresso
-            não se perde.
+            Ajusta o nível de apoio e desafio (como na Horta e nas propostas da
+            cidade) ao ritmo da criança. Nenhum lugar é bloqueado, o Modo
+            Tranquilo segue independente e o progresso é mantido.
           </p>
           <div className="pais-faixas" role="radiogroup" aria-label="Faixa de apoio">
             {FAIXAS_ETARIAS.map((item) => {
@@ -245,7 +244,7 @@ export function AreaPais({ onFechar }) {
           </div>
           {faixaSalva && (
             <p className="pais-faixa-salvo" role="status" aria-live="polite">
-              faixa salva neste aparelho.
+              Faixa salva neste aparelho.
             </p>
           )}
         </section>

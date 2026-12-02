@@ -3151,8 +3151,8 @@ html.orbi-modo-tranquilo .start-sky-3d {
 
 .cam-btn {
   position: fixed;
-  top: calc(var(--ui-safe-top) + 56px);
-  right: var(--ui-safe-right);
+  top: var(--ui-safe-top);
+  right: calc(var(--ui-safe-right) + 174px);
   z-index: 16;
   width: 44px;
   height: 44px;
@@ -3174,6 +3174,7 @@ html.orbi-modo-tranquilo .start-sky-3d {
 
 @media (max-height: 520px) and (orientation: landscape) {
   .cam-btn {
-    top: calc(var(--ui-safe-top) + 48px);
+    top: var(--ui-safe-top);
+    right: calc(var(--ui-safe-right) + 174px);
   }
 }

@@ -13,20 +13,20 @@ export const FAIXAS_ETARIAS = Object.freeze([
   Object.freeze({
     id: '3-5',
     rotulo: '3 a 5 anos',
-    subtitulo: 'Mais apoio visual e áudio',
-    descricao: 'Horta com 3 sementes (1 por canteiro) e condução mais direta.',
+    subtitulo: 'Apoio visual e áudio guiado',
+    descricao: 'Horta com 3 sementes (1 por canteiro) e orientações passo a passo.'
   }),
   Object.freeze({
     id: '6-7',
     rotulo: '6 a 7 anos',
-    subtitulo: 'Equilíbrio entre apoio e desafio',
-    descricao: 'Horta com 4 sementes, pergunta no Mercado e mais autonomia.',
+    subtitulo: 'Ritmo equilibrado e mais autonomia',
+    descricao: 'Horta com 4 sementes, pergunta no Mercado e escolhas com mais autonomia.'
   }),
   Object.freeze({
     id: '8-10',
     rotulo: '8 a 10 anos',
-    subtitulo: 'Mais desafio e curiosidade',
-    descricao: 'Horta com 6 sementes (2 por canteiro) e ritmo mais aberto.',
+    subtitulo: 'Desafios abertos e exploração',
+    descricao: 'Horta com 6 sementes (2 por canteiro) e desafios mais amplos.'
   }),
 ]);
 
