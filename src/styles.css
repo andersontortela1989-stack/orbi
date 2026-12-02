@@ -3136,6 +3136,19 @@ html.orbi-modo-tranquilo .start-sky-3d {
   }
 }
 
+  .start-content {
+    padding: 28px 36px 24px;
+    justify-content: center;
+  }
+
+  .start-logo {
+    gap: 10px;
+  }
+
+  .start-wm {
+    font-size: 96px;
+  }
+
 .cam-btn {
   position: fixed;
   top: calc(var(--ui-safe-top) + 56px);
