@@ -933,7 +933,9 @@ textarea:focus-visible {
   background: var(--surface-base);
   border: var(--outline-thin) solid var(--outline-color);
   border-radius: var(--radius-md);
-  padding: 0 var(--space-2);
+  padding: 1px var(--space-2);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 /* Fileira de itens pra CONTAR (chegada viva da PADARIA): pães grandes e
@@ -2938,4 +2940,132 @@ input,
 textarea {
   -webkit-user-select: text;
   user-select: text;
+}
+
+/* Bloco 10 — Evolução Visual da Tela Inicial (Full-Bleed + Three.js Progressivo) */
+.orbi-start {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(
+    120% 95% at 50% 8%,
+    #f2edff 0%,
+    #ded5f8 34%,
+    #b6a3e3 70%,
+    #6e5aa0 100%
+  );
+}
+
+.start-sky-3d {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  animation: startSkyFadeIn 700ms ease-out forwards;
+}
+
+.start-sky-3d canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes startSkyFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.start-screen {
+  background: transparent;
+  overflow: visible;
+  z-index: 1;
+}
+
+.start-ground {
+  left: -640px;
+  right: auto;
+  width: 2560px;
+  bottom: 0;
+  height: 300px;
+}
+
+.start-orbi-wrap::before {
+  content: "";
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 245, 206, 0.52) 0%,
+    rgba(255, 226, 150, 0.16) 48%,
+    rgba(255, 226, 150, 0) 72%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.start-orbi {
+  position: relative;
+  z-index: 1;
+}
+
+.start-farol-feixe {
+  transform-origin: 104px 52px;
+  animation: startFarolPulso 6s ease-in-out infinite;
+}
+
+@keyframes startFarolPulso {
+  0%, 100% { opacity: 0.42; transform: scaleX(0.95); }
+  50%      { opacity: 0.88; transform: scaleX(1.06); }
+}
+
+.start-play {
+  position: relative;
+  overflow: hidden;
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.start-play::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -45%;
+  width: 34%;
+  height: 140%;
+  background: linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+  animation: startPlaySheen 6.5s ease-in-out infinite;
+}
+
+@keyframes startPlaySheen {
+  0%, 72%, 100% { left: -45%; }
+  88%           { left: 120%; }
+}
+
+html.orbi-sem-animacoes .start-farol-feixe,
+html.orbi-sem-animacoes .start-play::after,
+html.orbi-modo-tranquilo .start-farol-feixe,
+html.orbi-modo-tranquilo .start-play::after {
+  animation: none !important;
+}
+
+html.orbi-poucos-detalhes .start-sky-3d,
+html.orbi-poucos-detalhes .start-farol-feixe,
+html.orbi-modo-tranquilo .start-sky-3d {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start-sky-3d,
+  .start-farol-feixe,
+  .start-play::after {
+    animation: none !important;
+  }
 }
