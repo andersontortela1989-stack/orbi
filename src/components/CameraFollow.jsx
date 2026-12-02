@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { calcularZoomViewport, aparelhoDeToque } from '../ui/responsive.js';
 import { CAMERA_2_5D, perfilVisual } from '../visual/world-style.js';
 import { avancarFocoCamera, criarEstadoCamera } from '../visual/camera-suave.js';
-import { avancarEstadoPasseio, criarEstadoPasseio, normalizarModoCamera } from '../visual/camera-passeio.js';
+import { avancarEstadoPasseio, criarEstadoPasseio } from '../visual/camera-passeio.js';
+import { useModoCamera } from '../visual/modo-camera-store.js';
 import { useGame } from '../store/useGame.js';
 
 const ehToque = aparelhoDeToque;
@@ -28,6 +29,9 @@ export function CameraFollow({ targetRef }) {
   const { camera, size } = useThree();
   const preferencias = useGame((s) => s.preferencias);
   const tranquilo = perfilVisual(preferencias).tranquilo;
+  const modoCamera = useModoCamera({ tranquilo });
+  const modoCameraRef = useRef(modoCamera);
+  modoCameraRef.current = modoCamera;
   const tactil = useMemo(() => ehToque(), []);
   const estadoRef = useRef(null);
   if (!estadoRef.current) estadoRef.current = criarEstadoPasseio('cidade');
@@ -45,7 +49,7 @@ export function CameraFollow({ targetRef }) {
   );
 
   useFrame((_, dt) => {
-    const modoEfetivo = normalizarModoCamera('cidade', { tranquilo });
+    const modoEfetivo = modoCameraRef.current;
     const passeio = avancarEstadoPasseio(estadoRef.current, modoEfetivo, dt, { tranquilo });
     const zoomAlvo = zoom * passeio.fatorZoomAtual;
 

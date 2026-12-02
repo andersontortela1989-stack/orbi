@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useGame } from '../store/useGame.js';
 import { CEUS, useCeuId, ciclarCeu } from '../ceu.js';
+import { ciclarModoCamera, useModoCamera } from '../visual/modo-camera-store.js';
 import { falarNoFoco } from '../activity/index.js';
 import { useActivity } from '../activity/useActivity.js';
 import { LIMIAR_BAIXO, postoAtivo } from '../economia.js';
@@ -93,6 +94,8 @@ export function HUD() {
   // Botão de céu (dia/entardecer/noite) — a criança comanda. Voz curiosa no
   // PRIMEIRO uso de cada preset na sessão (parcimônia; não repete a cada toque).
   const ceuId = useCeuId();
+  const tranquiloHud = useGame((s) => Boolean(s.preferencias?.modoTranquilo));
+  const modoCamera = useModoCamera({ tranquilo: tranquiloHud });
   const ceusFalados = useRef(new Set());
   const trocarCeu = () => {
     const novo = ciclarCeu();
@@ -183,6 +186,21 @@ export function HUD() {
           }}
         >
           {CEUS[ceuId].rotulo}
+        </button>
+      )}
+
+      {!tranquiloHud && atividade.hud !== 'painel' && atividade.foco !== 'pausado' && (
+        <button
+          type="button"
+          className="cam-btn"
+          tabIndex={-1}
+          aria-label={modoCamera === 'passeio' ? 'câmera passeio, tocar para voltar à cidade' : 'câmera cidade, tocar para modo passeio'}
+          onClick={(e) => {
+            ciclarModoCamera({ tranquilo: tranquiloHud });
+            e.currentTarget.blur();
+          }}
+        >
+          {modoCamera === 'passeio' ? '🎥' : '🏙️'}
         </button>
       )}
 
