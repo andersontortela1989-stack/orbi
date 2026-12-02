@@ -1,0 +1,20 @@
+﻿{
+  "name": "Órbi — um mundo pra descobrir",
+  "short_name": "Órbi",
+  "description": "Jogo educativo 3D em ritmo calmo para crianças explorarem o mundo no seu tempo.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#1C2746",
+  "theme_color": "#1C2746",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
