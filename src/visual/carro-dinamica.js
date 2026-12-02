@@ -55,12 +55,15 @@ export function suspensaoVisual({ vF, vMax, left, right, up, down, space, tranqu
 /**
  * Estado das lanternas traseiras (freio + luz de ré).
  */
-export function estadoLanternas({ down, space, vF, luzNoiteAtiva }) {
+export function estadoLanternas({ down, space, vF, luzNoiteAtiva, tranquilo = false }) {
   const re = Boolean(down && vF <= 0.4);
   const freio = Boolean((down && vF > 0.4) || space);
   const emissiveFreio = freio ? 1.55 : luzNoiteAtiva ? 0.75 : 0.12;
   const emissiveRe = re ? 1.35 : 0.05;
-  return { freio, re, emissiveFreio, emissiveRe };
+  const fatorCalma = tranquilo ? 0.45 : 1;
+  const opacidadeHaloFreio = Number(((freio ? 0.46 : luzNoiteAtiva ? 0.14 : 0) * fatorCalma).toFixed(3));
+  const opacidadeHaloRe = Number(((re ? 0.36 : 0) * fatorCalma).toFixed(3));
+  return { freio, re, emissiveFreio, emissiveRe, opacidadeHaloFreio, opacidadeHaloRe };
 }
 
 /**
