@@ -116,11 +116,13 @@ export function encerrarChegadaVivaAposFala({
   aoFechar,
   minimoMs = 2200,
   limiteMs = 9000,
+  posFalaMs = 240,
   relogio,
 }) {
   const espera = criarEsperaDaFala({
     minimoMs,
     limiteMs,
+    posFalaMs,
     aoAvancar: () => aoFechar(),
     ...(relogio ? { relogio } : {}),
   });

@@ -24,24 +24,40 @@ const RELOGIO_GLOBAL = Object.freeze({
 export function criarEsperaDaFala({
   minimoMs,
   limiteMs,
+  posFalaMs = 220,
   aoAvancar,
   relogio = RELOGIO_GLOBAL,
 }) {
   let avancou = false;
   let minimoPassou = false;
   let motivoDaFala = null; // definido quando a fala termina (ou não existe)
+  let tPosFala = null;
+
+  const limparTimers = () => {
+    relogio.clearTimeout(tMinimo);
+    relogio.clearTimeout(tLimite);
+    if (tPosFala !== null) relogio.clearTimeout(tPosFala);
+  };
 
   const avancar = (motivo) => {
     if (avancou) return;
     avancou = true;
-    relogio.clearTimeout(tMinimo);
-    relogio.clearTimeout(tLimite);
+    limparTimers();
     aoAvancar(motivo);
+  };
+
+  const agendarPosFala = (motivo) => {
+    if (posFalaMs <= 0 || motivo === 'sem_voz') {
+      avancar(motivo);
+      return;
+    }
+    if (tPosFala !== null) return;
+    tPosFala = relogio.setTimeout(() => avancar(motivo), posFalaMs);
   };
 
   const tMinimo = relogio.setTimeout(() => {
     minimoPassou = true;
-    if (motivoDaFala) avancar(motivoDaFala);
+    if (motivoDaFala) agendarPosFala(motivoDaFala);
   }, minimoMs);
   const tLimite = relogio.setTimeout(() => avancar('limite'), limiteMs);
 
@@ -50,13 +66,12 @@ export function criarEsperaDaFala({
     falaTerminou(motivo) {
       if (avancou || motivoDaFala) return;
       motivoDaFala = motivo;
-      if (minimoPassou) avancar(motivo);
+      if (minimoPassou) agendarPosFala(motivo);
     },
     /** A aventura acabou ou outra espera começou: nunca avança. */
     cancelar() {
       avancou = true;
-      relogio.clearTimeout(tMinimo);
-      relogio.clearTimeout(tLimite);
+      limparTimers();
     },
   };
 }
