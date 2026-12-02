@@ -3069,3 +3069,69 @@ html.orbi-modo-tranquilo .start-sky-3d {
     animation: none !important;
   }
 }
+
+/* Polimento Mobile Paisagem — IntroChegada e Tela Inicial */
+@media (max-height: 520px) and (orientation: landscape) {
+  .intro-palco {
+    justify-content: space-between;
+    padding: 52px 20px 14px;
+    gap: 6px;
+  }
+
+  .intro-colina {
+    height: 28vh;
+  }
+
+  .intro-orbi-wrap {
+    bottom: 24vh;
+  }
+
+  .intro-orbi {
+    width: clamp(92px, 15vh, 140px);
+  }
+
+  .intro-carro-svg {
+    top: 12%;
+    width: min(170px, 28vw);
+  }
+
+  .intro-foguete {
+    width: clamp(54px, 11vh, 82px);
+  }
+
+  .intro-foguete--pousa {
+    bottom: 22vh;
+  }
+
+  .intro-legenda {
+    margin-bottom: 4px;
+    max-width: min(820px, 84vw);
+    font-size: clamp(1.05rem, 3.2vh, 1.45rem);
+    line-height: 1.18;
+    padding: 8px 16px;
+  }
+
+  .intro-dica {
+    margin-bottom: 4px;
+    padding: 4px 12px;
+    font-size: 0.72rem;
+  }
+
+  .intro-nome-form {
+    flex-direction: row;
+    gap: 10px;
+    margin-bottom: 2px;
+  }
+
+  .intro-nome {
+    width: min(260px, 44vw);
+    padding: 8px 14px;
+    font-size: clamp(1rem, 3.4vh, 1.4rem);
+  }
+
+  .intro-continuar {
+    margin-bottom: 2px;
+    padding: 8px 22px;
+    font-size: clamp(1rem, 3.4vh, 1.35rem);
+  }
+}
