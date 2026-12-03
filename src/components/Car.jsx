@@ -13,6 +13,7 @@ import { coordenadorAtividade } from '../activity/index.js';
 import { pontoDeMedicao } from '../perf/medidor.js';
 import { geometriaDe } from '../visual/geometria-mesclada.js';
 import { atualizarMotorSuave, pararMotorSuave } from '../audio/motor.js';
+import { somBoostDrift } from '../audio/sons.js';
 import {
   CAPACIDADE_MARCAS,
   CAPACIDADE_FUMACA,
@@ -24,6 +25,9 @@ import {
 import {
   animacaoOrbiNoVolante,
   anguloRodasDianteiras,
+  BOOST_BONUS_VEL,
+  BOOST_DURACAO_S,
+  estadoBoostDrift,
   estadoDriftCarro,
   estadoLanternas,
   fatorEsterco,
@@ -147,6 +151,8 @@ export function Car({ rigidBodyRef }) {
   const spinAtual = useRef(0);
   const rollAtual = useRef(0);
   const driftAtual = useRef(0);
+  const cargaBoostRef = useRef(0);
+  const boostRestanteRef = useRef(0);
   const driftYawAtual = useRef(0);
   const pitchAtual = useRef(0);
   const cabecaYawAtual = useRef(0);
@@ -208,6 +214,8 @@ export function Car({ rigidBodyRef }) {
     // Painel bloqueante congela o corpo imediatamente
     if (!coordenadorAtividade.estado().mundo) {
       driftAtual.current = 0;
+      cargaBoostRef.current = 0;
+      boostRestanteRef.current = 0;
       pararMotorSuave();
       const v = rb.linvel();
       rb.setLinvel({ x: 0, y: Math.min(0, v.y), z: 0 }, true);
@@ -239,8 +247,12 @@ export function Car({ rigidBodyRef }) {
       vF *= Math.pow(ATRITO, dt * 60);
     }
 
-    // Limites de velocidade (ré mais lenta que frente)
-    vF = Math.max(-V_MAX * 0.5, Math.min(V_MAX, vF));
+    // Limites de velocidade (expande suavemente durante o mini-embalo do drift)
+    const vMaxEfetivo =
+      boostRestanteRef.current > 0
+        ? V_MAX * (1 + Math.min(1, boostRestanteRef.current / BOOST_DURACAO_S) * BOOST_BONUS_VEL)
+        : V_MAX;
+    vF = Math.max(-V_MAX * 0.5, Math.min(vMaxEfetivo, vF));
 
     // Drift assistido (módulo puro: desligado no Modo Tranquilo e em baixa velocidade)
     const drift = estadoDriftCarro({
@@ -254,6 +266,28 @@ export function Car({ rigidBodyRef }) {
       tranquilo,
     });
     driftAtual.current = drift.driftAtual;
+
+    // Mini-embalo suave ao sair de um drift sustentado (desligado no Modo Tranquilo)
+    const boost = estadoBoostDrift({
+      driftAtivo: drift.ativo,
+      intensidadeDrift: drift.intensidade,
+      vF,
+      cargaAnterior: cargaBoostRef.current,
+      boostRestanteAnterior: boostRestanteRef.current,
+      dt,
+      tranquilo,
+    });
+    cargaBoostRef.current = boost.carga;
+    boostRestanteRef.current = boost.boostRestante;
+    if (boost.disparou) {
+      somBoostDrift();
+      vF = Math.min(V_MAX * boost.fatorVelocidade, Math.max(vF, V_MAX * 0.9) + 2.6);
+    } else if (boost.intensidadeBoost > 0) {
+      vF = Math.min(
+        V_MAX * boost.fatorVelocidade,
+        vF + ACEL * 0.55 * boost.intensidadeBoost * dt
+      );
+    }
 
     // Direção progressiva: ágil em manobra lenta, firme em velocidade alta
     const fator = fatorEsterco(vF, V_MAX);
@@ -323,6 +357,7 @@ export function Car({ rigidBodyRef }) {
       down: input.current.down,
       space: input.current.space,
       tranquilo,
+      intensidadeBoost: boost.intensidadeBoost,
     });
     rollAtual.current += (susp.roll - rollAtual.current) * lerp;
     pitchAtual.current += (susp.pitch - pitchAtual.current) * lerp;
@@ -365,6 +400,8 @@ export function Car({ rigidBodyRef }) {
       vF,
       tranquilo,
       luzNoiteAtiva: luzNoite.ativa,
+      intensidadeBoost: boost.intensidadeBoost,
+      driftPronto: boost.pronto,
     });
     for (let i = 0; i < 2; i++) {
       if (freioMatRefs.current[i]) {
@@ -393,6 +430,7 @@ export function Car({ rigidBodyRef }) {
     // 6. Nuvenzinhas discretas em curvas fechadas/drift (nunca no Modo Tranquilo)
     const poeiraAtiva =
       drift.emitirPoeira ||
+      boost.intensidadeBoost > 0.25 ||
       mostrarPoeiraCurva({
         left: input.current.left,
         right: input.current.right,
@@ -487,7 +525,7 @@ export function Car({ rigidBodyRef }) {
       vF,
       vMax: V_MAX,
       acelerando: Boolean(input.current.up || input.current.down),
-      intensidadeDrift: drift.intensidade,
+      intensidadeDrift: Math.min(1, drift.intensidade + boost.intensidadeBoost * 0.65),
       pausado: false,
     });
   });
