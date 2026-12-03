@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
@@ -52,7 +52,7 @@ test('pool de marcas de pneu: emite par durante drift, respeita distancia minima
   assert.equal(pool.itens.filter((m) => m.ativa).length, 4);
 
   // Apos a vida util, todas somem
-  pool.atualizar({ dt: 2.0, emitir: false });
+  pool.atualizar({ dt: 2.5, emitir: false });
   assert.equal(pool.itens.filter((m) => m.ativa).length, 0);
 });
 
@@ -96,4 +96,5 @@ test('contrato Car.jsx: monta instancedMesh de marcas e fumaca integrado a drift
   assert.match(car, /<instancedMesh[\s\S]*ref=\{fumacaRef\}/);
   assert.match(car, /poolMarcas\.atualizar\(/);
   assert.match(car, /poolFumaca\.atualizar\(/);
+  assert.match(car, /Math\.max\(0\.055,/);
 });

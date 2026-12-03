@@ -9,9 +9,9 @@
 export const CAPACIDADE_MARCAS = 120;
 export const CAPACIDADE_FUMACA = 48;
 
-const DIST_MIN_MARCA = 0.36;
+const DIST_MIN_MARCA = 0.32;
 const INTERVALO_FUMACA_S = 0.048;
-const VIDA_MARCA_S = 1.85;
+const VIDA_MARCA_S = 2.3;
 const VIDA_FUMACA_S = 0.68;
 
 /**
