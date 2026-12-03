@@ -14,6 +14,14 @@ import { pontoDeMedicao } from '../perf/medidor.js';
 import { geometriaDe } from '../visual/geometria-mesclada.js';
 import { atualizarMotorSuave, pararMotorSuave } from '../audio/motor.js';
 import {
+  CAPACIDADE_MARCAS,
+  CAPACIDADE_FUMACA,
+  criarPoolMarcas,
+  criarPoolFumaca,
+  escalaMarcaPneu,
+  escalaParticulaFumaca,
+} from '../visual/drift-rastro.js';
+import {
   animacaoOrbiNoVolante,
   anguloRodasDianteiras,
   estadoDriftCarro,
@@ -101,6 +109,8 @@ function criarChassiArredondado(largura, altura, comprimento, raio = 0.24, chanf
   return geo;
 }
 
+const _dummyRastro = new THREE.Object3D();
+
 export function Car({ rigidBodyRef }) {
   const heading = useRef(RUMO_INICIAL); // ângulo Y em radianos
   const tempoRelogio = useRef(0);
@@ -114,6 +124,16 @@ export function Car({ rigidBodyRef }) {
   const cabecaOrbiRef = useRef(null);
   const antenaRef = useRef(null);
   const poeiraRefs = useRef([null, null]);
+  const marcasRef = useRef(null);
+  const fumacaRef = useRef(null);
+  const poolMarcas = useMemo(() => criarPoolMarcas(CAPACIDADE_MARCAS), []);
+  const poolFumaca = useMemo(() => criarPoolFumaca(CAPACIDADE_FUMACA), []);
+  const geoMarcaPneu = useMemo(() => {
+    const g = new THREE.PlaneGeometry(0.24, 0.56);
+    g.rotateX(-Math.PI / 2);
+    return g;
+  }, []);
+  const geoFumacaDrift = useMemo(() => new THREE.SphereGeometry(0.22, 8, 8), []);
   const steerRefs = useRef([null, null]);
   const spinRefs = useRef([null, null, null, null]);
   const freioMatRefs = useRef([null, null]);
@@ -380,15 +400,86 @@ export function Car({ rigidBodyRef }) {
         vF,
         tranquilo,
       });
-    const escalaDrift = 1 + drift.intensidade * 1.15;
+    // Oculta esferas legadas presas ao chassi (substituídas pelo rastro no espaço do mundo)
     for (let i = 0; i < 2; i++) {
-      const p = poeiraRefs.current[i];
-      if (!p) continue;
-      p.visible = poeiraAtiva;
-      if (poeiraAtiva) {
-        const pulo = 1 + Math.sin(tempoRelogio.current * 18 + i * 2) * 0.18;
-        p.scale.setScalar(pulo * escalaDrift);
+      if (poeiraRefs.current[i]) poeiraRefs.current[i].visible = false;
+    }
+
+    // 6b. Marcas de pneu no asfalto + fumaça solta no espaço do mundo (InstancedMesh)
+    const posMundo = rb.translation();
+    const velMundoX = fwdX * vF + rightX * vL;
+    const velMundoZ = fwdZ * vF + rightZ * vL;
+    const anguloMovimento =
+      velMundoX * velMundoX + velMundoZ * velMundoZ > 0.25
+        ? Math.atan2(velMundoX, velMundoZ)
+        : heading.current;
+    const anguloChassi = heading.current + driftYawAtual.current;
+    const offsetLatRoda = CAR_W / 2 + WHEEL_T * 0.34;
+    const offsetTrasRoda = -CAR_L * 0.31;
+
+    poolMarcas.atualizar({
+      dt,
+      emitir: drift.ativo,
+      tranquilo,
+      carX: posMundo.x,
+      chaoY: posMundo.y - CAR_H / 2 + 0.03,
+      carZ: posMundo.z,
+      anguloChassi,
+      anguloMovimento,
+      intensidade: drift.intensidade,
+      offsetLateral: offsetLatRoda,
+      offsetTraseiro: offsetTrasRoda,
+    });
+
+    if (marcasRef.current) {
+      const meshMarcas = marcasRef.current;
+      for (let i = 0; i < poolMarcas.itens.length; i++) {
+        const m = poolMarcas.itens[i];
+        if (!m.ativa) {
+          _dummyRastro.position.set(0, -100, 0);
+          _dummyRastro.scale.set(0, 0, 0);
+        } else {
+          const fator = escalaMarcaPneu(m.idade, m.vidaMax);
+          _dummyRastro.position.set(m.x, m.y, m.z);
+          _dummyRastro.rotation.set(0, m.rotY, 0);
+          _dummyRastro.scale.set(m.largura * fator, 1, m.comprimento);
+        }
+        _dummyRastro.updateMatrix();
+        meshMarcas.setMatrixAt(i, _dummyRastro.matrix);
       }
+      meshMarcas.instanceMatrix.needsUpdate = true;
+    }
+
+    poolFumaca.atualizar({
+      dt,
+      emitir: poeiraAtiva,
+      tranquilo,
+      carX: posMundo.x,
+      chaoY: posMundo.y - CAR_H / 2 + 0.22,
+      carZ: posMundo.z,
+      anguloChassi,
+      intensidade: drift.intensidade,
+      offsetLateral: offsetLatRoda * 0.92,
+      offsetTraseiro: -CAR_L * 0.44,
+    });
+
+    if (fumacaRef.current) {
+      const meshFumaca = fumacaRef.current;
+      for (let i = 0; i < poolFumaca.itens.length; i++) {
+        const f = poolFumaca.itens[i];
+        if (!f.ativa) {
+          _dummyRastro.position.set(0, -100, 0);
+          _dummyRastro.scale.set(0, 0, 0);
+        } else {
+          const esc = escalaParticulaFumaca(f.idade, f.vidaMax, f.escalaMax);
+          _dummyRastro.position.set(f.x, f.y, f.z);
+          _dummyRastro.rotation.set(0, 0, 0);
+          _dummyRastro.scale.setScalar(esc);
+        }
+        _dummyRastro.updateMatrix();
+        meshFumaca.setMatrixAt(i, _dummyRastro.matrix);
+      }
+      meshFumaca.instanceMatrix.needsUpdate = true;
     }
 
     // 7. Motor suave (Web Audio API, respeita preferencias.sons, Modo Tranquilo e fala do Órbi)
@@ -402,6 +493,7 @@ export function Car({ rigidBodyRef }) {
   });
 
   return (
+    <>
     <RigidBody
       ref={ref}
       type="dynamic"
@@ -787,5 +879,34 @@ export function Car({ rigidBodyRef }) {
         ))}
       </group>
     </RigidBody>
+
+    {/* Marcas de pneu no asfalto e fumaça solta no espaço do mundo (InstancedMesh) */}
+    <instancedMesh
+      ref={marcasRef}
+      args={[geoMarcaPneu, undefined, CAPACIDADE_MARCAS]}
+      frustumCulled={false}
+    >
+      <meshBasicMaterial
+        color={PALETA3D.contorno}
+        transparent
+        opacity={0.34}
+        depthWrite={false}
+        polygonOffset
+        polygonOffsetFactor={-2}
+      />
+    </instancedMesh>
+    <instancedMesh
+      ref={fumacaRef}
+      args={[geoFumacaDrift, undefined, CAPACIDADE_FUMACA]}
+      frustumCulled={false}
+    >
+      <meshBasicMaterial
+        color={TINTAS.white}
+        transparent
+        opacity={0.52}
+        depthWrite={false}
+      />
+    </instancedMesh>
+    </>
   );
 }
