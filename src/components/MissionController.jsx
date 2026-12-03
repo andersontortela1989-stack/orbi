@@ -13,12 +13,14 @@ import { useAdventure } from '../adventure/useAdventure.js';
 import { aventuraAtiva as aventuraEstaAtiva } from '../adventure/runtime.js';
 import { conviteHortaDaSessao } from '../adventure/convites.js';
 import { resolverPosChegada } from '../missions/chegada-ordem.js';
+import { celebrarChegadaAposFala } from '../missions/visita-livre.js';
 import { podePedirProxima } from '../missions/roteiro.js';
 import { marcar } from '../perf/sonda.js';
 import { useMarcarTroca } from '../perf/useMarcarTroca.js';
 
 // === Tempos de orquestração — afináveis ===
-const CELEBRACAO_MS         = 2200; // entre completar uma missão e pedir a próxima parada
+const CELEBRACAO_MS         = 2200; // tempo mínimo de celebração na chegada
+const CELEBRACAO_LIMITE_MS  = 9000; // teto de segurança se o browser não disparar onend
 const PRIMEIRA_NARRACAO_MS  = 1900; // delay após 1ª interação (deixa a saudação tocar)
 const NOVA_MISSAO_NARRACAO_MS = 250; // pequeno respiro entre voz de chegada e nova
 const REDICA_BUSCA_MS       = 45000; // re-dica única da busca (Frente 5)
@@ -62,12 +64,14 @@ export function MissionController() {
   const ultimoConcluido  = useRef(false);
   const interagiu        = useRef(false);
   const proximaMissaoTO  = useRef(null);
+  const esperaCelebracao = useRef(null);
   const proximaPendente  = useRef(false);
   const narrarTO         = useRef(null);
   const chegadas         = useRef(0); // conta chegadas da sessão (p/ especial c/ nome)
 
   const executarProxima = () => {
     proximaMissaoTO.current = null;
+    esperaCelebracao.current = null;
     if (
       !podePedirProxima({
         pendente: proximaPendente.current,
@@ -185,25 +189,36 @@ export function MissionController() {
     if (concluida && !ultimoConcluido.current) {
       somSucesso();
       const m = useGame.getState().missao;
+      let frase = '';
       if (m?.destino) {
         chegadas.current += 1;
-        let frase = frasesDaMissao(m)?.chegada || 'Uau! Chegamos!';
+        frase = frasesDaMissao(m)?.chegada || 'Uau! Chegamos!';
         // de vez em quando a comemoração chama a criança pelo nome — ela é quem
         // guia o Órbi (frase neutra: serve pra menino e menina)
         const nome = useGame.getState().nome;
         if (nome && chegadas.current % CHEGADAS_POR_ESPECIAL === 0) {
           frase += ` Você guia muito bem, ${nomeParaVoz(nome)}!`;
         }
-        falarDaAtividade('em_missao', frase, { interrupt: true });
       }
       clearTimeout(proximaMissaoTO.current);
+      proximaMissaoTO.current = null;
+      esperaCelebracao.current?.cancelar();
       proximaPendente.current = true;
-      proximaMissaoTO.current = setTimeout(executarProxima, CELEBRACAO_MS);
+      esperaCelebracao.current = celebrarChegadaAposFala({
+        texto: frase,
+        falar: (texto, opts) => falarDaAtividade('em_missao', texto, opts),
+        aoConcluir: executarProxima,
+        minimoMs: CELEBRACAO_MS,
+        limiteMs: CELEBRACAO_LIMITE_MS,
+        posFalaMs: NOVA_MISSAO_NARRACAO_MS,
+      });
     }
     if (!concluida) {
       proximaPendente.current = false;
       clearTimeout(proximaMissaoTO.current);
       proximaMissaoTO.current = null;
+      esperaCelebracao.current?.cancelar();
+      esperaCelebracao.current = null;
     }
     ultimoConcluido.current = !!concluida;
   }, [concluida, aventuraAtiva]);
@@ -214,9 +229,11 @@ export function MissionController() {
     if (foco !== 'em_missao' || aventuraAtiva) {
       clearTimeout(proximaMissaoTO.current);
       proximaMissaoTO.current = null;
+      esperaCelebracao.current?.cancelar();
+      esperaCelebracao.current = null;
       return;
     }
-    if (concluida && proximaPendente.current && !proximaMissaoTO.current) {
+    if (concluida && proximaPendente.current && !proximaMissaoTO.current && !esperaCelebracao.current) {
       proximaMissaoTO.current = setTimeout(executarProxima, 250);
     }
   }, [foco, aventuraAtiva, concluida]);
@@ -226,6 +243,7 @@ export function MissionController() {
     () => () => {
       clearTimeout(proximaMissaoTO.current);
       clearTimeout(narrarTO.current);
+      esperaCelebracao.current?.cancelar();
     },
     []
   );
