@@ -11,6 +11,7 @@ import { useGame } from '../store/useGame.js';
 import { tintaDoCarro } from '../city/garagem.js';
 import { coordenadorAtividade } from '../activity/index.js';
 import { pontoDeMedicao } from '../perf/medidor.js';
+import { POSICAO_RESGATE, precisaResgate } from '../city/limites-mundo.js';
 import { geometriaDe } from '../visual/geometria-mesclada.js';
 import { atualizarMotorSuave, pararMotorSuave } from '../audio/motor.js';
 import { somBoostDrift } from '../audio/sons.js';
@@ -219,6 +220,21 @@ export function Car({ rigidBodyRef }) {
       pararMotorSuave();
       const v = rb.linvel();
       rb.setLinvel({ x: 0, y: Math.min(0, v.y), z: 0 }, true);
+      rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      return;
+    }
+
+    // Rede de resgate: se o carro cair ou escapar da borda, volta para a praça central
+    const posAtual = rb.translation();
+    if (precisaResgate(posAtual.x, posAtual.y, posAtual.z)) {
+      driftAtual.current = 0;
+      cargaBoostRef.current = 0;
+      boostRestanteRef.current = 0;
+      rb.setTranslation(
+        { x: POSICAO_RESGATE[0], y: POSICAO_RESGATE[1], z: POSICAO_RESGATE[2] },
+        true
+      );
+      rb.setLinvel({ x: 0, y: 0, z: 0 }, true);
       rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
       return;
     }
