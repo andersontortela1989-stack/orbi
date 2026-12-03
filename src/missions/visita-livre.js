@@ -141,3 +141,41 @@ export function encerrarChegadaVivaAposFala({
 
   return espera;
 }
+
+/**
+ * Narra a comemoração de chegada na parada e só libera o pós-chegada
+ * (abrir Chegada Viva, convite da Horta ou próxima missão) depois que a
+ * frase terminar por completo — evitando que o calar() do coordenador corte
+ * a chegada no meio.
+ */
+export function celebrarChegadaAposFala({
+  texto,
+  falar,
+  aoConcluir,
+  minimoMs = 2200,
+  limiteMs = 9000,
+  posFalaMs = 250,
+  relogio,
+}) {
+  const espera = criarEsperaDaFala({
+    minimoMs,
+    limiteMs,
+    posFalaMs,
+    aoAvancar: () => aoConcluir(),
+    ...(relogio ? { relogio } : {}),
+  });
+
+  const falou = Boolean(
+    texto &&
+      falar(texto, {
+        interrupt: true,
+        onEnd: (ev) =>
+          espera.falaTerminou(ev?.type === 'error' ? 'erro' : 'fim_da_fala'),
+      })
+  );
+  if (!falou) {
+    espera.falaTerminou('sem_voz');
+  }
+
+  return espera;
+}
