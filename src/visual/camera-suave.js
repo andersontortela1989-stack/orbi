@@ -7,6 +7,10 @@ export const CAMERA_SUAVE = Object.freeze({
   fatorVelocidade: 0.24,
   alcanceMax: 3.4,
   velMinima: 0.6,
+  zoomVelMin: 4.0,
+  zoomVelMax: 18.0,
+  zoomMinFator: 0.88,
+  lerpZoomVel: 3.2,
 });
 
 export function criarEstadoCamera() {
@@ -16,6 +20,7 @@ export function criarEstadoCamera() {
     focoZ: 0,
     antX: 0,
     antZ: 0,
+    fatorZoomVel: 1,
   };
 }
 
@@ -28,6 +33,19 @@ export function calcularAntecipacao(vx = 0, vz = 0, { tranquilo = false } = {}) 
   const desejado = Math.min(vel * CAMERA_SUAVE.fatorVelocidade, CAMERA_SUAVE.alcanceMax);
   const escala = desejado / vel;
   return { x: vx * escala, z: vz * escala };
+}
+
+/**
+ * Abertura sutil do enquadramento (zoom-out) em velocidade alta e mini-embalo,
+ * ampliando a leitura de esquinas e curvas. Travado em 1 no Modo Tranquilo.
+ */
+export function calcularFatorZoomVelocidade(vx = 0, vz = 0, { tranquilo = false } = {}) {
+  if (tranquilo) return 1;
+  const vel = Math.hypot(vx, vz);
+  if (vel <= CAMERA_SUAVE.zoomVelMin) return 1;
+  const faixa = Math.max(1, CAMERA_SUAVE.zoomVelMax - CAMERA_SUAVE.zoomVelMin);
+  const t = Math.min(1, (vel - CAMERA_SUAVE.zoomVelMin) / faixa);
+  return 1 - t * (1 - CAMERA_SUAVE.zoomMinFator);
 }
 
 /**
@@ -44,6 +62,7 @@ export function avancarFocoCamera(estado, alvo, velocidade, dt, { tranquilo = fa
     estado.focoZ = alvo.z;
     estado.antX = 0;
     estado.antZ = 0;
+    estado.fatorZoomVel = 1;
     return estado;
   }
 
@@ -57,6 +76,15 @@ export function avancarFocoCamera(estado, alvo, velocidade, dt, { tranquilo = fa
   const alphaFoco = 1 - Math.exp(-CAMERA_SUAVE.lerpFoco * dtSeguro);
   estado.focoX += (desejadoX - estado.focoX) * alphaFoco;
   estado.focoZ += (desejadoZ - estado.focoZ) * alphaFoco;
+
+  const zoomVelAlvo = calcularFatorZoomVelocidade(
+    velocidade?.x ?? 0,
+    velocidade?.z ?? 0,
+    { tranquilo }
+  );
+  const alphaZoom = 1 - Math.exp(-CAMERA_SUAVE.lerpZoomVel * dtSeguro);
+  const atualZoom = Number.isFinite(estado.fatorZoomVel) ? estado.fatorZoomVel : 1;
+  estado.fatorZoomVel = atualZoom + (zoomVelAlvo - atualZoom) * alphaZoom;
 
   return estado;
 }

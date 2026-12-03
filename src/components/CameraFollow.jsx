@@ -51,24 +51,26 @@ export function CameraFollow({ targetRef }) {
   useFrame((_, dt) => {
     const modoEfetivo = modoCameraRef.current;
     const passeio = avancarEstadoPasseio(estadoRef.current, modoEfetivo, dt, { tranquilo });
-    const zoomAlvo = zoom * passeio.fatorZoomAtual;
 
+    const rb = targetRef.current;
+    let fatorZoomVel = 1;
+    if (rb) {
+      const t = rb.translation();
+      const v = typeof rb.linvel === 'function' ? rb.linvel() : null;
+      const estado = avancarFocoCamera(focoRef.current, t, v, dt, { tranquilo });
+      fatorZoomVel = estado.fatorZoomVel ?? 1;
+
+      // Posição e lookAt usam o MESMO foco amortecido: ângulo ortográfico 100% estável.
+      _focusPos.set(estado.focoX, CAMERA_2_5D.alvoY + passeio.deltaYAtual, estado.focoZ);
+      camera.position.copy(_focusPos).add(OFFSET);
+      camera.lookAt(_focusPos);
+    }
+
+    const zoomAlvo = zoom * passeio.fatorZoomAtual * fatorZoomVel;
     if (camera.isOrthographicCamera && Math.abs(camera.zoom - zoomAlvo) > 0.0005) {
       camera.zoom = zoomAlvo;
       camera.updateProjectionMatrix();
     }
-
-    const rb = targetRef.current;
-    if (!rb) return;
-
-    const t = rb.translation();
-    const v = typeof rb.linvel === 'function' ? rb.linvel() : null;
-    const estado = avancarFocoCamera(focoRef.current, t, v, dt, { tranquilo });
-
-    // Posição e lookAt usam o MESMO foco amortecido: ângulo ortográfico 100% estável.
-    _focusPos.set(estado.focoX, CAMERA_2_5D.alvoY + passeio.deltaYAtual, estado.focoZ);
-    camera.position.copy(_focusPos).add(OFFSET);
-    camera.lookAt(_focusPos);
   });
 
   return null;
