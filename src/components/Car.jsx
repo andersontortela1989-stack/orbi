@@ -12,9 +12,11 @@ import { tintaDoCarro } from '../city/garagem.js';
 import { coordenadorAtividade } from '../activity/index.js';
 import { pontoDeMedicao } from '../perf/medidor.js';
 import { geometriaDe } from '../visual/geometria-mesclada.js';
+import { atualizarMotorSuave, pararMotorSuave } from '../audio/motor.js';
 import {
   animacaoOrbiNoVolante,
   anguloRodasDianteiras,
+  estadoDriftCarro,
   estadoLanternas,
   fatorEsterco,
   intensidadePropulsor,
@@ -124,6 +126,8 @@ export function Car({ rigidBodyRef }) {
   const steerAtual = useRef(0);
   const spinAtual = useRef(0);
   const rollAtual = useRef(0);
+  const driftAtual = useRef(0);
+  const driftYawAtual = useRef(0);
   const pitchAtual = useRef(0);
   const cabecaYawAtual = useRef(0);
   const antenaPitchAtual = useRef(0);
@@ -175,12 +179,16 @@ export function Car({ rigidBodyRef }) {
     });
   }, [temRegador, luzNoite.ativa]);
 
+  useEffect(() => () => pararMotorSuave(), []);
+
   useFrame((_, deltaRaw) => {
     const rb = ref.current;
     if (!rb) return;
 
     // Painel bloqueante congela o corpo imediatamente
     if (!coordenadorAtividade.estado().mundo) {
+      driftAtual.current = 0;
+      pararMotorSuave();
       const v = rb.linvel();
       rb.setLinvel({ x: 0, y: Math.min(0, v.y), z: 0 }, true);
       rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
@@ -214,15 +222,39 @@ export function Car({ rigidBodyRef }) {
     // Limites de velocidade (ré mais lenta que frente)
     vF = Math.max(-V_MAX * 0.5, Math.min(V_MAX, vF));
 
+    // Drift assistido (módulo puro: desligado no Modo Tranquilo e em baixa velocidade)
+    const drift = estadoDriftCarro({
+      vF,
+      vMax: V_MAX,
+      left: input.current.left,
+      right: input.current.right,
+      space: input.current.space,
+      driftAnterior: driftAtual.current,
+      dt,
+      tranquilo,
+    });
+    driftAtual.current = drift.driftAtual;
+
     // Direção progressiva: ágil em manobra lenta, firme em velocidade alta
     const fator = fatorEsterco(vF, V_MAX);
     const sgn = Math.sign(vF) || 1;
-    if (input.current.left)  heading.current += GIRO * dt * fator * sgn;
-    if (input.current.right) heading.current -= GIRO * dt * fator * sgn;
+    const giroDrift = 1 + drift.intensidade * 0.45;
+    if (input.current.left)  heading.current += GIRO * dt * fator * sgn * giroDrift;
+    if (input.current.right) heading.current -= GIRO * dt * fator * sgn * giroDrift;
 
-    // Grip lateral (ESPAÇO = freio de mão / drift)
-    const grip = input.current.space ? FREIO_MAO_GRIP : GRIP;
-    vL *= Math.pow(grip, dt * 60);
+    // Retenção lateral + deslize suave para fora da curva durante o drift;
+    // em linha reta com ESPAÇO atua como freio suave.
+    if (input.current.space && !drift.ativo) {
+      vF *= Math.pow(0.95, dt * 60);
+    }
+    if (drift.ativo) {
+      const deslizeAlvo = -drift.driftAtual * Math.min(Math.abs(vF), V_MAX) * 0.42;
+      vL += (deslizeAlvo - vL) * Math.min(1, dt * 6.5);
+      vL *= Math.pow(0.985, dt * 60);
+    } else {
+      const retencaoLateral = input.current.space ? FREIO_MAO_GRIP : GRIP;
+      vL *= Math.pow(retencaoLateral, dt * 60);
+    }
 
     // Chassi anti-capotamento: impede impulsos verticais positivos bruscos e
     // zera qualquer velocidade angular parasita de raspões em quinas
@@ -274,9 +306,11 @@ export function Car({ rigidBodyRef }) {
     });
     rollAtual.current += (susp.roll - rollAtual.current) * lerp;
     pitchAtual.current += (susp.pitch - pitchAtual.current) * lerp;
+    driftYawAtual.current += (drift.anguloVisual - driftYawAtual.current) * lerp;
     if (bodyRef.current) {
       bodyRef.current.rotation.z = rollAtual.current;
       bodyRef.current.rotation.x = pitchAtual.current;
+      bodyRef.current.rotation.y = driftYawAtual.current;
     }
 
     // 4. Órbi no volante: vira o olhar na curva + balanço suave da antena
@@ -337,22 +371,34 @@ export function Car({ rigidBodyRef }) {
     }
 
     // 6. Nuvenzinhas discretas em curvas fechadas/drift (nunca no Modo Tranquilo)
-    const poeiraAtiva = mostrarPoeiraCurva({
-      left: input.current.left,
-      right: input.current.right,
-      space: input.current.space,
-      vF,
-      tranquilo,
-    });
+    const poeiraAtiva =
+      drift.emitirPoeira ||
+      mostrarPoeiraCurva({
+        left: input.current.left,
+        right: input.current.right,
+        space: input.current.space,
+        vF,
+        tranquilo,
+      });
+    const escalaDrift = 1 + drift.intensidade * 1.15;
     for (let i = 0; i < 2; i++) {
       const p = poeiraRefs.current[i];
       if (!p) continue;
       p.visible = poeiraAtiva;
       if (poeiraAtiva) {
         const pulo = 1 + Math.sin(tempoRelogio.current * 18 + i * 2) * 0.18;
-        p.scale.setScalar(pulo);
+        p.scale.setScalar(pulo * escalaDrift);
       }
     }
+
+    // 7. Motor suave (Web Audio API, respeita preferencias.sons, Modo Tranquilo e fala do Órbi)
+    atualizarMotorSuave({
+      vF,
+      vMax: V_MAX,
+      acelerando: Boolean(input.current.up || input.current.down),
+      intensidadeDrift: drift.intensidade,
+      pausado: false,
+    });
   });
 
   return (
