@@ -33,7 +33,7 @@ export function anguloRodasDianteiras({ left, right }) {
  * Inclinação puramente visual da carroceria (roll lateral + pitch longitudinal).
  * No Modo Tranquilo retorna sempre zero para preservar conforto sensorial.
  */
-export function suspensaoVisual({ vF, vMax, left, right, up, down, space, tranquilo }) {
+export function suspensaoVisual({ vF, vMax, left, right, up, down, space, tranquilo, intensidadeBoost = 0 }) {
   if (tranquilo) return { roll: 0, pitch: 0 };
 
   const dir = (left ? 1 : 0) - (right ? 1 : 0);
@@ -45,7 +45,8 @@ export function suspensaoVisual({ vF, vMax, left, right, up, down, space, tranqu
 
   // Acelerar levanta levemente a frente; frear/ré mergulha suavemente
   let pitch = 0;
-  if (up && !down) pitch = -PITCH_MAX * 0.7;
+  if (intensidadeBoost > 0) pitch = -PITCH_MAX * (0.75 + Math.min(1, intensidadeBoost) * 0.45);
+  else if (up && !down) pitch = -PITCH_MAX * 0.7;
   else if ((down && vF > 0.5) || (space && velFator > 0.2)) pitch = PITCH_MAX;
   else if (down) pitch = PITCH_MAX * 0.55;
 
@@ -70,8 +71,18 @@ export function estadoLanternas({ down, space, vF, luzNoiteAtiva, tranquilo = fa
  * Brilho suave dos mini-propulsores traseiros ao acelerar.
  * No Modo Tranquilo fica sempre baixo para evitar estímulo excessivo.
  */
-export function intensidadePropulsor({ up, vF, tranquilo, luzNoiteAtiva }) {
+export function intensidadePropulsor({
+  up,
+  vF,
+  tranquilo,
+  luzNoiteAtiva,
+  intensidadeBoost = 0,
+  driftPronto = false,
+}) {
   if (tranquilo) return luzNoiteAtiva ? 0.25 : 0.1;
+  const boost = Math.max(0, Math.min(1, Number.isFinite(intensidadeBoost) ? intensidadeBoost : 0));
+  if (boost > 0) return Number((1.75 + boost * 1.45).toFixed(2));
+  if (driftPronto) return luzNoiteAtiva ? 1.85 : 1.55;
   if (up && vF > 0.3) return luzNoiteAtiva ? 1.45 : 1.15;
   return luzNoiteAtiva ? 0.4 : 0.15;
 }
@@ -233,5 +244,67 @@ export function parametrosMotorSuave({
     frequenciaHz,
     ganho,
     filtroHz,
+  };
+}
+
+export const BOOST_CARGA_MIN_S = 0.75; // tempo de drift para carregar o mini-embalo
+export const BOOST_DURACAO_S = 0.70;   // duração suave do mini-embalo ao soltar
+export const BOOST_BONUS_VEL = 0.28;   // +28% de velocidade máxima durante o embalo
+
+/**
+ * Mini-embalo controlado ao sair de um drift sustentado (estilo arcade amigável).
+ * - Carrega enquanto o drift está ativo em movimento para frente;
+ * - Ao soltar o drift carregado, entrega embalo previsível e decaimento suave;
+ * - Desligado no Modo Tranquilo.
+ */
+export function estadoBoostDrift({
+  driftAtivo = false,
+  intensidadeDrift = 0,
+  vF = 0,
+  cargaAnterior = 0,
+  boostRestanteAnterior = 0,
+  dt = 1 / 60,
+  tranquilo = false,
+} = {}) {
+  if (tranquilo) {
+    return {
+      carga: 0,
+      pronto: false,
+      boostRestante: 0,
+      intensidadeBoost: 0,
+      disparou: false,
+      fatorVelocidade: 1,
+    };
+  }
+
+  const dtSafe = limitar(numeroSeguro(dt, 1 / 60), 0, 0.05);
+  const vFSafe = numeroSeguro(vF, 0);
+  const driftInt = limitar(numeroSeguro(intensidadeDrift, 0), 0, 1);
+
+  let carga = limitar(numeroSeguro(cargaAnterior, 0), 0, BOOST_CARGA_MIN_S);
+  let boostRestante = Math.max(0, numeroSeguro(boostRestanteAnterior, 0) - dtSafe);
+  let disparou = false;
+
+  if (driftAtivo && driftInt > 0.2 && vFSafe > 2.5) {
+    carga = Math.min(BOOST_CARGA_MIN_S, carga + dtSafe);
+  } else if (carga >= BOOST_CARGA_MIN_S && vFSafe > 2.0) {
+    boostRestante = BOOST_DURACAO_S;
+    disparou = true;
+    carga = 0;
+  } else {
+    carga = Math.max(0, carga - dtSafe * 2.5);
+  }
+
+  const intensidadeBoost =
+    boostRestante > 0 ? limitar(boostRestante / BOOST_DURACAO_S, 0, 1) : 0;
+  const fatorVelocidade = 1 + intensidadeBoost * BOOST_BONUS_VEL;
+
+  return {
+    carga,
+    pronto: carga >= BOOST_CARGA_MIN_S,
+    boostRestante,
+    intensidadeBoost,
+    disparou,
+    fatorVelocidade,
   };
 }

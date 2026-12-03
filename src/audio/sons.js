@@ -84,3 +84,32 @@ export function somBuzina() {
   tom({ freq: 520, dur: 0.13, type: 'triangle', gain: 0.15 });
   tom({ freq: 415, dur: 0.15, type: 'triangle', gain: 0.15, delay: 0.15 });
 }
+
+/**
+ * Pulso suave de mini-embalo ao sair de um drift carregado.
+ * Volume contido e ataque macio (guard-rail TEA); silenciado no Modo Tranquilo.
+ */
+export function somBoostDrift() {
+  if (!sonsLigados()) return;
+  if (useGame.getState().preferencias?.modoTranquilo) return;
+  try {
+    const a = getCtx();
+    if (!a) return;
+    if (a.state === 'suspended') a.resume().catch(() => {});
+    const t0 = a.currentTime;
+    const osc = a.createOscillator();
+    const g = a.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(260, t0);
+    osc.frequency.exponentialRampToValueAtTime(440, t0 + 0.22);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(0.065, t0 + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.28);
+    osc.connect(g);
+    g.connect(a.destination);
+    osc.start(t0);
+    osc.stop(t0 + 0.3);
+  } catch {
+    // silêncio seguro se AudioContext não estiver disponível
+  }
+}
