@@ -33,6 +33,7 @@ import {
   estadoLanternas,
   fatorEsterco,
   intensidadePropulsor,
+  sinalPropulsorBoost,
   mostrarPoeiraCurva,
   suspensaoVisual,
 } from '../visual/carro-dinamica.js';
@@ -148,6 +149,7 @@ export function Car({ rigidBodyRef }) {
   const texLuzAgua = obterTexturaLuzRadial('agua');
   const reMatRefs = useRef([null, null]);
   const propulsorMatRefs = useRef([null, null]);
+  const haloPropRefs = useRef([null, null]);
   const steerAtual = useRef(0);
   const spinAtual = useRef(0);
   const rollAtual = useRef(0);
@@ -419,6 +421,12 @@ export function Car({ rigidBodyRef }) {
       intensidadeBoost: boost.intensidadeBoost,
       driftPronto: boost.pronto,
     });
+    const sinalBoost = sinalPropulsorBoost({
+      carga: boost.carga,
+      pronto: boost.pronto,
+      intensidadeBoost: boost.intensidadeBoost,
+      tranquilo,
+    });
     for (let i = 0; i < 2; i++) {
       if (freioMatRefs.current[i]) {
         freioMatRefs.current[i].emissiveIntensity = lant.emissiveFreio;
@@ -440,6 +448,17 @@ export function Car({ rigidBodyRef }) {
       }
       if (propulsorMatRefs.current[i]) {
         propulsorMatRefs.current[i].emissiveIntensity = brilhoProp;
+        propulsorMatRefs.current[i].color.set(sinalBoost.cor);
+        propulsorMatRefs.current[i].emissive.set(sinalBoost.cor);
+      }
+      if (haloPropRefs.current[i]) {
+        const visivel = sinalBoost.opacidadeHalo > 0.01;
+        haloPropRefs.current[i].visible = visivel;
+        if (visivel) {
+          haloPropRefs.current[i].material.opacity = sinalBoost.opacidadeHalo;
+          haloPropRefs.current[i].material.color.set(sinalBoost.cor);
+          haloPropRefs.current[i].scale.setScalar(sinalBoost.escalaHalo);
+        }
       }
     }
 
@@ -836,6 +855,21 @@ export function Car({ rigidBodyRef }) {
                   color={TINTAS.sky}
                   emissive={TINTAS.sky}
                   emissiveIntensity={luzNoite.ativa ? 0.4 : 0.15}
+                />
+              </mesh>
+              <mesh
+                ref={(el) => { haloPropRefs.current[idx] = el; }}
+                position={[0, 0, -0.16]}
+                visible={false}
+              >
+                <planeGeometry args={[0.52, 0.52]} />
+                <meshBasicMaterial
+                  map={texLuzAgua}
+                  color={TINTAS.sky}
+                  transparent
+                  opacity={0}
+                  depthWrite={false}
+                  side={THREE.DoubleSide}
                 />
               </mesh>
             </group>
