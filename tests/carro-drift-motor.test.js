@@ -106,3 +106,35 @@ test('parametrosMotorSuave: sobe com velocidade/drift, suaviza no Modo Tranquilo
   assert.ok(tranquilo.filtroHz <= 300);
   assert.ok(falando.ganho < tranquilo.ganho);
 });
+
+import fs from 'node:fs';
+
+test('contrato Car.jsx: toda função de carro-dinamica.js chamada no componente está importada', () => {
+  const dinamica = fs.readFileSync('src/visual/carro-dinamica.js', 'utf8');
+  const car = fs.readFileSync('src/components/Car.jsx', 'utf8');
+
+  const exportadas = [...dinamica.matchAll(/export\s+function\s+([A-Za-z0-9_]+)/g)].map((m) => m[1]);
+  const blocoImport = car.match(/import\s*\{([^{}]*)\}\s*from\s*['"]\.\.\/visual\/carro-dinamica\.js['"]/);
+  assert.ok(blocoImport, 'Car.jsx precisa importar de ../visual/carro-dinamica.js');
+
+  const importadas = new Set(
+    blocoImport[1]
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+  );
+
+  assert.equal(importadas.has('estadoDriftCarro'), true, 'estadoDriftCarro precisa estar importado em Car.jsx');
+  assert.match(car, /estadoDriftCarro\s*\(/, 'estadoDriftCarro precisa ser chamado no Car.jsx');
+
+  for (const fn of exportadas) {
+    const chamada = new RegExp('\\b' + fn + '\\s*\\(');
+    if (chamada.test(car)) {
+      assert.equal(
+        importadas.has(fn),
+        true,
+        `Função ${fn} chamada em Car.jsx sem estar no import de carro-dinamica.js`
+      );
+    }
+  }
+});

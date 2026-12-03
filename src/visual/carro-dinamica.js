@@ -106,7 +106,7 @@ export function mostrarPoeiraCurva({ left, right, space, vF, tranquilo }) {
 }
 
 export const DRIFT_VEL_MIN = 3.2;     // velocidade mínima para iniciar drift controlado
-export const DRIFT_ANGULO_MAX = 0.28; // rad (~16°) de ângulo visual estilizado na traseira
+export const DRIFT_ANGULO_MAX = 0.56; // rad (~32°) de ângulo visual estilizado na traseira
 
 function numeroSeguro(valor, padrao = 0) {
   return Number.isFinite(valor) ? valor : padrao;
