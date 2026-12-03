@@ -129,7 +129,7 @@ export function Car({ rigidBodyRef }) {
   const poolMarcas = useMemo(() => criarPoolMarcas(CAPACIDADE_MARCAS), []);
   const poolFumaca = useMemo(() => criarPoolFumaca(CAPACIDADE_FUMACA), []);
   const geoMarcaPneu = useMemo(() => {
-    const g = new THREE.PlaneGeometry(0.24, 0.56);
+    const g = new THREE.PlaneGeometry(0.32, 0.72);
     g.rotateX(-Math.PI / 2);
     return g;
   }, []);
@@ -422,7 +422,7 @@ export function Car({ rigidBodyRef }) {
       emitir: drift.ativo,
       tranquilo,
       carX: posMundo.x,
-      chaoY: posMundo.y - CAR_H / 2 + 0.03,
+      chaoY: Math.max(0.055, posMundo.y - CAR_H / 2 + 0.055),
       carZ: posMundo.z,
       anguloChassi,
       anguloMovimento,
@@ -885,14 +885,15 @@ export function Car({ rigidBodyRef }) {
       ref={marcasRef}
       args={[geoMarcaPneu, undefined, CAPACIDADE_MARCAS]}
       frustumCulled={false}
+      renderOrder={2}
     >
       <meshBasicMaterial
         color={PALETA3D.contorno}
         transparent
-        opacity={0.34}
+        opacity={0.56}
         depthWrite={false}
         polygonOffset
-        polygonOffsetFactor={-2}
+        polygonOffsetFactor={-4}
       />
     </instancedMesh>
     <instancedMesh
