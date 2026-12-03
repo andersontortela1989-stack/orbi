@@ -215,7 +215,7 @@ export function parametrosMotorSuave({
 
   const frequenciaHz = Number((68 + normVel * 107 + drift * 18).toFixed(2));
   let filtroHz = 220 + normVel * 240 + drift * 40;
-  let ganho = 0.018 + normVel * 0.042 + (acelerando ? 0.012 : 0) + drift * 0.012;
+  let ganho = 0.012 + normVel * 0.026 + (acelerando ? 0.014 : 0) + drift * 0.014;
 
   if (tranquilo) {
     ganho *= 0.35;

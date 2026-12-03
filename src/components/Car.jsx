@@ -12,6 +12,7 @@ import { tintaDoCarro } from '../city/garagem.js';
 import { coordenadorAtividade } from '../activity/index.js';
 import { pontoDeMedicao } from '../perf/medidor.js';
 import { geometriaDe } from '../visual/geometria-mesclada.js';
+import { atualizarMotorSuave, pararMotorSuave } from '../audio/motor.js';
 import {
   animacaoOrbiNoVolante,
   anguloRodasDianteiras,
@@ -178,6 +179,8 @@ export function Car({ rigidBodyRef }) {
     });
   }, [temRegador, luzNoite.ativa]);
 
+  useEffect(() => () => pararMotorSuave(), []);
+
   useFrame((_, deltaRaw) => {
     const rb = ref.current;
     if (!rb) return;
@@ -185,6 +188,7 @@ export function Car({ rigidBodyRef }) {
     // Painel bloqueante congela o corpo imediatamente
     if (!coordenadorAtividade.estado().mundo) {
       driftAtual.current = 0;
+      pararMotorSuave();
       const v = rb.linvel();
       rb.setLinvel({ x: 0, y: Math.min(0, v.y), z: 0 }, true);
       rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
@@ -386,6 +390,15 @@ export function Car({ rigidBodyRef }) {
         p.scale.setScalar(pulo * escalaDrift);
       }
     }
+
+    // 7. Motor suave (Web Audio API, respeita preferencias.sons, Modo Tranquilo e fala do Órbi)
+    atualizarMotorSuave({
+      vF,
+      vMax: V_MAX,
+      acelerando: Boolean(input.current.up || input.current.down),
+      intensidadeDrift: drift.intensidade,
+      pausado: false,
+    });
   });
 
   return (

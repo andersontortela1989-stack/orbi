@@ -138,3 +138,26 @@ test('contrato Car.jsx: toda função de carro-dinamica.js chamada no componente
     }
   }
 });
+
+test('contrato motor.js: respeita preferencias.sons, usa setTargetAtTime e está integrado em Car.jsx', () => {
+  const motor = fs.readFileSync('src/audio/motor.js', 'utf8');
+  const car = fs.readFileSync('src/components/Car.jsx', 'utf8');
+
+  assert.match(motor, /parametrosMotorSuave/, 'motor.js deve delegar cálculo para parametrosMotorSuave');
+  assert.match(motor, /preferencias/, 'motor.js deve consultar preferencias da store');
+  assert.match(motor, /prefs.sons !== false/, 'motor.js deve respeitar preferencias.sons');
+  assert.match(motor, /setTargetAtTime/, 'motor.js deve suavizar transições com setTargetAtTime');
+
+  const blocoImport = car.match(/import\s*\{([^{}]*)\}\s*from\s*['"]\.\.\/audio\/motor\.js['"]/);
+  assert.ok(blocoImport, 'Car.jsx precisa importar de ../audio/motor.js');
+  const importadas = new Set(
+    blocoImport[1]
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+  );
+  assert.equal(importadas.has('atualizarMotorSuave'), true);
+  assert.equal(importadas.has('pararMotorSuave'), true);
+  assert.match(car, /atualizarMotorSuave\s*\(/);
+  assert.match(car, /pararMotorSuave\s*\(/);
+});
