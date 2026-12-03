@@ -6,6 +6,7 @@ import { BotaoAreaPais } from './BotaoAreaPais.jsx';
 import { SensorySettings } from './SensorySettings.jsx';
 import { OrientationGuard } from './OrientationGuard.jsx';
 import { useGame } from '../store/useGame.js';
+import { agendarPreCarregarJogo } from '../perf/pre-carga-jogo.js';
 
 /**
  * Tela de abertura do Órbi — fiel a "Órbi - Tela de Abertura.html".
@@ -131,6 +132,11 @@ export function StartScreen({ onPlay, onVerHistoria, onPrepararJogo }) {
   const preferencias = useGame((s) => s.preferencias);
   const ceu3dAtivo = Boolean(preferencias?.animacoes && preferencias?.detalhesVisuais && !preferencias?.modoTranquilo);
   const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    if (!onPrepararJogo) return undefined;
+    return agendarPreCarregarJogo(onPrepararJogo, { atrasoMs: 900 });
+  }, [onPrepararJogo]);
   const [pose, setPose] = useState('acenando');
   const [pressed, setPressed] = useState(false);
   const [bubble, setBubble] = useState(false);
