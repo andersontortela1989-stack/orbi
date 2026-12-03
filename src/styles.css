@@ -1809,7 +1809,23 @@ textarea:focus-visible {
   transition: border-color var(--dur-quick) var(--ease-soft);
 }
 .start-historia:hover { color: #fff; }
-.start-historia:hover .start-historia-texto { border-color: rgba(255, 255, 255, .7); }
+.start-historia:hover .start-historia-texto { border-color: rgba(255, 255, 255, .85); }
+
+/* Garante contraste alto do link "ver a história de novo" em qualquer proporção de tela */
+.start-historia {
+  background: rgba(28, 39, 70, 0.46);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+  transition: background var(--dur-quick) var(--ease-soft), color var(--dur-quick) var(--ease-soft);
+}
+.start-historia:hover {
+  background: rgba(28, 39, 70, 0.62);
+}
+.start-historia-texto {
+  border-bottom-color: rgba(255, 255, 255, 0.6);
+}
 
 /* ---- cantinhos ---- */
 /* .start-controls / .start-rbtn saíram com o botão de som (tema cantado
