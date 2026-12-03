@@ -308,3 +308,62 @@ export function estadoBoostDrift({
     fatorVelocidade,
   };
 }
+
+export const COR_PROPULSOR_NORMAL = '#63C5FF';
+export const COR_PROPULSOR_PRONTO = '#FFC53D';
+
+/**
+ * Sinal visual diegético nos mini-propulsores traseiros para indicar a carga
+ * do mini-embalo sem poluir o HUD:
+ * - carregando: halo azul suave cresce proporcionalmente;
+ * - pronto / boost ativo: vira dourado-sol e expande suavemente;
+ * - Modo Tranquilo: sempre desligado.
+ */
+export function sinalPropulsorBoost({
+  carga = 0,
+  cargaMin = BOOST_CARGA_MIN_S,
+  pronto = false,
+  intensidadeBoost = 0,
+  tranquilo = false,
+} = {}) {
+  if (tranquilo) {
+    return {
+      cor: COR_PROPULSOR_NORMAL,
+      opacidadeHalo: 0,
+      escalaHalo: 0.7,
+    };
+  }
+
+  const boost = limitar(numeroSeguro(intensidadeBoost, 0), 0, 1);
+  if (boost > 0) {
+    return {
+      cor: COR_PROPULSOR_PRONTO,
+      opacidadeHalo: Number((0.35 + boost * 0.45).toFixed(3)),
+      escalaHalo: Number((0.95 + boost * 0.4).toFixed(3)),
+    };
+  }
+
+  if (pronto) {
+    return {
+      cor: COR_PROPULSOR_PRONTO,
+      opacidadeHalo: 0.58,
+      escalaHalo: 1.12,
+    };
+  }
+
+  const minSafe = Math.max(0.05, numeroSeguro(cargaMin, BOOST_CARGA_MIN_S));
+  const progresso = limitar(numeroSeguro(carga, 0) / minSafe, 0, 1);
+  if (progresso <= 0.08) {
+    return {
+      cor: COR_PROPULSOR_NORMAL,
+      opacidadeHalo: 0,
+      escalaHalo: 0.7,
+    };
+  }
+
+  return {
+    cor: COR_PROPULSOR_NORMAL,
+    opacidadeHalo: Number((progresso * 0.34).toFixed(3)),
+    escalaHalo: Number((0.7 + progresso * 0.3).toFixed(3)),
+  };
+}
