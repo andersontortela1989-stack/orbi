@@ -2,6 +2,9 @@ import { Instance, Instances } from '@react-three/drei';
 import { PALETA3D, TINTAS } from '../brand/paleta3d.js';
 import { useGame } from '../store/useGame.js';
 import { perfilVisual } from '../visual/world-style.js';
+import { gerarBordaVisualMundo } from '../city/limites-mundo.js';
+
+const BORDA_VISUAL = gerarBordaVisualMundo();
 
 const DEITADO = [-Math.PI / 2, 0, 0];
 
@@ -35,6 +38,39 @@ export function Landscape() {
           />
         </mesh>
       ))}
+
+      {/* Borda visual natural do mapa (sempre visível para previsibilidade TEA, mais suave no Modo Tranquilo) */}
+      <Instances limit={BORDA_VISUAL.arvores.length}>
+        <cylinderGeometry args={[0.32, 0.42, 2.2, 8]} />
+        <meshStandardMaterial color={visual.tranquilo ? '#6B5E7A' : '#7C5846'} roughness={0.92} />
+        {BORDA_VISUAL.arvores.map((a, i) => (
+          <Instance key={i} position={[a.x, 1.1 * a.escala, a.z]} scale={[a.escala, a.escala, a.escala]} />
+        ))}
+      </Instances>
+      <Instances limit={BORDA_VISUAL.arvores.length}>
+        <dodecahedronGeometry args={[1.65, 1]} />
+        <meshStandardMaterial color={visual.tranquilo ? '#6D7A96' : '#4E9F6E'} roughness={0.86} />
+        {BORDA_VISUAL.arvores.map((a, i) => (
+          <Instance
+            key={i}
+            position={[a.x, 2.65 * a.escala, a.z]}
+            rotation={[0, i * 0.5, 0]}
+            scale={[a.escala, a.escala * 0.92, a.escala]}
+          />
+        ))}
+      </Instances>
+      <Instances limit={BORDA_VISUAL.arbustos.length}>
+        <dodecahedronGeometry args={[1.05, 0]} />
+        <meshStandardMaterial color={visual.tranquilo ? '#78849E' : '#65B57F'} roughness={0.88} />
+        {BORDA_VISUAL.arbustos.map((b, i) => (
+          <Instance
+            key={i}
+            position={[b.x, 0.72 * b.escala, b.z]}
+            rotation={[0, i * 0.7, 0]}
+            scale={[b.escala * 1.15, b.escala * 0.75, b.escala]}
+          />
+        ))}
+      </Instances>
 
       {visual.detalhes && (
         <>

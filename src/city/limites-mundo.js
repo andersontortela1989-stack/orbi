@@ -49,3 +49,44 @@ export function precisaResgate(x = 0, y = 0, z = 0) {
   const margem = MEIO_CHAO + 5;
   return Math.abs(x) > margem || Math.abs(z) > margem;
 }
+
+/**
+ * Gera posições determinísticas de árvores e arbustos ao longo das 4 bordas
+ * do terreno (entre LIMITE_DIRIGIVEL=192 e MEIO_CHAO=200), para renderização
+ * leve via <Instances> em Landscape.jsx.
+ */
+export function gerarBordaVisualMundo({ passo = 14 } = {}) {
+  const arvores = [];
+  const arbustos = [];
+  const passoSeguro = Math.max(6, Number(passo) || 14);
+  const faixa = LIMITE_DIRIGIVEL;
+
+  const adicionarLado = (lado, coordFixa, eixoFixo) => {
+    let idx = 0;
+    for (let c = -faixa; c <= faixa; c += passoSeguro) {
+      const variacao = ((idx * 37) % 10) / 10; // 0.0 .. 0.9 determinístico
+      const raioArvore = Math.sign(coordFixa) * (LIMITE_DIRIGIVEL + 3.4 + variacao * 1.4);
+      const escalaArvore = 0.85 + variacao * 0.45;
+      const xA = eixoFixo === 'x' ? raioArvore : c;
+      const zA = eixoFixo === 'z' ? raioArvore : c;
+      arvores.push({ lado, x: Number(xA.toFixed(2)), z: Number(zA.toFixed(2)), escala: Number(escalaArvore.toFixed(2)) });
+
+      if (c + passoSeguro / 2 <= faixa) {
+        const cMeio = c + passoSeguro / 2;
+        const raioArbusto = Math.sign(coordFixa) * (LIMITE_DIRIGIVEL + 2.1 + (1 - variacao) * 0.9);
+        const escalaArbusto = 0.75 + (1 - variacao) * 0.4;
+        const xB = eixoFixo === 'x' ? raioArbusto : cMeio;
+        const zB = eixoFixo === 'z' ? raioArbusto : cMeio;
+        arbustos.push({ lado, x: Number(xB.toFixed(2)), z: Number(zB.toFixed(2)), escala: Number(escalaArbusto.toFixed(2)) });
+      }
+      idx++;
+    }
+  };
+
+  adicionarLado('norte', -LIMITE_DIRIGIVEL, 'z');
+  adicionarLado('sul', LIMITE_DIRIGIVEL, 'z');
+  adicionarLado('oeste', -LIMITE_DIRIGIVEL, 'x');
+  adicionarLado('leste', LIMITE_DIRIGIVEL, 'x');
+
+  return { arvores, arbustos };
+}
