@@ -104,3 +104,134 @@ export function mostrarPoeiraCurva({ left, right, space, vF, tranquilo }) {
   const vel = Math.abs(vF);
   return vel > 3.5 && (space || (virando && vel > 7.5));
 }
+
+export const DRIFT_VEL_MIN = 3.2;     // velocidade mínima para iniciar drift controlado
+export const DRIFT_ANGULO_MAX = 0.28; // rad (~16°) de ângulo visual estilizado na traseira
+
+function numeroSeguro(valor, padrao = 0) {
+  return Number.isFinite(valor) ? valor : padrao;
+}
+
+function limitar(valor, min, max) {
+  return Math.max(min, Math.min(max, valor));
+}
+
+/**
+ * Estado puro do drift assistido (estilo arcade amigável para 3 a 10 anos).
+ * Mantém aderência mínima controlada para o carro nunca rodar sem controle
+ * e realinha suavemente assim que o freio de mão (space) é solto.
+ * No Modo Tranquilo fica sempre desligado.
+ */
+export function estadoDriftCarro({
+  vF = 0,
+  vMax = 16,
+  left = false,
+  right = false,
+  space = false,
+  driftAnterior = 0,
+  dt = 1 / 60,
+  tranquilo = false,
+} = {}) {
+  if (tranquilo) {
+    return {
+      ativo: false,
+      intensidade: 0,
+      driftAtual: 0,
+      anguloVisual: 0,
+      fatorAderencia: 1,
+      emitirPoeira: false,
+    };
+  }
+
+  const vFSafe = numeroSeguro(vF, 0);
+  const vMaxSafe = Math.max(1, numeroSeguro(vMax, 16));
+  const dtSafe = limitar(numeroSeguro(dt, 1 / 60), 0, 0.05);
+  const anteriorSafe = limitar(numeroSeguro(driftAnterior, 0), -1, 1);
+
+  const dir = (left ? 1 : 0) - (right ? 1 : 0);
+  const vel = Math.abs(vFSafe);
+
+  let alvo = 0;
+  if (space && vel >= DRIFT_VEL_MIN && dir !== 0) {
+    const faixaVel = Math.max(1, vMaxSafe - DRIFT_VEL_MIN);
+    const escalaVel = limitar((vel - DRIFT_VEL_MIN) / faixaVel, 0, 1);
+    alvo = dir * (0.35 + escalaVel * 0.65);
+  }
+
+  const taxa = alvo !== 0 ? 7.5 : 10.0;
+  const alpha = 1 - Math.exp(-taxa * dtSafe);
+  let driftAtual = anteriorSafe + (alvo - anteriorSafe) * alpha;
+
+  if (alvo === 0 && Math.abs(driftAtual) < 0.005) {
+    driftAtual = 0;
+  }
+  driftAtual = limitar(driftAtual, -1, 1);
+
+  const intensidade = limitar(Math.abs(driftAtual), 0, 1);
+  const ativo = intensidade > 0.08;
+  const sgn = vFSafe < -0.1 ? -1 : 1;
+  const anguloVisual = driftAtual * sgn * DRIFT_ANGULO_MAX;
+  const fatorAderencia = 1 - intensidade * 0.42;
+  const emitirPoeira = ativo && vel >= DRIFT_VEL_MIN;
+
+  return {
+    ativo,
+    intensidade,
+    driftAtual,
+    anguloVisual,
+    fatorAderencia,
+    emitirPoeira,
+  };
+}
+
+/**
+ * Parâmetros puros para o sintetizador de motor suave (Web Audio API).
+ * Respeita silêncio (som desligado/pausa), reduz volume quando o Órbi fala
+ * (ducking) e suaviza ganho e brilho no Modo Tranquilo.
+ */
+export function parametrosMotorSuave({
+  vF = 0,
+  vMax = 16,
+  acelerando = false,
+  intensidadeDrift = 0,
+  somLigado = true,
+  tranquilo = false,
+  pausado = false,
+  falando = false,
+} = {}) {
+  if (!somLigado || pausado) {
+    return { ativo: false, frequenciaHz: 68, ganho: 0, filtroHz: 220 };
+  }
+
+  const vel = Math.abs(numeroSeguro(vF, 0));
+  const vMaxSafe = Math.max(1, numeroSeguro(vMax, 16));
+  const normVel = limitar(vel / vMaxSafe, 0, 1);
+  const drift = limitar(numeroSeguro(intensidadeDrift, 0), 0, 1);
+  const emMovimento = vel > 0.15 || Boolean(acelerando);
+
+  if (!emMovimento) {
+    return { ativo: false, frequenciaHz: 68, ganho: 0, filtroHz: 220 };
+  }
+
+  const frequenciaHz = Number((68 + normVel * 107 + drift * 18).toFixed(2));
+  let filtroHz = 220 + normVel * 240 + drift * 40;
+  let ganho = 0.018 + normVel * 0.042 + (acelerando ? 0.012 : 0) + drift * 0.012;
+
+  if (tranquilo) {
+    ganho *= 0.35;
+    filtroHz = Math.min(filtroHz, 300);
+  }
+  if (falando) {
+    ganho *= 0.15;
+  }
+
+  ganho = Number(limitar(ganho, 0, 0.1).toFixed(4));
+  filtroHz = Number(limitar(filtroHz, 180, 520).toFixed(2));
+
+  return {
+    ativo: ganho > 0.001,
+    frequenciaHz,
+    ganho,
+    filtroHz,
+  };
+}
