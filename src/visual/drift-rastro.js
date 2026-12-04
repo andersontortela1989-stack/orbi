@@ -6,6 +6,8 @@
  * Zero alocação por frame: reutiliza os objetos pré-alocados no pool.
  */
 
+import { Y_MARCA_PNEU } from '../city/alturas.js';
+
 export const CAPACIDADE_MARCAS = 120;
 export const CAPACIDADE_FUMACA = 48;
 
@@ -252,4 +254,11 @@ export function escalaParticulaFumaca(idade, vidaMax = VIDA_FUMACA_S, escalaMax 
   const t = Math.max(0, Math.min(1, idade / vidaMax));
   if (t >= 1) return 0;
   return Math.sin(Math.pow(t, 0.65) * Math.PI) * escalaMax;
+}
+
+/**
+ * Calcula a altura Y da marca de pneu acima do asfalto, com piso em Y_MARCA_PNEU.
+ */
+export function alturaMarca(yCentroCarro, alturaCarro) {
+  return Math.max(Y_MARCA_PNEU, yCentroCarro - alturaCarro / 2 + Y_MARCA_PNEU);
 }

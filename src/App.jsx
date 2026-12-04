@@ -9,6 +9,7 @@ import { registrarEtapaFunil } from './perf/funil.js';
 // Fronteira de code splitting: Three.js, Rapier e a cidade não fazem parte do
 // carregamento inicial. A mesma função permite antecipar o download no clique.
 const carregarExperiencia = () => import('./GameExperience.jsx');
+const preCarregarExperiencia = () => carregarExperiencia().catch(() => {});
 const GameExperience = lazy(carregarExperiencia);
 
 export default function App() {
@@ -52,9 +53,9 @@ export default function App() {
     return (
       <StartScreen
         onPlay={() => setFase(introVista ? 'jogo' : 'intro')}
-        onPrepararJogo={carregarExperiencia}
+        onPrepararJogo={preCarregarExperiencia}
         onVerHistoria={() => {
-          carregarExperiencia();
+          preCarregarExperiencia();
           setFase('intro');
         }}
       />

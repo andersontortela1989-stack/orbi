@@ -8,6 +8,7 @@ import { CAMINHOS, LARGURA_RUA_BORDA, TENSAO_RUA } from '../src/city/ruas.js';
 import { LIMITE_FACHADA } from '../src/city/identidade.js';
 import { ITENS_POR_ETAPA } from '../src/adventure/itens.js';
 import { PALETA3D, SOMBRA_SOLIDA, TINTAS } from '../src/brand/paleta3d.js';
+import { Y_ASFALTO } from '../src/city/alturas.js';
 import { SLUGS_ESQUINA, lerEstilo } from '../src/visual/estilo.js';
 import { criarEsquina } from '../src/visual/esquina/esquina.js';
 
@@ -505,7 +506,8 @@ test('MERCADO: poucos produtos e grandes na vitrine (sem traços no celular)', (
 });
 
 test('mancha de contato visível: acima do asfalto e do blob, além da carroceria, sem virar mancha preta', () => {
-  const yRua = Number(ler('src/components/RoadNetwork.jsx').match(/geometria\.rua\} position=\{\[0, ([\d.]+), 0\]\}/)[1]);
+  const yRua = Y_ASFALTO;
+  assert.match(ler('src/components/RoadNetwork.jsx'), /geometria\.rua\} position=\{\[0, Y_ASFALTO, 0\]\}/, 'o asfalto usa Y_ASFALTO');
   const yBlob = Number(ler('src/components/Cenario.jsx').match(/const BLOB_Y = ([\d.]+);/)[1]);
   assert.ok(CONTATO, 'CONTATO exportado');
   assert.ok(CONTATO.y > yRua + 0.01 && CONTATO.y > yBlob, `mancha em y ${CONTATO.y}: o asfalto (${yRua}) a esconde`);

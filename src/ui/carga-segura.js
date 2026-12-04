@@ -30,6 +30,16 @@ export class CargaSegura extends Component {
     return { falhou: true };
   }
 
+  componentDidCatch(erro, info) {
+    if (typeof this.props?.onErro === 'function') {
+      this.props.onErro(erro, info);
+      return;
+    }
+    if (typeof console !== 'undefined' && typeof console.error === 'function') {
+      console.error('[CargaSegura]', erro);
+    }
+  }
+
   render() {
     return this.state.falhou ? this.props.tela : this.props.children;
   }

@@ -22,6 +22,7 @@ import {
   criarPoolFumaca,
   escalaMarcaPneu,
   escalaParticulaFumaca,
+  alturaMarca,
 } from '../visual/drift-rastro.js';
 import {
   animacaoOrbiNoVolante,
@@ -495,7 +496,7 @@ export function Car({ rigidBodyRef }) {
       emitir: drift.ativo,
       tranquilo,
       carX: posMundo.x,
-      chaoY: Math.max(0.055, posMundo.y - CAR_H / 2 + 0.055),
+      chaoY: alturaMarca(posMundo.y, CAR_H),
       carZ: posMundo.z,
       anguloChassi,
       anguloMovimento,
