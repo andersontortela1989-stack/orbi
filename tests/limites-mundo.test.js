@@ -41,6 +41,16 @@ test('contratos Ground.jsx e Car.jsx: paredes invisiveis e rede de resgate integ
   assert.match(car, /POSICAO_RESGATE/);
 });
 
+test('Ground.jsx: extensao visual do terreno fica fora do RigidBody preservando colisor 400x400', () => {
+  const ground = fs.readFileSync('src/components/Ground.jsx', 'utf8');
+  assert.match(ground, /<boxGeometry args=\{\[SIZE, THICKNESS, SIZE\]\} \/>/);
+  assert.match(ground, /const EXTENSAO_VISUAL = 720;/);
+  assert.match(ground, /<planeGeometry args=\{\[EXTENSAO_VISUAL, EXTENSAO_VISUAL\]\} \/>/);
+  const fimRigidChao = ground.indexOf('</RigidBody>');
+  const posPlane = ground.indexOf('<planeGeometry');
+  assert.ok(fimRigidChao > 0 && posPlane > fimRigidChao, 'extensao visual deve ficar fora do RigidBody do chao');
+});
+
 test('TODOS_PREDIOS: centro e planta de todos os predios ficam dentro de +-LIMITE_DIRIGIVEL', () => {
   assert.ok(TODOS_PREDIOS.length > 0);
   for (const predio of TODOS_PREDIOS) {

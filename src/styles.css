@@ -936,6 +936,8 @@ textarea:focus-visible {
   padding: 1px var(--space-2);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+  display: inline-block;
+  max-width: 100%;
 }
 
 /* Fileira de itens pra CONTAR (chegada viva da PADARIA): pães grandes e

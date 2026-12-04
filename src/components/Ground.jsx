@@ -3,6 +3,7 @@ import { PAREDES_LIMITE, TAMANHO_CHAO } from '../city/limites-mundo.js';
 import { PALETA3D } from '../brand/paleta3d.js';
 
 const SIZE = TAMANHO_CHAO;
+const EXTENSAO_VISUAL = 720;
 // ESPESSURA É REDE DE SEGURANÇA, NÃO ESTÉTICA. O topo da caixa fica SEMPRE em
 // y=0 (o mesh é posicionado em -THICKNESS/2), então engrossar não muda nada do
 // que se vê nem de onde o carro pisa — muda só a margem POR BAIXO.
@@ -31,6 +32,12 @@ export function Ground() {
           <meshStandardMaterial color={PALETA3D.terreno} roughness={0.95} metalness={0.0} />
         </mesh>
       </RigidBody>
+
+      {/* Extensão visual pura além do terreno físico (400×400) para fundir a borda na neblina sem corte reto */}
+      <mesh position={[0, -0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[EXTENSAO_VISUAL, EXTENSAO_VISUAL]} />
+        <meshStandardMaterial color={PALETA3D.terreno} roughness={0.95} metalness={0.0} />
+      </mesh>
 
       {/* Barreiras invisíveis suaves nas 4 bordas do terreno (impedem queda no vazio) */}
       <RigidBody type="fixed" colliders={false} friction={0.05}>

@@ -1,10 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import { CAMINHOS, TENSAO_RUA } from '../src/city/ruas.js';
 import {
   RAIO_CRUZAMENTO_BORDA,
   RAIO_CRUZAMENTO_FAIXA,
+  TRAVESSIAS_PEDESTRES,
   filtrarFaixasForaDeCruzamento,
   pontoEmOutraRua,
+  pontoEmTravessia,
 } from '../src/city/sinalizacao-ruas.js';
 
 test('sinalização de ruas: remove traços dentro de cruzamento e preserva trechos livres', () => {
@@ -33,4 +37,24 @@ test('sinalização de ruas: linha lateral detecta cruzamento de outra pista sem
 
   assert.equal(pontoEmOutraRua(0, 3.8, 0, amostras, RAIO_CRUZAMENTO_BORDA), false);
   assert.equal(pontoEmOutraRua(10, 3.8, 0, amostras, RAIO_CRUZAMENTO_BORDA), true);
+});
+
+test('sinalização de ruas: nenhum traço amarelo da malha viária invade faixas de pedestres', () => {
+  const curvas = CAMINHOS.map(
+    (c) => new THREE.CatmullRomCurve3(c.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'catmullrom', TENSAO_RUA)
+  );
+  const amostras = curvas.map((curva) => curva.getSpacedPoints(Math.max(40, Math.ceil(curva.getLength() * 0.6))));
+  const candidatas = curvas.flatMap((curva, caminhoId) => {
+    const quantidade = Math.max(2, Math.floor(curva.getLength() / 6.8));
+    return Array.from({ length: quantidade }, (_, idx) => {
+      const p = curva.getPointAt((idx + 0.5) / quantidade);
+      return { id: `${caminhoId}:${idx}`, caminhoId, pos: [p.x, 0.044, p.z], rot: [0, 0, 0] };
+    });
+  });
+
+  const limpas = filtrarFaixasForaDeCruzamento(candidatas, amostras, RAIO_CRUZAMENTO_FAIXA);
+  assert.ok(TRAVESSIAS_PEDESTRES.length >= 3);
+  for (const f of limpas) {
+    assert.equal(pontoEmTravessia(f.pos[0], f.pos[2]), false, `traço ${f.id} invadiu faixa de pedestres`);
+  }
 });
