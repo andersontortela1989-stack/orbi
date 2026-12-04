@@ -7,7 +7,9 @@ import {
   escalaMarcaPneu,
   escalaParticulaFumaca,
   pontoLocalParaMundo,
+  alturaMarca,
 } from '../src/visual/drift-rastro.js';
+import { Y_MARCA_PNEU } from '../src/city/alturas.js';
 
 test('pontoLocalParaMundo: projeta corretamente rodas traseiras com rotacao Y', () => {
   const reto = pontoLocalParaMundo(10, 20, 0, 1, -2);
@@ -96,5 +98,22 @@ test('contrato Car.jsx: monta instancedMesh de marcas e fumaca integrado a drift
   assert.match(car, /<instancedMesh[\s\S]*ref=\{fumacaRef\}/);
   assert.match(car, /poolMarcas\.atualizar\(/);
   assert.match(car, /poolFumaca\.atualizar\(/);
-  assert.match(car, /Math\.max\(0\.055,/);
+  assert.match(car, /alturaMarca\(/);
+});
+
+test('alturaMarca: respeita piso Y_MARCA_PNEU e acompanha elevacao do carro', () => {
+  assert.equal(alturaMarca(0, 1), Y_MARCA_PNEU);
+  assert.equal(alturaMarca(0.5, 1), Y_MARCA_PNEU);
+  assert.ok(Math.abs(alturaMarca(2.0, 1) - (1.5 + Y_MARCA_PNEU)) < 1e-9);
+});
+
+test('alturaMarca: equivale a formula anterior Math.max(0.055, y - h/2 + 0.055)', () => {
+  const ys = [0, 0.3, 0.5, 0.9, 2.0];
+  const hs = [0.8, 1, 1.2];
+  for (const y of ys) {
+    for (const h of hs) {
+      const esperado = Math.max(0.055, y - h / 2 + 0.055);
+      assert.ok(Math.abs(alturaMarca(y, h) - esperado) < 1e-9, `y=${y}, h=${h}`);
+    }
+  }
 });

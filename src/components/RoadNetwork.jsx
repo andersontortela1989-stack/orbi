@@ -15,6 +15,7 @@ import {
   filtrarFaixasForaDeCruzamento,
   pontoEmOutraRua,
 } from '../city/sinalizacao-ruas.js';
+import { Y_ASFALTO, Y_BORDA_RUA, Y_LINHAS } from '../city/alturas.js';
 
 function curvaDe(caminho) {
   return new THREE.CatmullRomCurve3(
@@ -159,10 +160,10 @@ export function RoadNetwork({ tranquilo = false }) {
     <>
       {geometrias.map((geometria, i) => (
         <group key={i}>
-          <mesh geometry={geometria.borda} position={[0, 0.027, 0]}>
+          <mesh geometry={geometria.borda} position={[0, Y_BORDA_RUA, 0]}>
             <meshBasicMaterial color={PALETA3D.ruaBorda} side={THREE.DoubleSide} />
           </mesh>
-          <mesh geometry={geometria.rua} position={[0, 0.032, 0]}>
+          <mesh geometry={geometria.rua} position={[0, Y_ASFALTO, 0]}>
             <meshStandardMaterial
               color={PALETA3D.rua}
               roughness={0.92}
@@ -171,7 +172,7 @@ export function RoadNetwork({ tranquilo = false }) {
             />
           </mesh>
           {!tranquilo && (
-            <mesh geometry={geometria.linhasBorda} position={[0, 0.037, 0]}>
+            <mesh geometry={geometria.linhasBorda} position={[0, Y_LINHAS, 0]}>
               <meshBasicMaterial
                 color={PALETA3D.faixa}
                 transparent
@@ -184,14 +185,14 @@ export function RoadNetwork({ tranquilo = false }) {
           {TAMPAS_ARREDONDADAS.filter((tampa) => tampa.caminho === i).map((tampa, ti) => (
             <group key={`ponta-arredondada-${i}-${ti}`}>
               <mesh
-                position={[tampa.centro[0], 0.027, tampa.centro[1]]}
+                position={[tampa.centro[0], Y_BORDA_RUA, tampa.centro[1]]}
                 rotation={[-Math.PI / 2, 0, 0]}
               >
                 <circleGeometry args={[tampa.raio, 48]} />
                 <meshBasicMaterial color={PALETA3D.ruaBorda} side={THREE.DoubleSide} />
               </mesh>
               <mesh
-                position={[tampa.centro[0], 0.032, tampa.centro[1]]}
+                position={[tampa.centro[0], Y_ASFALTO, tampa.centro[1]]}
                 rotation={[-Math.PI / 2, 0, 0]}
               >
                 <circleGeometry args={[LARGURA_RUA / 2, 48]} />
