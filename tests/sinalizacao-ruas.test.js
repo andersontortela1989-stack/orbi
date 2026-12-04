@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { CAMINHOS, TENSAO_RUA } from '../src/city/ruas.js';
+import { CAMINHOS, LARGURA_RUA, TENSAO_RUA } from '../src/city/ruas.js';
 import {
   RAIO_CRUZAMENTO_BORDA,
   RAIO_CRUZAMENTO_FAIXA,
   TRAVESSIAS_PEDESTRES,
   filtrarFaixasForaDeCruzamento,
+  gerarTirasFaixasPedestres,
   pontoEmOutraRua,
   pontoEmTravessia,
 } from '../src/city/sinalizacao-ruas.js';
@@ -56,5 +57,45 @@ test('sinalização de ruas: nenhum traço amarelo da malha viária invade faixa
   assert.ok(TRAVESSIAS_PEDESTRES.length >= 3);
   for (const f of limpas) {
     assert.equal(pontoEmTravessia(f.pos[0], f.pos[2]), false, `traço ${f.id} invadiu faixa de pedestres`);
+  }
+});
+
+test('sinalização de ruas: todos os cantos das faixas de pedestres ficam alinhados dentro da pista', () => {
+  const curvas = CAMINHOS.map(
+    (c) => new THREE.CatmullRomCurve3(c.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'catmullrom', TENSAO_RUA)
+  );
+  const tiras = gerarTirasFaixasPedestres();
+  assert.equal(tiras.length, TRAVESSIAS_PEDESTRES.length * 5);
+
+  const margemLateralMinima = 1.0;
+  const limiteLateral = LARGURA_RUA / 2 - margemLateralMinima;
+
+  for (const tira of tiras) {
+    const curva = curvas[tira.caminhoId];
+    const amostras = curva.getSpacedPoints(400);
+    const euler = new THREE.Euler(tira.rot[0], tira.rot[1], tira.rot[2], 'XYZ');
+    const hx = tira.escala[0] / 2;
+    const hy = tira.escala[1] / 2;
+    const cantos = [
+      [-hx, -hy],
+      [hx, -hy],
+      [hx, hy],
+      [-hx, hy],
+    ];
+
+    for (const [lx, ly] of cantos) {
+      const v = new THREE.Vector3(lx, ly, 0).applyEuler(euler);
+      const wx = tira.pos[0] + v.x;
+      const wz = tira.pos[1] + v.z;
+      let menorDist = Infinity;
+      for (let i = 0; i < amostras.length; i += 1) {
+        const d = Math.hypot(wx - amostras[i].x, wz - amostras[i].z);
+        if (d < menorDist) menorDist = d;
+      }
+      assert.ok(
+        menorDist <= limiteLateral,
+        `canto da faixa ${tira.travessiaId} vazou da pista (dist=${menorDist.toFixed(2)} > ${limiteLateral})`
+      );
+    }
   }
 });
