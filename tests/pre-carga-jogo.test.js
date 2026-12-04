@@ -45,3 +45,42 @@ test('contrato StartScreen.jsx: agenda pre-carga do jogo', () => {
   const src = fs.readFileSync('src/components/StartScreen.jsx', 'utf8');
   assert.match(src, /agendarPreCarregarJogo/);
 });
+
+test('agendarPreCarregarJogo: engole rejeicao de Promise e erro sincrono na pre-carga', async () => {
+  const naoTratadas = [];
+  const ouvinte = (motivo) => naoTratadas.push(motivo);
+  process.on('unhandledRejection', ouvinte);
+  try {
+    let dispararRejeicao = null;
+    agendarPreCarregarJogo(() => Promise.reject(new Error('offline')), {
+      agendador: (fn) => {
+        dispararRejeicao = fn;
+        return () => {};
+      },
+    });
+    dispararRejeicao();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(naoTratadas.length, 0);
+
+    let dispararSincrono = null;
+    agendarPreCarregarJogo(() => {
+      throw new Error('falha sincrona');
+    }, {
+      agendador: (fn) => {
+        dispararSincrono = fn;
+        return () => {};
+      },
+    });
+    assert.doesNotThrow(() => dispararSincrono());
+  } finally {
+    process.off('unhandledRejection', ouvinte);
+  }
+});
+
+test('contrato App.jsx: pre-carga usa wrapper com catch sem esconder falha do lazy', () => {
+  const app = fs.readFileSync('src/App.jsx', 'utf8');
+  assert.match(app, /const GameExperience = lazy\(carregarExperiencia\);/);
+  assert.match(app, /const preCarregarExperiencia = \(\) => carregarExperiencia\(\)\.catch\(/);
+  assert.match(app, /onPrepararJogo=\{preCarregarExperiencia\}/);
+  assert.match(app, /preCarregarExperiencia\(\);/);
+});

@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useGame } from './store/useGame.js';
 import { useAdventure } from './adventure/useAdventure.js';
 import { Canvas } from '@react-three/fiber';
@@ -25,6 +25,7 @@ import {
   MedidorDesempenho,
 } from './components/MedidorDesempenho.jsx';
 import { CAMERA_2_5D } from './visual/world-style.js';
+import { instalarProtecaoWebGL } from './visual/contexto-webgl.js';
 import { falhaDeCargaSimulada, medicaoAtiva } from './perf/medidor.js';
 import { instalarPonteDeTeste } from './perf/ponte-teste.js';
 import { aventuraRuntime, enviarEventoAventura, iniciarHortaEscola } from './adventure/runtime.js';
@@ -73,6 +74,8 @@ function ControlsHint() {
 
 export default function GameExperience({ onVerHistoria }) {
   if (FALHA_SIMULADA) throw new Error('falha de carga simulada (?medir=1&falha=carga)');
+  const [contextoPerdido, setContextoPerdido] = useState(false);
+  const limparWebglRef = useRef(null);
   // O canvas ortográfico precisa nascer em paisagem. Uma vez liberado, nunca
   // desmonta ao inclinar o aparelho: o guard cobre a tela sem resetar a física.
   const [canvasLiberado, setCanvasLiberado] = useState(
@@ -138,6 +141,15 @@ export default function GameExperience({ onVerHistoria }) {
     };
   }, [canvasLiberado]);
 
+  useEffect(() => () => {
+    limparWebglRef.current?.();
+    limparWebglRef.current = null;
+  }, []);
+
+  if (contextoPerdido) {
+    throw new Error('webglcontextlost');
+  }
+
   return (
     <>
       {canvasLiberado && (
@@ -151,6 +163,12 @@ export default function GameExperience({ onVerHistoria }) {
             far: 500,
           }}
           gl={{ antialias: true, powerPreference: 'high-performance' }}
+          onCreated={({ gl }) => {
+            limparWebglRef.current?.();
+            limparWebglRef.current = instalarProtecaoWebGL(gl?.domElement, () => {
+              setContextoPerdido(true);
+            });
+          }}
         >
           <Ceu />
           {import.meta.env.DEV && <Stats />}

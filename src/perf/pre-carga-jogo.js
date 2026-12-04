@@ -31,7 +31,15 @@ export function agendarPreCarregarJogo(
   let idTimer = null;
 
   const disparar = () => {
-    if (!cancelado) preparar();
+    if (cancelado) return;
+    try {
+      const retorno = preparar();
+      if (retorno && typeof retorno.catch === 'function') {
+        retorno.catch(() => {});
+      }
+    } catch {
+      // Pré-carga especulativa: falhas são ignoradas aqui para não gerar erro solto.
+    }
   };
 
   if (typeof agendador === 'function') {

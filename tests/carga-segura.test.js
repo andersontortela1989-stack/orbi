@@ -100,3 +100,32 @@ test('GameExperience falha de propósito só no modo de teste, e fora do pacote 
   assert.ok(!ler('src/App.jsx').includes('falhaDeCargaSimulada'));
   assert.ok(!ler('src/main.jsx').includes('falhaDeCargaSimulada'));
 });
+
+test('componentDidCatch: repassa erro para onErro quando fornecido e registra no console sem callback', () => {
+  const recebidos = [];
+  const erro = new Error('chunk-404');
+  const info = { componentStack: '\n    at GameExperience' };
+
+  const comCallback = new CargaSegura({
+    children: 'jogo',
+    tela: 'tela',
+    onErro: (e, i) => recebidos.push([e, i]),
+  });
+  comCallback.componentDidCatch(erro, info);
+  assert.equal(recebidos.length, 1);
+  assert.equal(recebidos[0][0], erro);
+  assert.equal(recebidos[0][1], info);
+
+  const registrados = [];
+  const consoleOriginal = console.error;
+  console.error = (...args) => registrados.push(args);
+  try {
+    const semCallback = new CargaSegura({ children: 'jogo', tela: 'tela' });
+    semCallback.componentDidCatch(erro, info);
+  } finally {
+    console.error = consoleOriginal;
+  }
+  assert.equal(registrados.length, 1);
+  assert.equal(registrados[0][0], '[CargaSegura]');
+  assert.equal(registrados[0][1], erro);
+});
