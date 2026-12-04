@@ -4,6 +4,7 @@ import { Instances, Instance } from '@react-three/drei';
 import * as THREE from 'three';
 import { PALETA3D, SOMBRA_SOLIDA, TINTAS } from '../brand/paleta3d.js';
 import { PLACAS_ESTRADA } from '../city/placas-estrada.js';
+import { PASSOS_FAIXA_PEDESTRES, TRAVESSIAS_PEDESTRES } from '../city/sinalizacao-ruas.js';
 import { useCeuId } from '../ceu.js';
 import { useGame } from '../store/useGame.js';
 import { iluminacaoNoturna } from '../visual/iluminacao-noturna.js';
@@ -20,12 +21,12 @@ const POSTES = [
 ];
 const HASTE_H = 3.4;
 
-const PASSOS = [-2.6, -1.3, 0, 1.3, 2.6];
-const FAIXAS = [
-  ...PASSOS.map((off) => ({ pos: [-66 + off, 36], escala: [0.8, 5.5] })),
-  ...PASSOS.map((off) => ({ pos: [78 + off, 36.5], escala: [0.8, 6.5] })),
-  ...PASSOS.map((off) => ({ pos: [9.5, 83 + off], escala: [6.5, 0.8] })),
-];
+const FAIXAS = TRAVESSIAS_PEDESTRES.flatMap((t) =>
+  PASSOS_FAIXA_PEDESTRES.map((off) => ({
+    pos: t.eixo === 'x' ? [t.centro[0] + off, t.centro[1]] : [t.centro[0], t.centro[1] + off],
+    escala: t.escalaTira,
+  }))
+);
 
 const DEITADO = [-Math.PI / 2, 0, 0];
 const ROTACAO_PLACA_25D = Math.atan2(28, 30);

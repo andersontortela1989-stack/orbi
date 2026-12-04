@@ -46,3 +46,9 @@ test('City.jsx: monta OpenZoo para ZOO preservando colisor no componente', () =>
   assert.ok(citySrc.includes('<OpenZoo'));
   assert.ok(zooSrc.includes('<CuboidCollider args={[w / 2, h / 2, l / 2]} />'));
 });
+
+test('OpenZoo.jsx: exibe o letreiro ZOO apenas uma vez (sem duplicar no portal)', () => {
+  const zooSrc = fs.readFileSync('src/components/OpenZoo.jsx', 'utf8');
+  const rotulos = zooSrc.match(/>\s*ZOO\s*</g) ?? [];
+  assert.equal(rotulos.length, 1, 'OpenZoo deve renderizar somente um letreiro ZOO');
+});

@@ -213,17 +213,6 @@ function PortalEntrada() {
         <boxGeometry args={[w + 0.6, 0.85, 0.55]} />
         <meshStandardMaterial color={TINTAS.sun} roughness={0.5} />
       </mesh>
-      <Text
-        position={[0, h + 0.35, 0.32]}
-        fontSize={0.54}
-        color={TINTAS.ink}
-        anchorX="center"
-        anchorY="middle"
-        letterSpacing={0.06}
-        fontWeight={700}
-      >
-        ZOO
-      </Text>
     </group>
   );
 }

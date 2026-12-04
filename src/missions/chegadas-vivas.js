@@ -1188,7 +1188,7 @@ const PIZZA_3_5 = Object.freeze([
     id: 'pizza-fatia',
     habilidade: 'cores',
     resposta: 'TRIÂNGULO',
-    tituloAntes: 'A FATIA DE PIZZA PARECE UM',
+    tituloAntes: 'A FATIA DE PIZZA PARECE',
     tituloDestaque: 'QUAL FORMATO',
     opcoes: [
       { valor: 'TRIÂNGULO', emoji: '🔺', rotulo: 'TRIÂNGULO' },
