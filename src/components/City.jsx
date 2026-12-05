@@ -22,7 +22,7 @@ import { NaveOrbi } from './NaveOrbi.jsx';
 import { BAIRROS } from '../city/bairros.js';
 import { ADERECOS } from '../city/identidade.js';
 import { SLUGS_ESQUINA, estiloReal } from '../visual/estilo.js';
-import { TINTAS } from '../brand/paleta3d.js';
+import { PALETA3D, TINTAS } from '../brand/paleta3d.js';
 
 function geometriaRetanguloArredondado(largura, profundidade, raio) {
   const x = -largura / 2;
@@ -55,7 +55,7 @@ function IlhaBairro({ bairro }) {
   return (
     <>
       <mesh geometry={base} position={[x, 0.012, z]} rotation={[-Math.PI / 2, 0, 0]}>
-        <meshStandardMaterial color={TINTAS.violetDeep} roughness={0.9} />
+        <meshStandardMaterial color={PALETA3D.contorno} roughness={0.9} />
       </mesh>
       <mesh geometry={miolo} position={[x, 0.018, z]} rotation={[-Math.PI / 2, 0, 0]}>
         <meshStandardMaterial color={bairro.corChao} roughness={0.9} metalness={0} />

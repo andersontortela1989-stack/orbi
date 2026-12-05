@@ -59,8 +59,8 @@ export const PALETA3D = {
   // chão-base = as RUAS (o negativo entre os chãos coloridos dos bairros):
   // asfalto claro azulado, legível como "rua" contra os bairros
   asfalto:   TINTAS.roadDeep,
-  terreno:   '#554D7E',
-  terrenoCalmo: '#686485',
+  terreno:   '#6A5D7A',
+  terrenoCalmo: '#7B7088',
 
   // grade de referência de velocidade (fica até as faixas da Fatia C):
   // presente, não gritante
@@ -68,7 +68,7 @@ export const PALETA3D = {
   gradeSecao: TINTAS.inkSoft,
 
   // lote/calçada sob cada prédio — "recheio de adesivo" branco
-  calcada:   '#E7E1F4',
+  calcada:   '#F6EFE2',
 
   // chãos dos bairros — família -soft da marca + paper: distintos entre si,
   // calmos, e mantêm o papel da Fatia 7 (a cor do chão avisa o bairro)
