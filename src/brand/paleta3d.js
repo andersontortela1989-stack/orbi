@@ -173,6 +173,19 @@ export const PALETA3D = {
     peixe:        TINTAS.coral,
   },
 
+  // Parque (Fatia 1 — Summer Afternoon): tons quentes de tarde ensolarada
+  // sem competir com moeda (sun) nem carro (coral).
+  parque: {
+    bordaGramado: TINTAS.grassDeep,
+    gramado:      TINTAS.grass,
+    trilha:       TINTAS.paper,
+    pedraBase:    TINTAS.paper,
+    pedraBorda:   TINTAS.sunSoft,
+    madeira:      '#B87A4B',
+    madeiraEscura:'#7C4D2B',
+    sombra:       TINTAS.ink,
+  },
+
   // props do cenário (Fatia C — decoração pura, ver Cenario.jsx)
   tronco:     TINTAS.inkSoft,
   copa:       TINTAS.grass,
