@@ -71,7 +71,7 @@ function Telhado({ tipo, w, h, l, acento }) {
         </mesh>
         <mesh position={[0, 1.42, 0]} rotation={[0, Math.PI / 4, 0]} scale={[w * 0.5, 0.8, w * 0.5]}>
           <coneGeometry args={[1, 1, 4]} />
-          <meshStandardMaterial color={TINTAS.violetDeep} roughness={0.7} />
+          <meshStandardMaterial color={PALETA3D.contorno} roughness={0.7} />
         </mesh>
       </group>
     );
@@ -96,7 +96,7 @@ function Telhado({ tipo, w, h, l, acento }) {
     <>
       <mesh position={[0, y + 0.2, 0]}>
         <boxGeometry args={[w + 0.75, 0.42, l + 0.75]} />
-        <meshStandardMaterial color={TINTAS.violetDeep} roughness={0.68} />
+        <meshStandardMaterial color={PALETA3D.contorno} roughness={0.68} />
       </mesh>
       <mesh position={[0, y + 0.48, 0]}>
         <boxGeometry args={[w * 0.72, 0.25, l * 0.72]} />
@@ -114,7 +114,7 @@ function Janelas({ w, h, l, cor, brilho }) {
       {/* Moldura e vidro na fachada +Z. */}
       <mesh position={[0, faixaY, l / 2 + 0.045]}>
         <boxGeometry args={[w * 0.62 + 0.32, altura + 0.32, 0.13]} />
-        <meshBasicMaterial color={TINTAS.violetDeep} />
+        <meshBasicMaterial color={PALETA3D.contorno} />
       </mesh>
       <mesh position={[0, faixaY, l / 2 + 0.12]}>
         <boxGeometry args={[w * 0.62, altura, 0.08]} />
@@ -124,7 +124,7 @@ function Janelas({ w, h, l, cor, brilho }) {
       {/* A câmera diagonal também vê a fachada +X. */}
       <mesh position={[w / 2 + 0.045, faixaY, 0]}>
         <boxGeometry args={[0.13, altura + 0.32, l * 0.55 + 0.32]} />
-        <meshBasicMaterial color={TINTAS.violetDeep} />
+        <meshBasicMaterial color={PALETA3D.contorno} />
       </mesh>
       <mesh position={[w / 2 + 0.12, faixaY, 0]}>
         <boxGeometry args={[0.08, altura, l * 0.55]} />
@@ -158,7 +158,7 @@ function Marco({ label, w, h, l, acento, brilho }) {
     return (
       <group position={[0, 0.8, l / 2 + 0.22]} rotation={[Math.PI / 2, 0, 0]}>
         <mesh><cylinderGeometry args={[1.05, 1.05, 0.18, 20]} /><meshStandardMaterial color={TINTAS.white} roughness={0.5} /></mesh>
-        <mesh position={[0, 0.14, 0]} rotation={[0, 0, -0.65]}><boxGeometry args={[0.12, 0.85, 0.12]} /><meshBasicMaterial color={TINTAS.violetDeep} /></mesh>
+        <mesh position={[0, 0.14, 0]} rotation={[0, 0, -0.65]}><boxGeometry args={[0.12, 0.85, 0.12]} /><meshBasicMaterial color={PALETA3D.contorno} /></mesh>
       </group>
     );
   }
@@ -192,7 +192,7 @@ function Placa({ label, h, w, l, fontSize, acento, texto }) {
     <group position={[0, h / 2 - 0.9, l / 2 + 0.28]}>
       <mesh position={[0, 0, -0.05]}>
         <boxGeometry args={[placaW + 0.35, placaH + 0.35, 0.2]} />
-        <meshBasicMaterial color={TINTAS.violetDeep} />
+        <meshBasicMaterial color={PALETA3D.contorno} />
       </mesh>
       <mesh>
         <boxGeometry args={[placaW, placaH, 0.2]} />
@@ -230,7 +230,7 @@ export function Building({ floorPos, size, color, label, fontSize }) {
       </mesh>
       <mesh position={[x, 0.175, z]}>
         <boxGeometry args={[w + 3.2, 0.08, l + 3.2]} />
-        <meshStandardMaterial color={TINTAS.violetSoft} roughness={0.88} />
+        <meshStandardMaterial color={TINTAS.sunSoft} roughness={0.88} />
       </mesh>
 
       <mesh position={[x + SOMBRA_SOLIDA.dx, 0.27, z + SOMBRA_SOLIDA.dz]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -261,7 +261,7 @@ export function Building({ floorPos, size, color, label, fontSize }) {
             <Janelas w={w} h={h} l={l} cor={estilo.janela} brilho={visual.brilhoJanela} />
             <mesh position={[0, -h / 2 + 1.1, l / 2 + 0.2]}>
               <boxGeometry args={[Math.max(1.6, w * 0.16), 2.2, 0.26]} />
-              <meshStandardMaterial color={TINTAS.violetDeep} roughness={0.5} />
+              <meshStandardMaterial color={PALETA3D.contorno} roughness={0.5} />
             </mesh>
           </>
         )}
