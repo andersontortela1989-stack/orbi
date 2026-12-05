@@ -59,8 +59,8 @@ export const PALETA3D = {
   // chão-base = as RUAS (o negativo entre os chãos coloridos dos bairros):
   // asfalto claro azulado, legível como "rua" contra os bairros
   asfalto:   TINTAS.road,
-  terreno:   '#85759B',
-  terrenoCalmo: '#968AA3',
+  terreno:   '#9382AB',
+  terrenoCalmo: '#A498B2',
 
   // grade de referência de velocidade (fica até as faixas da Fatia C):
   // presente, não gritante
