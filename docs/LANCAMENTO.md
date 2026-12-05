@@ -167,6 +167,14 @@ A ser preenchida em E6.2 e conferida a cada lançamento.
 
 ---
 
+## Pendencias em aberto no acompanhamento (05/12/2026)
+
+- Relatorio posicional (`scripts/relatorio-posicional.mjs`) ainda nao rodado.
+- Grep de sementes e coleta (`pegar-sementes`, `RAIO_COLETA`, `itensColetados`, `coletarItem`) ainda nao rodado no fluxo completo de decisao.
+- Decisao das 18 moedas pendente desses levantamentos.
+- Revisao de LGPD do analytics em aberto.
+- Medicao de FPS no celular (`?medir=1`) e confirmacao do deploy `Ready` na Vercel (`[https://orbi-kahe.vercel.app](https://orbi-kahe.vercel.app)`) no topo da `main` (`3088a08`).
+
 ## 5. Mudança de escopo (28/09/2026)
 
 - **Entra como obrigatório: R1, roteiro "Um dia do Órbi" (peça 1).** A ordem

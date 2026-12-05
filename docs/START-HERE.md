@@ -37,6 +37,14 @@ npm run preview  # prévia local do build de produção
 npm run dev      # servidor local
 ```
 
+### Pendencias em aberto (nao bloqueiam o ciclo atual, mas seguem ativas)
+
+- **Relatorio posicional:** criar e rodar `scripts/relatorio-posicional.mjs` (ainda nao presente no repositorio local).
+- **Grep de sementes e coleta:** revisar ocorrencias de `pegar-sementes`, `RAIO_COLETA`, `itensColetados` e `coletarItem` em `src/`.
+- **Decisao das 18 moedas:** pendente da saida do relatorio posicional e da revisao de sementes/itens.
+- **LGPD do analytics:** revisar coleta, retencao e consentimento antes de qualquer envio ou telemetria.
+- **FPS no celular e deploy em producao:** rodar medicao com `?medir=1` no celular e conferir o deploy `Ready` na Vercel (`[https://orbi-kahe.vercel.app](https://orbi-kahe.vercel.app)`) sobre `3088a08`.
+
 ---
 
 ## Publicação
