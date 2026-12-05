@@ -18,7 +18,7 @@ function Gramado() {
       {/* Faixas alternadas do gramado */}
       {Array.from({ length: faixas }).map((_, i) => {
         const x = -w / 2 + faixaW * (i + 0.5);
-        const cor = i % 2 === 0 ? PALETA3D.copa : '#4AAE60';
+        const cor = i % 2 === 0 ? PALETA3D.copa : TINTAS.grass;
         return (
           <mesh key={i} position={[x, y, 0]} rotation={[-Math.PI / 2, 0, 0]}>
             <planeGeometry args={[faixaW + 0.01, l]} />
@@ -191,7 +191,7 @@ function Estacionamento() {
       {/* Borda / meio-fio */}
       <mesh position={[0, 0.06, 0]}>
         <boxGeometry args={[w + 0.45, 0.12, l + 0.45]} />
-        <meshStandardMaterial color={TINTAS.violetDeep} roughness={0.85} />
+        <meshStandardMaterial color={PALETA3D.contorno} roughness={0.85} />
       </mesh>
       {/* Asfalto do estacionamento */}
       <mesh position={[0, 0.13, 0]}>
@@ -260,7 +260,7 @@ export function OpenEstadio({ floorPos }) {
       </mesh>
       <mesh position={[0, 0.175, 0]}>
         <boxGeometry args={[w + 3.2, 0.08, l + 3.2]} />
-        <meshStandardMaterial color={TINTAS.violetSoft} roughness={0.88} />
+        <meshStandardMaterial color={TINTAS.sunSoft} roughness={0.88} />
       </mesh>
 
       {/* Sombra sólida */}
@@ -344,12 +344,12 @@ export function OpenEstadio({ floorPos }) {
       {/* Portal de entrada + placa ESTÁDIO na fachada +Z */}
       <mesh position={[0, 1.15, l / 2 + 0.14]}>
         <boxGeometry args={[2.8, 2.0, 0.24]} />
-        <meshStandardMaterial color={TINTAS.violetDeep} roughness={0.5} />
+        <meshStandardMaterial color={PALETA3D.contorno} roughness={0.5} />
       </mesh>
       <group position={[0, 2.95, l / 2 + 0.26]}>
         <mesh position={[0, 0, -0.05]}>
           <boxGeometry args={[6.95, 2.05, 0.2]} />
-          <meshBasicMaterial color={TINTAS.violetDeep} />
+          <meshBasicMaterial color={PALETA3D.contorno} />
         </mesh>
         <mesh>
           <boxGeometry args={[6.6, 1.7, 0.2]} />
