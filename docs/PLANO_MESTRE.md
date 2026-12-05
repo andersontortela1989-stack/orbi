@@ -7,6 +7,12 @@ pedida e cumprir a definição de pronto (§2.1).
 Escrito em 27/09/2026 na branch `codex/activity-coordinator-p0`, a partir do HEAD
 `f945547`. Data-alvo de lançamento: **12/10/2026** (ver `docs/LANCAMENTO.md`).
 
+> **Nota de atualização (05/12/2026):** Este documento é o registro histórico de
+> planejamento de setembro/2026. A referência operacional ativa está em
+> `docs/START-HERE.md`; a publicação oficial roda na **Vercel**
+> (`https://orbi-kahe.vercel.app`) a partir da `main`, e a suíte de smoke e2e
+> (`npm run test:smoke`) já está ativa.
+
 ---
 
 ## 0. Como ler
