@@ -58,7 +58,7 @@ export const PALETA3D = {
 
   // chão-base = as RUAS (o negativo entre os chãos coloridos dos bairros):
   // asfalto claro azulado, legível como "rua" contra os bairros
-  asfalto:   TINTAS.roadDeep,
+  asfalto:   TINTAS.road,
   terreno:   '#76678A',
   terrenoCalmo: '#877B94',
 

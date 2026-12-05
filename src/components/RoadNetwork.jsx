@@ -176,7 +176,7 @@ export function RoadNetwork({ tranquilo = false }) {
               <meshBasicMaterial
                 color={PALETA3D.faixa}
                 transparent
-                opacity={0.28}
+                opacity={0.42}
                 side={THREE.DoubleSide}
                 depthWrite={false}
               />
@@ -214,7 +214,7 @@ export function RoadNetwork({ tranquilo = false }) {
           <meshStandardMaterial
             color={PALETA3D.linhaRua}
             emissive={PALETA3D.linhaRua}
-            emissiveIntensity={0.24}
+            emissiveIntensity={0.38}
             roughness={0.8}
           />
           {faixas.map((faixa) => (
