@@ -9,10 +9,10 @@ const BORDA_VISUAL = gerarBordaVisualMundo();
 const DEITADO = [-Math.PI / 2, 0, 0];
 
 const MANCHAS = [
-  [-52, -18, 24, 15, '#8B7EB8'], [36, -27, 26, 17, '#8174AE'],
-  [-94, 4, 31, 23, '#8074AC'], [93, 8, 28, 21, '#8F7EB8'],
-  [-78, 76, 29, 22, '#8074AC'], [75, 82, 31, 24, '#8B7EB8'],
-  [2, 112, 38, 19, '#8478B1'],
+  [-52, -18, 24, 15, '#998DC6'], [36, -27, 26, 17, '#8F83BC'],
+  [-94, 4, 31, 23, '#8E83BA'], [93, 8, 28, 21, '#9D8EC6'],
+  [-78, 76, 29, 22, '#8E83BA'], [75, 82, 31, 24, '#998DC6'],
+  [2, 112, 38, 19, '#9287BE'],
 ];
 
 // Rochas nas bordas externas da paisagem — fora dos pisos do SÍTIO e SHOPPING.
