@@ -684,6 +684,9 @@ item 32).
 **O que falta.** Corrigir antes de qualquer merge na `main` (o README que o
 GitHub mostra é o da `main`).
 
+**Atualização (05/12/2026).** A referência à Netlify foi resolvida no alinhamento
+para a Vercel (`49e2ea6`); permanece apenas a conferência das promessas do `README.md`.
+
 ---
 
 ## 33. Rollback de v8 para a main apaga preferências, worldFlags e recompensas
@@ -957,3 +960,21 @@ identificada de `docs/PLANO_MESTRE.md` §10. Se a hipótese se confirmar, o
 conserto é o do piloto: desenhar uma vez, invisível, antes de a criança
 precisar ver. No celular, com compilação paralela, o tamanho do pico pode
 ser outro; só a medição no aparelho diz.
+
+---
+
+## 47. Ritmo de coleta das sementes na Horta (espaçamento 4,0 u)
+
+**Observado.** Os saquinhos de semente em `pegar-sementes` ficam a 4,0 u entre si
+(abaixo de `2 × RAIO_COLETA = 5,4 u`). O loop coleta um item por quadro (`break`
+após o primeiro ao alcance), o contador `st.coletado` soma corretamente com teto
+e `voz.js` enfileira as falas sem interromper. Não há bug; o único efeito é de
+ritmo (dois números falados em sequência colada e contador saltando 0 → 2 em
+~16 ms quando o carro passa entre dois sacos).
+
+**Onde.** `src/adventure/itens.js`, `src/components/ItensAventura.jsx` e `src/audio/voz.js`.
+
+**Quando.** Auditoria posicional da Fatia 0, 05/12/2026.
+
+**O que falta.** Nenhuma ação agora. Se testes com crianças mostrarem confusão
+com o ritmo, afastar as sementes para ≥ 5,4 u resolve.

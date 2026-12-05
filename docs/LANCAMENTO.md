@@ -160,8 +160,8 @@ A ser preenchida em E6.2 e conferida a cada lançamento.
 
 - **Save:** exportar o save do celular pela Área dos Pais **antes** de
   instalar a versão nova.
-- **Publicação:** republicar o deploy anterior no painel da Netlify. O recurso
-  precisa ser **conferido no painel** antes de 12/10.
+- **Publicação:** reverter para o deploy anterior pelo painel da **Vercel**
+  (*Instant Rollback* / promover deploy anterior em `https://orbi-kahe.vercel.app`).
 - **Código:** o último commit aprovado da branch de produção é a referência.
   Nenhum `push --force`.
 
