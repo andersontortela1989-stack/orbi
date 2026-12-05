@@ -296,7 +296,7 @@ export function OpenZoo({ floorPos }) {
       <group position={[0, 4.75, l / 2 + 0.25]}>
         <mesh position={[0, 0, -0.06]}>
           <boxGeometry args={[4.4, 1.4, 0.18]} />
-          <meshBasicMaterial color={TINTAS.ink} />
+          <meshBasicMaterial color={PALETA3D.contorno} />
         </mesh>
         <mesh>
           <boxGeometry args={[4.1, 1.12, 0.18]} />
