@@ -10,7 +10,7 @@ os handoffs em `docs/`, **este documento vence** (ver a nota no fim).
 | | |
 |---|---|
 | **Pasta de trabalho** | `C:\Users\ander\Documents\orbi-netlify` — **única** |
-| **Branch** | `codex/activity-coordinator-p0` |
+| **Branch** | `main` (produção) e uma branch por fatia (`fix/`, `feat/`, `chore/`) |
 | **Onde se desenvolve** | só no **Claude Code** |
 
 ### O que está congelado
@@ -30,8 +30,10 @@ Não abra aquela pasta para editar. Não faça merge daquela branch.
 ## Comandos
 
 ```bash
+npm run lint     # verificação estática (eslint src)
 npm test         # suíte inteira (node:test)
 npm run build    # build de produção (vite) em dist/
+npm run preview  # prévia local do build de produção
 npm run dev      # servidor local
 ```
 
@@ -39,8 +41,10 @@ npm run dev      # servidor local
 
 ## Publicação
 
-O alvo é o **Netlify**, configurado em `netlify.toml` na raiz: roda
-`npm run build`, publica `dist/`, com redirect de SPA e Node 20.
+O alvo é a **Vercel** (`https://orbi-kahe.vercel.app`), configurada em
+`vercel.json` na raiz: roda `npm run build`, publica `dist/` com rewrite de SPA
+e cabeçalhos de cache, atualiza produção na `main` e gera prévia automática por
+branch.
 
 > **Nenhum `push`, `merge`, PR ou deploy sem autorização expressa do Anderson.**
 > A mesma regra vale para commit: nada entra sem ele revisar o diff antes.
