@@ -11,7 +11,7 @@ import {
   iniciarHortaEscola,
 } from '../src/adventure/runtime.js';
 import { FAIXA_HORTA_PADRAO, criarConviteHorta } from '../src/adventure/convites.js';
-import { ITENS_POR_ETAPA, itensDaEtapa } from '../src/adventure/itens.js';
+import { ITENS_POR_ETAPA, RAIO_COLETA, itensDaEtapa } from '../src/adventure/itens.js';
 import { cartaoDistribuir, eventoDoCanteiro } from '../src/adventure/distribuir.js';
 import { CAMINHOS, LARGURA_RUA, TENSAO_RUA } from '../src/city/ruas.js';
 import { TODOS_PREDIOS } from '../src/city/bairros.js';
@@ -218,9 +218,9 @@ test('coleta: a Horta pede saquinhos de semente dirigindo, contados por extenso'
   assert.equal(coletar.texto, 'Pegue três saquinhos. Cada um tem uma semente.');
 });
 
-test('coleta: os baldes do parque não mudam e os sacos usam o item da Horta', () => {
+test('coleta: os baldes ficam no PORTO e os sacos usam o item da Horta', () => {
   assert.deepEqual(ITENS_POR_ETAPA['contar-baldes'].posicoes, [
-    [-44, 8], [-44, 14], [-44, 20], [-44, 26],
+    [-97, 36], [-91, 36], [-85, 36], [-79, 36],
   ]);
   assert.equal(ITENS_POR_ETAPA['contar-baldes'].item, 'balde_agua');
   assert.equal(ITENS_POR_ETAPA['pegar-sementes'].item, 'semente');
@@ -271,6 +271,36 @@ test('coleta: os sacos ficam na rua em frente ao MERCADO, fora de prédios e da 
     for (let j = i + 1; j < posicoes.length; j += 1) {
       const d = Math.hypot(posicoes[i][0] - posicoes[j][0], posicoes[i][1] - posicoes[j][1]);
       assert.ok(d >= 4, `sacos ${i} e ${j} a ${d.toFixed(2)}`);
+    }
+  }
+});
+
+test('coleta: os baldes ficam na rua em frente ao PORTO, fora de prédios e espaçados', () => {
+  const eixo = new THREE.CatmullRomCurve3(
+    CAMINHOS[1].map(([x, z]) => new THREE.Vector3(x, 0, z)),
+    false,
+    'catmullrom',
+    TENSAO_RUA
+  ).getSpacedPoints(800);
+  const porto = TODOS_PREDIOS.find((p) => p.slug === 'PORTO');
+  const posicoes = ITENS_POR_ETAPA['contar-baldes'].posicoes;
+
+  for (const [x, z] of posicoes) {
+    const distRua = Math.min(...eixo.map((p) => Math.hypot(p.x - x, p.z - z)));
+    assert.ok(distRua <= LARGURA_RUA / 2 - 0.5, `(${x}, ${z}) no leito: ${distRua.toFixed(2)}`);
+    for (const predio of TODOS_PREDIOS) {
+      const [px, pz] = predio.pos;
+      const [w, , l] = predio.size;
+      const dentro = Math.abs(x - px) < w / 2 + 1 && Math.abs(z - pz) < l / 2 + 1;
+      assert.equal(dentro, false, `(${x}, ${z}) dentro de ${predio.slug}`);
+    }
+    const [px, pz] = porto.pos;
+    assert.ok(Math.hypot(x - px, z - pz) < 20, 'perto do PORTO');
+  }
+  for (let i = 0; i < posicoes.length; i += 1) {
+    for (let j = i + 1; j < posicoes.length; j += 1) {
+      const d = Math.hypot(posicoes[i][0] - posicoes[j][0], posicoes[i][1] - posicoes[j][1]);
+      assert.ok(d >= RAIO_COLETA * 2, `baldes ${i} e ${j} a ${d.toFixed(2)}`);
     }
   }
 });
