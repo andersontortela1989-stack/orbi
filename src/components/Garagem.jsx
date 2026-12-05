@@ -76,7 +76,7 @@ export function Garagem() {
           <group key={cx} position={[cx, 0.16, l / 2 + 1.05]}>
             <mesh position={[0, 0.06, 0]}>
               <boxGeometry args={[0.7, 0.12, 0.7]} />
-              <meshStandardMaterial color={TINTAS.ink} roughness={0.7} />
+              <meshStandardMaterial color={TINTAS.inkSoft} roughness={0.7} />
             </mesh>
             <mesh position={[0, 0.45, 0]}>
               <coneGeometry args={[0.28, 0.72, 10]} />
