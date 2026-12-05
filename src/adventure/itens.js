@@ -37,11 +37,11 @@ export function formaDoSaco([x, z]) {
 }
 
 export const ITENS_POR_ETAPA = Object.freeze({
-  // PARQUE COM SEDE — os mesmos quatro baldes de sempre, perto do PORTO
+  // PARQUE COM SEDE — quatro baldes na rua em frente ao PORTO (eixo z = 36)
   'contar-baldes': Object.freeze({
     item: 'balde_agua',
     visual: 'balde',
-    posicoes: Object.freeze([[-44, 8], [-44, 14], [-44, 20], [-44, 26]]),
+    posicoes: Object.freeze([[-97, 36], [-91, 36], [-85, 36], [-79, 36]]),
   }),
   // HORTA DA ESCOLA — sacos de semente na rua em frente ao MERCADO (eixo em
   // z ≈ 31,6). Ordem de aparição: a faixa 3–5 usa os três primeiros, uma
