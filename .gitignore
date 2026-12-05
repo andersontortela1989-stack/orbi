@@ -18,3 +18,5 @@ jogar-orbi.bat
 # ferramenta de gate local (fotos pela camera real do jogo)
 gate-fotos.mjs
 gate-fotos/
+test-results/
+playwright-report/
